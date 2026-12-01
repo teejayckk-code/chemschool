@@ -2,6 +2,96 @@
   'use strict';
 
   const SUBSTANCES_LIST = Array.isArray(window.SUBSTANCES) ? window.SUBSTANCES : [];
+  const SUBSTANCES_IDS_SET = new Set(SUBSTANCES_LIST.map((s) => s.id));
+  const PROBLEMS_LIST = Array.isArray(window.CHEM_PROBLEMS) ? window.CHEM_PROBLEMS : [];
+  const TRUTH_LIES_LIST = Array.isArray(window.CHEM_TRUTH_LIES) ? window.CHEM_TRUTH_LIES : [];
+  const WORDLE_LIST = Array.isArray(window.CHEM_WORDLE_DATA) ? window.CHEM_WORDLE_DATA : [];
+  const SYNTHESIS_LIST = Array.isArray(window.CHEM_SYNTHESIS_DATA) ? window.CHEM_SYNTHESIS_DATA : [];
+  const CRAFT_LIST = Array.isArray(window.CHEM_CRAFT_DATA) ? window.CHEM_CRAFT_DATA : [];
+
+  function getGameStats(student, slug, counts) {
+    const history = (student && (student.gameHistory || student.recentResults)) || [];
+    const makeLevel = (level) => ({
+      total: Number(counts && counts[level]) || 0,
+      rounds: 0,
+      best: 0,
+      lastAccuracy: null
+    });
+    const result = { oge: makeLevel('oge'), ege: makeLevel('ege') };
+    history.forEach((game) => {
+      if (!game || game.gameSlug !== slug) return;
+      const level = game.gradeKey === 'ege' ? 'ege' : game.gradeKey === 'oge' ? 'oge' : '';
+      if (!level) return;
+      const accuracy = Math.max(0, Math.min(100, Number(game.accuracy) || 0));
+      result[level].rounds += 1;
+      result[level].best = Math.max(result[level].best, accuracy);
+      if (result[level].lastAccuracy === null) result[level].lastAccuracy = accuracy;
+    });
+    result.totalRounds = result.oge.rounds + result.ege.rounds;
+    result.best = Math.max(result.oge.best, result.ege.best);
+    return result;
+  }
+
+  function getMasteredCompoundsSet(masteredArr) {
+    const out = new Set();
+    (masteredArr || []).forEach((id) => {
+      if (SUBSTANCES_IDS_SET.has(id)) out.add(id);
+    });
+    return out;
+  }
+
+  function getProblemsProgress(masteredArr) {
+    const rawSet = new Set(masteredArr || []);
+    const easyPool = PROBLEMS_LIST.filter((p) => p.level === 'easy');
+    const medPool = PROBLEMS_LIST.filter((p) => p.level === 'medium');
+    const easySolvedList = easyPool.filter((p) => rawSet.has(p.id));
+    const medSolvedList = medPool.filter((p) => rawSet.has(p.id));
+
+    const easyTotal = easyPool.length || 14;
+    const medTotal = medPool.length || 6;
+    const easySolved = easySolvedList.length;
+    const medSolved = medSolvedList.length;
+    const totalCount = easyTotal + medTotal;
+    const totalSolved = easySolved + medSolved;
+
+    return {
+      totalCount,
+      totalSolved,
+      totalPct: totalCount ? Math.min(100, Math.round((totalSolved / totalCount) * 100)) : 0,
+      easyTotal,
+      easySolved,
+      easyPct: easyTotal ? Math.min(100, Math.round((easySolved / easyTotal) * 100)) : 0,
+      medTotal,
+      medSolved,
+      medPct: medTotal ? Math.min(100, Math.round((medSolved / medTotal) * 100)) : 0,
+      easySolvedList,
+      medSolvedList
+    };
+  }
+
+  function getTruthLiesStats(student) {
+    const history = (student && (student.gameHistory || student.recentResults)) || [];
+    const makeLevel = (level) => ({
+      total: TRUTH_LIES_LIST.filter((item) => item.level === level).length || 40,
+      rounds: 0,
+      best: 0,
+      lastAccuracy: null
+    });
+    const result = { oge: makeLevel('oge'), ege: makeLevel('ege') };
+    history.forEach((game) => {
+      if (!game || game.gameSlug !== 'chem-truth-lies') return;
+      const level = game.gradeKey === 'ege' ? 'ege' : game.gradeKey === 'oge' ? 'oge' : '';
+      if (!level) return;
+      const accuracy = Math.max(0, Math.min(100, Number(game.accuracy) || 0));
+      result[level].rounds += 1;
+      result[level].best = Math.max(result[level].best, accuracy);
+      if (result[level].lastAccuracy === null) result[level].lastAccuracy = accuracy;
+    });
+    result.totalRounds = result.oge.rounds + result.ege.rounds;
+    result.best = Math.max(result.oge.best, result.ege.best);
+    result.totalCount = result.oge.total + result.ege.total;
+    return result;
+  }
 
   const GRADE_META = {
     oge: {
@@ -37,6 +127,36 @@
   // Каталог игр (легко расширяется добавлением новых папок в /public/games/<slug>/)
   const GAMES_CATALOG = [
     {
+      slug: 'chem-truth-lies',
+      title: 'Правда / Ложь: Химические ловушки',
+      icon: '⚡',
+      status: 'active',
+      url: './games/chem-truth-lies/index.html',
+      badges: ['ОГЭ · 40', 'ЕГЭ · 40', 'Мои ловушки', 'Блиц 20 сек'],
+      description:
+        'Отдельные уровни ОГЭ и ЕГЭ: оценивайте короткие утверждения, сразу читайте объяснение и повторяйте собственные ошибки. Можно играть на время или спокойно, а результат раунда сохраняется в кабинет.'
+    },
+    {
+      slug: 'chem-problems',
+      title: 'Расчётные задачи по химии',
+      icon: '📐',
+      status: 'active',
+      url: './games/chem-problems/index.html',
+      badges: ['Лёгкий уровень (14)', 'Среднетяжёлый (6)', 'Без повторов'],
+      description:
+        'Решайте расчётные задачи по уравнениям реакций двух уровней сложности и вводите ответ в числовое окошко. Решённые задачи сохраняются в ваш кабинет и больше не попадаются повторно!'
+    },
+    {
+      slug: 'chem-classifier',
+      title: 'Классификатор веществ: Классы и подклассы',
+      icon: '🧪',
+      status: 'active',
+      url: './games/chem-classifier/index.html',
+      badges: ['Все классы (8–11)', 'ОГЭ и ЕГЭ', '177 формул'],
+      description:
+        'Интерактивный двухэтапный тренажёр: определите сначала класс соединения (оксид, гидроксид, кислота, соль), а затем его точный подкласс. 177 формул, режимы блиц, марафон, выживание и автосохранение XP!'
+    },
+    {
       slug: 'chemical-domino',
       title: 'Химическое домино: Тривиальные названия',
       icon: '🎲',
@@ -45,6 +165,36 @@
       badges: ['8–9 ОГЭ', '10 Органика', '11 ЕГЭ'],
       description:
         'Настольная химическая игра по правилам классического домино: соединяйте тривиальные названия веществ с их формулами на студийном столе, играйте против умного бота или вдвоём и зарабатывайте XP в личный кабинет!'
+    },
+    {
+      slug: 'chem-wordle',
+      title: 'ХимВордл: Угадай вещество за 5 улик',
+      icon: '⌕',
+      status: 'active',
+      url: './games/chem-wordle/index.html',
+      badges: ['ОГЭ · 50 веществ', 'ЕГЭ · 60 веществ', 'Органика ЕГЭ', 'Повтор ошибок'],
+      description:
+        'Дедуктивный тренажёр: открывайте пять улик по очереди и угадывайте формулу или название. В ЕГЭ-блоке есть арены, спирты, альдегиды, кислоты, эфиры, амины и полимеры.'
+    },
+    {
+      slug: 'chem-synthesis',
+      title: 'Слепой синтез: Найди X и Y',
+      icon: 'X',
+      status: 'active',
+      url: './games/chem-synthesis/index.html',
+      badges: ['ОГЭ · 24 схемы', 'ЕГЭ · 30 схем', 'Органические реакции', 'Мои ошибки'],
+      description:
+        'Подбирайте неизвестные реагенты и продукты в уравнениях. От качественных реакций и ОВР ОГЭ — до этерификации, полимеризации, аренов и аминокислот в ЕГЭ.'
+    },
+    {
+      slug: 'chem-craft',
+      title: 'Алхимик-технолог: Крафт веществ',
+      icon: '⚗',
+      status: 'active',
+      url: './games/chem-craft/index.html',
+      badges: ['ОГЭ · 16 цепочек', 'ЕГЭ · 24 цепочки', 'Органический крафт', 'Лаборатория'],
+      description:
+        'Собирайте целевое вещество по технологическим станциям: сырьё, реагент, условие и продукт. Ошибочные цепочки сохраняются для повторной сборки.'
     },
     {
       slug: 'redox-trainer',
@@ -684,20 +834,20 @@
 
             <div class="hero-features">
               <div class="hero-feat">
-                <div class="hero-feat-title">🎲 Химические игры</div>
-                <div class="hero-feat-desc">«Химическое домино» с автосохранением точности и опыта в ваш профиль, плюс новые тренажёры курса.</div>
+                <div class="hero-feat-title">🎮 4 игры и тренажёра</div>
+                <div class="hero-feat-desc">«Правда / Ложь» (ОГЭ и ЕГЭ), «Расчётные задачи», «Классификатор веществ» и «Химическое домино» с автосохранением опыта.</div>
               </div>
               <div class="hero-feat">
-                <div class="hero-feat-title">📚 Конспекты и файлы</div>
-                <div class="hero-feat-desc">Структурированные справочные материалы, таблицы и методички от преподавателя под ваш класс.</div>
+                <div class="hero-feat-title">📐 Задачи без повторов</div>
+                <div class="hero-feat-desc">Решённые расчётные задачи сохраняются в личный кабинет ученика и больше не попадаются второй раз.</div>
               </div>
               <div class="hero-feat">
-                <div class="hero-feat-title">🧪 126 веществ в базе</div>
-                <div class="hero-feat-desc">Умный справочник тривиальных названий неорганики (8–9 кл.) и органики (10–11 кл.) с отметками изученного.</div>
+                <div class="hero-feat-title">📚 Конспекты и 126 веществ</div>
+                <div class="hero-feat-desc">Методички и файлы от преподавателя плюс интерактивный справочник тривиальных названий для ОГЭ и ЕГЭ.</div>
               </div>
               <div class="hero-feat">
-                <div class="hero-feat-title">📈 Личный прогресс</div>
-                <div class="hero-feat-desc">Отслеживайте сыгранные партии, процент безошибочных ответов и освоенные соединения.</div>
+                <div class="hero-feat-title">📈 Личный кабинет</div>
+                <div class="hero-feat-desc">Вход по Имени и Фамилии: прогресс по уровням задач, точность ответов, история игр и ранг ученика.</div>
               </div>
             </div>
 
@@ -732,7 +882,12 @@
     const gMeta = GRADE_META[st.gradeKey] || GRADE_META.oge;
     const rank = getStudentRank(st.stats.xp || 0);
     const gradePool = getSubstancesForGrade(st.gradeKey);
-    const masteredSet = new Set(st.stats.masteredSubstances || []);
+    const masteredSet = getMasteredCompoundsSet(st.stats.masteredSubstances);
+    const probProg = getProblemsProgress(st.stats.masteredSubstances);
+    const truthStats = getTruthLiesStats(st);
+    const wordleStats = getGameStats(st, 'chem-wordle', { oge: WORDLE_LIST.filter((x) => x.level === 'oge').length || 50, ege: WORDLE_LIST.filter((x) => x.level === 'ege').length || 60 });
+    const synthesisStats = getGameStats(st, 'chem-synthesis', { oge: SYNTHESIS_LIST.filter((x) => x.level === 'oge').length || 24, ege: SYNTHESIS_LIST.filter((x) => x.level === 'ege').length || 30 });
+    const craftStats = getGameStats(st, 'chem-craft', { oge: CRAFT_LIST.filter((x) => x.level === 'oge').length || 16, ege: CRAFT_LIST.filter((x) => x.level === 'ege').length || 24 });
     const masteredInGrade = gradePool.filter((item) => masteredSet.has(item.id)).length;
     const masteredPct = gradePool.length > 0 ? Math.min(100, Math.round((masteredInGrade / gradePool.length) * 100)) : 0;
     const xpPct = Math.min(100, Math.round((((st.stats.xp || 0) - rank.prev) / Math.max(1, rank.next - rank.prev)) * 100));
@@ -769,11 +924,17 @@
             <p class="welcome-note">${escapeHTML(State.settings.welcomeNote)}</p>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary btn-lg" data-action="launch-domino" data-grade="${escapeHTML(st.gradeKey)}">
-              🎲 Играть в «Химическое домино»
+            <button type="button" class="btn btn-primary btn-lg" data-action="launch-truth-lies" style="background:linear-gradient(135deg, #84cc16, #4d7c0f); color:#fff;">
+              ⚡ «Правда / Ложь»${truthStats.best ? ' · рекорд ' + truthStats.best + '%' : ''}
             </button>
-            <button type="button" class="btn btn-lg" data-action="switch-student-tab" data-tab="materials">
-              📚 Конспекты класса
+            <button type="button" class="btn btn-primary btn-lg" data-action="launch-problems" style="background:linear-gradient(135deg, #10b981, #059669);">
+              📐 «Расчётные задачи» (${probProg.totalSolved}/${probProg.totalCount})
+            </button>
+            <button type="button" class="btn btn-primary btn-lg" data-action="launch-classifier" style="background:linear-gradient(135deg, var(--accent-indigo), #4338ca);">
+              🧪 «Классификатор веществ»
+            </button>
+            <button type="button" class="btn btn-lg" data-action="launch-domino" data-grade="${escapeHTML(st.gradeKey)}">
+              🎲 «Химическое домино»
             </button>
           </div>
         </div>
@@ -785,12 +946,12 @@
             <div class="kpi-sub">Побед: <b>${st.stats.wins || 0}</b></div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Средняя точность</div>
-            <div class="kpi-value">${st.stats.gamesPlayed ? (st.stats.avgAccuracy || 0) + '%' : '—'}</div>
-            <div class="kpi-sub">Верных сопоставлений формул</div>
+            <div class="kpi-label">Решено задач</div>
+            <div class="kpi-value">${probProg.totalSolved} <span style="font-size:1rem; color:var(--text-secondary);">/ ${probProg.totalCount}</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:${probProg.totalPct}%;"></div></div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Освоено в классе</div>
+            <div class="kpi-label">Освоено веществ</div>
             <div class="kpi-value">${masteredInGrade} <span style="font-size:1rem; color:var(--text-secondary);">/ ${gradePool.length}</span></div>
             <div class="progress-track"><div class="progress-fill" style="width:${masteredPct}%;"></div></div>
           </div>
@@ -798,6 +959,123 @@
             <div class="kpi-label">Опыт ученика</div>
             <div class="kpi-value">${st.stats.xp || 0} XP</div>
             <div class="progress-track"><div class="progress-fill" style="width:${xpPct}%;"></div></div>
+          </div>
+        </div>
+
+        <div class="section-card" style="border-color:rgba(16, 185, 129, 0.35);">
+          <div class="section-header" style="margin-bottom:14px;">
+            <div>
+              <h2 class="section-title">📐 Прогресс по расчётным задачам (${probProg.totalSolved} из ${probProg.totalCount})</h2>
+              <div style="font-size:0.84rem; color:var(--text-secondary);">Уже решённые вами задачи запоминаются в профиле и больше не выпадают повторно.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-action="launch-problems">
+              📐 Открыть тренажёр задач
+            </button>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+            <div style="padding:14px 16px; border-radius:12px; background:var(--bg-elevated); border:1px solid rgba(16,185,129,0.3);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <b style="color:#6ee7b7;">🟢 Лёгкий уровень</b>
+                <span class="badge badge-oge">${probProg.easySolved} / ${probProg.easyTotal} (${probProg.easyPct}%)</span>
+              </div>
+              <div class="progress-track" style="margin-bottom:10px;">
+                <div class="progress-fill" style="width:${probProg.easyPct}%; background:linear-gradient(90deg, #10b981, #34d399);"></div>
+              </div>
+              <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:10px;">
+                ${
+                  probProg.easySolved === 0
+                    ? 'Ещё не решено ни одной задачи этого уровня.'
+                    : probProg.easySolved >= probProg.easyTotal
+                    ? '🏆 Все 14 задач лёгкого уровня успешно решены!'
+                    : 'Решены задачи: ' + probProg.easySolvedList.map((p) => '№' + p.num).join(', ')
+                }
+              </div>
+              <button type="button" class="btn btn-sm btn-block" data-action="launch-problems" data-level="easy" style="border-color:rgba(16,185,129,0.45); color:#a7f3d0;">
+                ${probProg.easySolved >= probProg.easyTotal ? '✓ Уровень полностью пройден' : 'Решать лёгкий уровень →'}
+              </button>
+            </div>
+
+            <div style="padding:14px 16px; border-radius:12px; background:var(--bg-elevated); border:1px solid rgba(245,158,11,0.3);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                <b style="color:#fcd34d;">🟠 Среднетяжёлый уровень</b>
+                <span class="badge badge-org10">${probProg.medSolved} / ${probProg.medTotal} (${probProg.medPct}%)</span>
+              </div>
+              <div class="progress-track" style="margin-bottom:10px;">
+                <div class="progress-fill" style="width:${probProg.medPct}%; background:linear-gradient(90deg, #f59e0b, #fbbf24);"></div>
+              </div>
+              <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:10px;">
+                ${
+                  probProg.medSolved === 0
+                    ? 'Ещё не решено ни одной задачи этого уровня.'
+                    : probProg.medSolved >= probProg.medTotal
+                    ? '🏆 Все 6 задач среднетяжёлого уровня успешно решены!'
+                    : 'Решены задачи: ' + probProg.medSolvedList.map((p) => '№' + p.num).join(', ')
+                }
+              </div>
+              <button type="button" class="btn btn-sm btn-block" data-action="launch-problems" data-level="medium" style="border-color:rgba(245,158,11,0.45); color:#fde68a;">
+                ${probProg.medSolved >= probProg.medTotal ? '✓ Уровень полностью пройден' : 'Решать среднетяжёлый уровень →'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card" style="border-color:rgba(132, 204, 22, 0.34);">
+          <div class="section-header" style="margin-bottom:14px;">
+            <div>
+              <h2 class="section-title">⚡ Правда / Ложь · ОГЭ и ЕГЭ</h2>
+              <div style="font-size:0.84rem; color:var(--text-secondary);">Короткие раунды по 10 утверждений с объяснениями. Здесь — результаты последних сохранённых раундов, а ошибки для повторения хранятся в самой игре.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-action="launch-truth-lies" style="background:linear-gradient(135deg, #84cc16, #4d7c0f);">⚡ Выбрать уровень</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px;">
+            <div style="padding:16px; border-radius:12px; background:var(--bg-elevated); border:1px solid rgba(82,217,189,0.28);">
+              <div style="display:flex; justify-content:space-between; gap:10px; align-items:center;">
+                <b style="color:#99f6e4;">ОГЭ · 8–9 класс</b><span class="badge badge-oge">40 утверждений</span>
+              </div>
+              <div style="display:flex; gap:24px; margin:14px 0;">
+                <div><b style="font-size:1.4rem;">${truthStats.oge.best ? truthStats.oge.best + '%' : '—'}</b><div style="font-size:0.72rem; color:var(--text-secondary);">Лучшая точность</div></div>
+                <div><b style="font-size:1.4rem;">${truthStats.oge.rounds}</b><div style="font-size:0.72rem; color:var(--text-secondary);">Раундов в истории</div></div>
+              </div>
+              <button type="button" class="btn btn-sm btn-block" data-action="launch-truth-lies" data-level="oge" style="border-color:rgba(82,217,189,0.42); color:#a7f3d0;">Начать раунд ОГЭ →</button>
+            </div>
+            <div style="padding:16px; border-radius:12px; background:var(--bg-elevated); border:1px solid rgba(181,163,255,0.3);">
+              <div style="display:flex; justify-content:space-between; gap:10px; align-items:center;">
+                <b style="color:#ddd6fe;">ЕГЭ · 10–11 класс</b><span class="badge badge-ege">40 утверждений</span>
+              </div>
+              <div style="display:flex; gap:24px; margin:14px 0;">
+                <div><b style="font-size:1.4rem;">${truthStats.ege.best ? truthStats.ege.best + '%' : '—'}</b><div style="font-size:0.72rem; color:var(--text-secondary);">Лучшая точность</div></div>
+                <div><b style="font-size:1.4rem;">${truthStats.ege.rounds}</b><div style="font-size:0.72rem; color:var(--text-secondary);">Раундов в истории</div></div>
+              </div>
+              <button type="button" class="btn btn-sm btn-block" data-action="launch-truth-lies" data-level="ege" style="border-color:rgba(181,163,255,0.45); color:#ddd6fe;">Начать раунд ЕГЭ →</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card" style="border-color:rgba(14,165,233,0.34);">
+          <div class="section-header" style="margin-bottom:14px;">
+            <div>
+              <h2 class="section-title">🧬 Новые лаборатории · ОГЭ и ЕГЭ</h2>
+              <div style="font-size:0.84rem; color:var(--text-secondary);">Три новых формата уже доступны в каталоге игр. В каждом есть отдельные уровни, локальный прогресс и сохранение результата в кабинет.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-action="switch-student-tab" data-tab="games">Открыть все игры →</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+            <div style="padding:14px; border-radius:12px; background:var(--bg-elevated); border:1px solid rgba(132,204,22,0.28);">
+              <b style="color:#d9f99d;">⌕ ХимВордл</b><div style="font-size:0.78rem; color:var(--text-secondary); margin:5px 0 10px;">50 ОГЭ · 60 ЕГЭ, включая органику</div>
+              <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:9px;">Рекорд: ОГЭ <b>${wordleStats.oge.best || '—'}${wordleStats.oge.best ? '%' : ''}</b> · ЕГЭ <b>${wordleStats.ege.best || '—'}${wordleStats.ege.best ? '%' : ''}</b></div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;"><button type="button" class="btn btn-sm" data-action="launch-wordle" data-level="oge">ОГЭ</button><button type="button" class="btn btn-sm" data-action="launch-wordle" data-level="ege">ЕГЭ</button></div>
+            </div>
+            <div style="padding:14px; border-radius:12px; background:var(--bg-elevated); border:1px solid rgba(14,165,233,0.28);">
+              <b style="color:#bae6fd;">X Слепой синтез</b><div style="font-size:0.78rem; color:var(--text-secondary); margin:5px 0 10px;">24 ОГЭ · 30 ЕГЭ схем</div>
+              <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:9px;">Раунды: ОГЭ <b>${synthesisStats.oge.rounds}</b> · ЕГЭ <b>${synthesisStats.ege.rounds}</b></div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;"><button type="button" class="btn btn-sm" data-action="launch-synthesis" data-level="oge">ОГЭ</button><button type="button" class="btn btn-sm" data-action="launch-synthesis" data-level="ege">ЕГЭ</button></div>
+            </div>
+            <div style="padding:14px; border-radius:12px; background:var(--bg-elevated); border:1px solid rgba(249,115,22,0.28);">
+              <b style="color:#fed7aa;">⚗ Алхимик-технолог</b><div style="font-size:0.78rem; color:var(--text-secondary); margin:5px 0 10px;">16 ОГЭ · 24 ЕГЭ цепочки</div>
+              <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:9px;">Раунды: ОГЭ <b>${craftStats.oge.rounds}</b> · ЕГЭ <b>${craftStats.ege.rounds}</b></div>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;"><button type="button" class="btn btn-sm" data-action="launch-craft" data-level="oge">ОГЭ</button><button type="button" class="btn btn-sm" data-action="launch-craft" data-level="ege">ЕГЭ</button></div>
+            </div>
           </div>
         </div>
 
@@ -881,6 +1159,113 @@
         <div class="games-grid">
           ${GAMES_CATALOG.map((g) => {
             if (g.status === 'active') {
+              if (g.slug === 'chem-truth-lies') {
+                return `
+                  <article class="game-card featured" style="border-color:rgba(132, 204, 22, 0.48); box-shadow:0 8px 28px rgba(132,204,22,0.12);">
+                    <div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <div class="game-icon" style="background:rgba(185,246,93,0.13); color:#d9f99d;">${g.icon}</div>
+                        <span class="badge badge-oge" style="background:rgba(132,204,22,0.16); color:#d9f99d; border:1px solid rgba(132,204,22,0.3);">● Новая игра · ОГЭ + ЕГЭ</span>
+                      </div>
+                      <h2 class="game-title">${escapeHTML(g.title)}</h2>
+                      <p class="game-desc">${escapeHTML(g.description)}</p>
+                      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:12px;">
+                        ${g.badges.map((b) => `<span class="badge badge-all">${escapeHTML(b)}</span>`).join('')}
+                      </div>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                      <button type="button" class="btn btn-primary btn-lg btn-block" data-action="launch-truth-lies" style="background:linear-gradient(135deg, #84cc16, #4d7c0f);">
+                        ⚡ Играть «Правда / Ложь»
+                      </button>
+                      <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px;">
+                        <button type="button" class="btn btn-sm" data-action="launch-truth-lies" data-level="oge">ОГЭ · рекорд ${truthStats.oge.best || '—'}${truthStats.oge.best ? '%' : ''}</button>
+                        <button type="button" class="btn btn-sm" data-action="launch-truth-lies" data-level="ege">ЕГЭ · рекорд ${truthStats.ege.best || '—'}${truthStats.ege.best ? '%' : ''}</button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }
+              if (g.slug === 'chem-problems') {
+                return `
+                  <article class="game-card featured" style="border-color:rgba(16, 185, 129, 0.45); box-shadow:0 8px 24px rgba(16,185,129,0.12);">
+                    <div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <div class="game-icon" style="background:rgba(16,185,129,0.15); color:#6ee7b7;">${g.icon}</div>
+                        <span class="badge badge-oge">● Решено вами: ${probProg.totalSolved} из ${probProg.totalCount}</span>
+                      </div>
+                      <h2 class="game-title">${escapeHTML(g.title)}</h2>
+                      <p class="game-desc">${escapeHTML(g.description)}</p>
+                      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:12px;">
+                        ${g.badges.map((b) => `<span class="badge badge-all">${escapeHTML(b)}</span>`).join('')}
+                      </div>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                      <button type="button" class="btn btn-primary btn-lg btn-block" data-action="launch-problems" style="background:linear-gradient(135deg, #10b981, #059669);">
+                        📐 Выбрать уровень и решать задачи
+                      </button>
+                      <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px;">
+                        <button type="button" class="btn btn-sm" data-action="launch-problems" data-level="easy">🟢 Лёгкий (${probProg.easySolved}/${probProg.easyTotal})</button>
+                        <button type="button" class="btn btn-sm" data-action="launch-problems" data-level="medium">🟠 Среднетяжёлый (${probProg.medSolved}/${probProg.medTotal})</button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }
+              if (g.slug === 'chem-classifier') {
+                return `
+                  <article class="game-card featured" style="border-color:rgba(99, 102, 241, 0.45); box-shadow:0 8px 24px rgba(99,102,241,0.12);">
+                    <div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <div class="game-icon" style="background:rgba(99,102,241,0.15); color:#a5b4fc;">${g.icon}</div>
+                        <span class="badge badge-all" style="background:rgba(99,102,241,0.2); color:#c7d2fe; border:1px solid rgba(99,102,241,0.35);">● Все классы · 177 формул · Авто-XP</span>
+                      </div>
+                      <h2 class="game-title">${escapeHTML(g.title)}</h2>
+                      <p class="game-desc">${escapeHTML(g.description)}</p>
+                      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:12px;">
+                        ${g.badges.map((b) => `<span class="badge badge-all">${escapeHTML(b)}</span>`).join('')}
+                      </div>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                      <button type="button" class="btn btn-primary btn-lg btn-block" data-action="launch-classifier" style="background:linear-gradient(135deg, var(--accent-indigo), #4338ca);">
+                        🧪 Играть в «Классификатор» (177 формул)
+                      </button>
+                    </div>
+                  </article>
+                `;
+              }
+              if (g.slug === 'chem-wordle' || g.slug === 'chem-synthesis' || g.slug === 'chem-craft') {
+                const advancedMeta = {
+                  'chem-wordle': { action: 'launch-wordle', color: '#d9f99d', border: 'rgba(132,204,22,0.44)', gradient: 'linear-gradient(135deg,#84cc16,#4d7c0f)', counts: { oge: WORDLE_LIST.filter((x) => x.level === 'oge').length || 50, ege: WORDLE_LIST.filter((x) => x.level === 'ege').length || 60 }, label: '⌕ Играть в «ХимВордл»', round: 'Раунд из 10 веществ' },
+                  'chem-synthesis': { action: 'launch-synthesis', color: '#bae6fd', border: 'rgba(14,165,233,0.44)', gradient: 'linear-gradient(135deg,#0ea5e9,#2563eb)', counts: { oge: SYNTHESIS_LIST.filter((x) => x.level === 'oge').length || 24, ege: SYNTHESIS_LIST.filter((x) => x.level === 'ege').length || 30 }, label: 'X Собрать «Слепой синтез»', round: 'Раунд из 8 схем' },
+                  'chem-craft': { action: 'launch-craft', color: '#fed7aa', border: 'rgba(249,115,22,0.44)', gradient: 'linear-gradient(135deg,#f97316,#c2410c)', counts: { oge: CRAFT_LIST.filter((x) => x.level === 'oge').length || 16, ege: CRAFT_LIST.filter((x) => x.level === 'ege').length || 24 }, label: '⚗ Открыть лабораторию «Крафт»', round: 'Раунд из 7 цепочек' }
+                }[g.slug];
+                const advancedStats = getGameStats(st, g.slug, advancedMeta.counts);
+                return `
+                  <article class="game-card featured" style="border-color:${advancedMeta.border}; box-shadow:0 8px 24px rgba(14,165,233,0.10);">
+                    <div>
+                      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <div class="game-icon" style="background:rgba(255,255,255,0.08); color:${advancedMeta.color};">${g.icon}</div>
+                        <span class="badge badge-ege" style="color:${advancedMeta.color}; border-color:${advancedMeta.border};">● Новая игра · ОГЭ + ЕГЭ</span>
+                      </div>
+                      <h2 class="game-title">${escapeHTML(g.title)}</h2>
+                      <p class="game-desc">${escapeHTML(g.description)}</p>
+                      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:12px;">
+                        ${g.badges.map((b) => `<span class="badge badge-all">${escapeHTML(b)}</span>`).join('')}
+                      </div>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                      <button type="button" class="btn btn-primary btn-lg btn-block" data-action="${advancedMeta.action}" style="background:${advancedMeta.gradient}; color:#fff;">
+                        ${advancedMeta.label}
+                      </button>
+                      <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:6px;">
+                        <button type="button" class="btn btn-sm" data-action="${advancedMeta.action}" data-level="oge">ОГЭ · ${advancedStats.oge.best || '—'}${advancedStats.oge.best ? '%' : ''}</button>
+                        <button type="button" class="btn btn-sm" data-action="${advancedMeta.action}" data-level="ege">ЕГЭ · ${advancedStats.ege.best || '—'}${advancedStats.ege.best ? '%' : ''}</button>
+                      </div>
+                      <div style="font-size:0.75rem; color:var(--text-secondary); text-align:center;">${advancedMeta.round} · ОГЭ ${advancedStats.oge.rounds} / ЕГЭ ${advancedStats.ege.rounds} раундов</div>
+                    </div>
+                  </article>
+                `;
+              }
               return `
                 <article class="game-card featured">
                   <div>
@@ -1169,6 +1554,9 @@
                         <th>Ученик (Имя Фамилия)</th>
                         <th>Класс</th>
                         <th>Партий / Побед</th>
+                        <th>Задачи</th>
+                        <th>Правда / Ложь</th>
+                        <th>Новые игры</th>
                         <th>Точность</th>
                         <th>Изучено веществ</th>
                         <th>Опыт</th>
@@ -1180,13 +1568,20 @@
                       ${filteredStudents
                         .map((st) => {
                           const gm = GRADE_META[st.gradeKey] || GRADE_META.oge;
+                          const compSet = getMasteredCompoundsSet(st.stats.masteredSubstances);
+                          const pp = getProblemsProgress(st.stats.masteredSubstances);
+                          const tp = getTruthLiesStats(st);
+                          const advancedRounds = (st.gameHistory || []).filter((game) => ['chem-wordle', 'chem-synthesis', 'chem-craft'].includes(game.gameSlug)).length;
                           return `
                             <tr>
                               <td><b>${escapeHTML(st.firstName)} ${escapeHTML(st.lastName)}</b></td>
                               <td><span class="badge ${gm.badgeClass}">${escapeHTML(gm.short)}</span></td>
                               <td>${st.stats.gamesPlayed || 0} / <b>${st.stats.wins || 0}</b></td>
+                              <td><b>${pp.totalSolved} из ${pp.totalCount}</b> <span style="font-size:0.76rem; color:var(--text-secondary);">(Л:${pp.easySolved}/${pp.easyTotal} · С:${pp.medSolved}/${pp.medTotal})</span></td>
+                              <td><b>${tp.totalRounds}</b> раундов <span style="font-size:0.76rem; color:var(--text-secondary);">(ОГЭ: ${tp.oge.best || '—'}${tp.oge.best ? '%' : ''} · ЕГЭ: ${tp.ege.best || '—'}${tp.ege.best ? '%' : ''})</span></td>
+                              <td><b>${advancedRounds}</b> раундов <span style="font-size:0.76rem; color:var(--text-secondary);">ХимВордл · Синтез · Крафт</span></td>
                               <td>${st.stats.gamesPlayed ? st.stats.avgAccuracy + '%' : '—'}</td>
-                              <td>${(st.stats.masteredSubstances || []).length} из 126</td>
+                              <td>${compSet.size} из 126</td>
                               <td>${st.stats.xp || 0} XP</td>
                               <td>${escapeHTML(formatDateShort(st.lastSeenAt))}</td>
                               <td>
@@ -1416,6 +1811,12 @@
     if (type === 'student-detail') {
       const st = data;
       const history = st.gameHistory || [];
+      const compSet = getMasteredCompoundsSet(st.stats.masteredSubstances);
+      const pp = getProblemsProgress(st.stats.masteredSubstances);
+      const tp = getTruthLiesStats(st);
+      const ws = getGameStats(st, 'chem-wordle', { oge: WORDLE_LIST.filter((x) => x.level === 'oge').length || 50, ege: WORDLE_LIST.filter((x) => x.level === 'ege').length || 60 });
+      const ss = getGameStats(st, 'chem-synthesis', { oge: SYNTHESIS_LIST.filter((x) => x.level === 'oge').length || 24, ege: SYNTHESIS_LIST.filter((x) => x.level === 'ege').length || 30 });
+      const cs = getGameStats(st, 'chem-craft', { oge: CRAFT_LIST.filter((x) => x.level === 'oge').length || 16, ege: CRAFT_LIST.filter((x) => x.level === 'ege').length || 24 });
       return `
         <div class="modal-backdrop" data-action="backdrop-close">
           <div class="modal-window">
@@ -1427,8 +1828,20 @@
               <p style="margin-top:0; color:var(--text-secondary);">
                 Партий: <b>${st.stats.gamesPlayed || 0}</b> · Побед: <b>${st.stats.wins || 0}</b> · Средняя точность: <b>${
         st.stats.avgAccuracy || 0
-      }%</b> · Изучено веществ: <b>${(st.stats.masteredSubstances || []).length}</b>
+      }%</b> · Изучено веществ: <b>${compSet.size} из 126</b>
               </p>
+              <div style="margin-bottom:10px; padding:12px 14px; border-radius:10px; background:var(--bg-elevated); border:1px solid var(--border-strong); font-size:0.86rem;">
+                <b>📐 Расчётные задачи:</b> решено <b>${pp.totalSolved} из ${pp.totalCount}</b>
+                (🟢 Лёгкий: <b>${pp.easySolved}/${pp.easyTotal}</b> · 🟠 Среднетяжёлый: <b>${pp.medSolved}/${pp.medTotal}</b>)
+              </div>
+              <div style="margin-bottom:10px; padding:12px 14px; border-radius:10px; background:var(--bg-elevated); border:1px solid var(--border-strong); font-size:0.86rem;">
+                <b>⚡ Правда / Ложь:</b> в последней истории <b>${tp.totalRounds}</b> раундов
+                (ОГЭ: лучший результат <b>${tp.oge.best ? tp.oge.best + '%' : '—'}</b> · ЕГЭ: <b>${tp.ege.best ? tp.ege.best + '%' : '—'}</b>)
+              </div>
+              <div style="margin-bottom:14px; padding:12px 14px; border-radius:10px; background:var(--bg-elevated); border:1px solid var(--border-strong); font-size:0.86rem;">
+                <b>🧬 Новые лаборатории:</b> ХимВордл <b>${ws.totalRounds}</b> · Слепой синтез <b>${ss.totalRounds}</b> · Крафт <b>${cs.totalRounds}</b> раундов
+                <span style="color:var(--text-secondary);">(лучшие результаты по ОГЭ/ЕГЭ отображаются внутри карточек игр)</span>
+              </div>
               ${
                 history.length === 0
                   ? '<p>Ученик ещё не завершил ни одной игры.</p>'
@@ -1725,6 +2138,43 @@
     window.location.href = './games/chemical-domino/index.html' + qs;
   }
 
+  function launchClassifier() {
+    const player = State.student ? State.student.firstName : 'Игрок';
+    const token = State.token || '';
+    const qs = '?portal=1&player=' + encodeURIComponent(player) + (token ? '&token=' + encodeURIComponent(token) : '');
+    window.location.href = './games/chem-classifier/index.html' + qs;
+  }
+
+  function launchProblems(levelKey) {
+    const player = State.student ? State.student.firstName : 'Игрок';
+    const token = State.token || '';
+    const lvl = levelKey === 'easy' || levelKey === 'medium' ? '&level=' + encodeURIComponent(levelKey) : '';
+    const qs = '?portal=1&player=' + encodeURIComponent(player) + lvl + (token ? '&token=' + encodeURIComponent(token) : '');
+    window.location.href = './games/chem-problems/index.html' + qs;
+  }
+
+  function launchTruthLies(levelKey) {
+    const player = State.student ? State.student.firstName : 'Игрок';
+    const token = State.token || '';
+    const lvl = levelKey === 'oge' || levelKey === 'ege' ? '&level=' + encodeURIComponent(levelKey) : '';
+    const qs = '?portal=1&player=' + encodeURIComponent(player) + lvl + (token ? '&token=' + encodeURIComponent(token) : '');
+    window.location.href = './games/chem-truth-lies/index.html' + qs;
+  }
+
+  function launchAdvancedGame(slug, levelKey) {
+    const player = State.student ? State.student.firstName : 'Игрок';
+    const token = State.token || '';
+    const allowed = levelKey === 'oge' || levelKey === 'ege';
+    const lvl = allowed ? '&level=' + encodeURIComponent(levelKey) : '';
+    const qs = '?portal=1&player=' + encodeURIComponent(player) + lvl + (token ? '&token=' + encodeURIComponent(token) : '');
+    const paths = {
+      'chem-wordle': './games/chem-wordle/index.html',
+      'chem-synthesis': './games/chem-synthesis/index.html',
+      'chem-craft': './games/chem-craft/index.html'
+    };
+    if (paths[slug]) window.location.href = paths[slug] + qs;
+  }
+
   async function handleSubmitMaterial() {
     const titleEl = document.getElementById('mat-title');
     const gradeEl = document.getElementById('mat-grade');
@@ -1871,6 +2321,30 @@
 
       case 'launch-domino':
         launchDominoGame(el.getAttribute('data-grade'));
+        break;
+
+      case 'launch-classifier':
+        launchClassifier();
+        break;
+
+      case 'launch-problems':
+        launchProblems(el.getAttribute('data-level') || '');
+        break;
+
+      case 'launch-truth-lies':
+        launchTruthLies(el.getAttribute('data-level') || '');
+        break;
+
+      case 'launch-wordle':
+        launchAdvancedGame('chem-wordle', el.getAttribute('data-level') || '');
+        break;
+
+      case 'launch-synthesis':
+        launchAdvancedGame('chem-synthesis', el.getAttribute('data-level') || '');
+        break;
+
+      case 'launch-craft':
+        launchAdvancedGame('chem-craft', el.getAttribute('data-level') || '');
         break;
 
       case 'set-mat-grade':
@@ -2024,6 +2498,8 @@
       (el.getAttribute('data-tab') || '') +
       '|' +
       (el.getAttribute('data-grade') || '') +
+      '|' +
+      (el.getAttribute('data-level') || '') +
       '|' +
       (el.getAttribute('data-id') || '') +
       '|' +

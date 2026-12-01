@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#09110f" />
+  <meta name="description" content="Правда или ложь? Интерактивный тренажёр по химии с отдельными уровнями ОГЭ и ЕГЭ, объяснениями и повторением ошибок." />
+  <title>Правда / Ложь · Химия ОГЭ и ЕГЭ</title>
+  <script src="../../supabase-config.js"></script>
+  <script src="../../truth-lies-data.js"></script>
+  <style>
+@charset "UTF-8";
+:root {
+  --ink: #f4f6f0;
+  --muted: #9aa8a2;
+  --dim: #6f7e78;
+  --page: #09110f;
+  --panel: #101b18;
+  --panel-2: #15231f;
+  --line: rgba(218, 236, 226, .13);
+  --line-strong: rgba(218, 236, 226, .24);
+  --mint: #b9f65d;
+  --mint-dark: #243c13;
+  --teal: #52d9bd;
+  --coral: #ff766f;
+  --amber: #ffc96b;
+  --violet: #b5a3ff;
+  --shadow: 0 26px 80px rgba(0, 0, 0, .35);
+  --radius: 24px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { min-height: 100%; background: var(--page); }
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(900px 500px at 0% 0%, rgba(82, 217, 189, .08), transparent 65%),
+    radial-gradient(760px 600px at 100% 100%, rgba(185, 246, 93, .06), transparent 62%),
+    var(--page);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: .22;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, black, transparent 82%);
+}
+button { font: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible, a:focus-visible { outline: 3px solid rgba(185,246,93,.5); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.app-shell { width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding-bottom: 46px; }
+.topbar {
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-mark {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: grid; place-items: center;
+  color: var(--page); background: var(--mint);
+  font-size: 19px; font-weight: 950;
+  transform: rotate(-6deg);
+  box-shadow: 0 0 0 5px rgba(185,246,93,.07);
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-text b { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.brand-text span { color: var(--muted); font-size: 11px; margin-top: 4px; letter-spacing: .04em; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.ghost-btn, .icon-btn {
+  appearance: none; border: 1px solid var(--line); color: var(--ink); background: rgba(16,27,24,.7);
+  border-radius: 12px; padding: 9px 13px; cursor: pointer; font-size: 13px; font-weight: 750;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.icon-btn { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; }
+.ghost-btn:hover, .icon-btn:hover { border-color: var(--line-strong); background: var(--panel-2); }
+.ghost-btn:active, .icon-btn:active { transform: scale(.97); }
+.sync-pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 700;
+}
+.sync-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); }
+.sync-pill.online .sync-dot { background: var(--teal); box-shadow: 0 0 0 4px rgba(82,217,189,.1); }
+.sync-pill.online { color: #b8f4e6; border-color: rgba(82,217,189,.25); }
+main { padding-top: 34px; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; color: var(--mint);
+  text-transform: uppercase; font-size: 11px; font-weight: 850; letter-spacing: .17em;
+}
+.eyebrow::before { content: ""; width: 24px; height: 2px; background: currentColor; border-radius: 4px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: end; margin: 14px 0 30px; }
+.hero h1 { max-width: 710px; font-size: clamp(36px, 5.8vw, 64px); line-height: .99; letter-spacing: -.055em; font-weight: 900; }
+.hero h1 em { color: var(--mint); font-style: normal; }
+.hero p { margin-top: 16px; max-width: 630px; color: var(--muted); font-size: 15px; }
+.hero-stamp {
+  width: 122px; height: 122px; border: 1px solid var(--line-strong); border-radius: 50%;
+  display: grid; place-items: center; text-align: center; color: var(--muted);
+  font-size: 10px; text-transform: uppercase; letter-spacing: .13em; line-height: 1.6;
+  transform: rotate(7deg); position: relative;
+}
+.hero-stamp::after { content: "80"; display: block; position: absolute; color: var(--ink); font-size: 35px; font-weight: 900; letter-spacing: -.05em; }
+.hero-stamp span { opacity: 0; }
+.mode-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 14px 16px; border: 1px solid var(--line); background: rgba(16,27,24,.72); border-radius: 16px; margin-bottom: 18px;
+}
+.mode-label { display: flex; gap: 10px; align-items: center; font-size: 13px; font-weight: 750; }
+.mode-label small { display: block; color: var(--muted); font-size: 11px; font-weight: 500; margin-top: 2px; }
+.segmented { display: inline-flex; gap: 4px; padding: 4px; background: #0a1210; border: 1px solid var(--line); border-radius: 12px; }
+.segment {
+  border: 0; background: transparent; color: var(--muted); border-radius: 9px; padding: 8px 13px;
+  cursor: pointer; font-size: 12px; font-weight: 800;
+}
+.segment.active { background: var(--panel-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.levels { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.level-card {
+  position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius);
+  background: linear-gradient(145deg, rgba(21,35,31,.97), rgba(12,22,19,.97));
+  padding: 24px; min-height: 328px; display: flex; flex-direction: column; box-shadow: var(--shadow);
+}
+.level-card::before {
+  content: ""; position: absolute; width: 250px; height: 250px; border-radius: 50%; right: -115px; top: -125px;
+  background: var(--level-color); opacity: .09; filter: blur(1px);
+}
+.level-card.oge { --level-color: var(--teal); }
+.level-card.ege { --level-color: var(--violet); }
+.level-number { color: var(--level-color); font-size: 11px; font-weight: 850; letter-spacing: .16em; text-transform: uppercase; }
+.level-card h2 { font-size: 34px; letter-spacing: -.04em; line-height: 1; margin-top: 14px; }
+.level-card h2 span { color: var(--level-color); }
+.level-card p { color: var(--muted); font-size: 13px; margin-top: 12px; max-width: 390px; }
+.topic-cloud { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.topic-cloud span { color: #c7d1cd; background: rgba(255,255,255,.035); border: 1px solid var(--line); padding: 5px 8px; border-radius: 7px; font-size: 10px; }
+.level-stats { display: flex; gap: 22px; margin: auto 0 18px; padding-top: 22px; }
+.level-stat b { display: block; font-size: 22px; line-height: 1; }
+.level-stat span { display: block; color: var(--dim); font-size: 10px; margin-top: 6px; text-transform: uppercase; letter-spacing: .08em; }
+.primary-btn, .review-btn, .next-btn {
+  appearance: none; border: 0; border-radius: 14px; min-height: 49px; padding: 12px 18px; cursor: pointer;
+  font-size: 13px; font-weight: 850; display: inline-flex; justify-content: center; align-items: center; gap: 9px;
+  transition: transform .16s ease, filter .16s ease, opacity .16s ease;
+}
+.primary-btn { color: #10170b; background: var(--mint); box-shadow: 0 10px 24px rgba(185,246,93,.1); }
+.level-card.ege .primary-btn { background: var(--violet); color: #171226; box-shadow: 0 10px 24px rgba(181,163,255,.1); }
+.primary-btn:hover, .next-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+.primary-btn:active, .next-btn:active { transform: translateY(1px); }
+.review-btn { margin-top: 8px; min-height: 39px; color: var(--amber); background: rgba(255,201,107,.06); border: 1px solid rgba(255,201,107,.2); font-size: 11px; }
+.review-btn:disabled { opacity: .36; cursor: default; }
+.review-btn:not(:disabled):hover { background: rgba(255,201,107,.1); }
+.rule-note { margin-top: 18px; color: var(--dim); text-align: center; font-size: 11px; }
+/* ---------- Раунд ---------- */
+.game-wrap { max-width: 860px; margin: 0 auto; }
+.round-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.exam-tag { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 850; color: var(--teal); }
+.exam-tag.ege { color: var(--violet); }
+.exam-tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 5px rgba(255,255,255,.035); }
+.round-metrics { display: flex; align-items: center; gap: 18px; }
+.metric { text-align: right; }
+.metric b { display: block; font-size: 17px; line-height: 1; font-variant-numeric: tabular-nums; }
+.metric span { color: var(--dim); font-size: 9px; text-transform: uppercase; letter-spacing: .1em; }
+.progress-line { height: 4px; background: rgba(255,255,255,.06); border-radius: 10px; overflow: hidden; margin-bottom: 24px; }
+.progress-line > div { height: 100%; width: 0; background: var(--mint); border-radius: inherit; transition: width .3s ease; }
+.statement-card {
+  border: 1px solid var(--line-strong); border-radius: 28px; background: rgba(16,27,24,.96);
+  box-shadow: var(--shadow); overflow: hidden; position: relative;
+}
+.statement-main { padding: clamp(24px, 5vw, 46px); min-height: 330px; display: flex; flex-direction: column; }
+.card-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.topic-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; font-weight: 800; }
+.question-count { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+.timer {
+  --timer-pct: 100;
+  width: 52px; height: 52px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center;
+  background: conic-gradient(var(--mint) calc(var(--timer-pct) * 1%), rgba(255,255,255,.07) 0);
+  position: relative; font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums;
+}
+.timer::before { content: ""; position: absolute; inset: 4px; background: var(--panel); border-radius: 50%; }
+.timer span { position: relative; z-index: 1; }
+.timer.danger { background: conic-gradient(var(--coral) calc(var(--timer-pct) * 1%), rgba(255,255,255,.07) 0); color: var(--coral); animation: timerPulse .7s ease infinite alternate; }
+@keyframes timerPulse { to { transform: scale(1.05); } }
+.statement-text { margin: auto 0; padding: 30px 0; font-size: clamp(22px, 3.6vw, 32px); line-height: 1.34; letter-spacing: -.025em; font-weight: 740; }
+.statement-hint { color: var(--dim); font-size: 11px; }
+.answer-zone { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+.answer-btn {
+  appearance: none; min-height: 112px; border: 0; cursor: pointer; color: var(--ink); background: #111e1a;
+  display: flex; align-items: center; justify-content: center; gap: 13px; font-size: 22px; font-weight: 900;
+  letter-spacing: .04em; transition: background .16s ease, color .16s ease;
+}
+.answer-btn + .answer-btn { border-left: 1px solid var(--line); }
+.answer-btn .key { color: var(--dim); border: 1px solid var(--line-strong); border-radius: 7px; padding: 3px 7px; font-size: 10px; letter-spacing: 0; }
+.answer-btn.truth:hover:not(:disabled) { background: rgba(185,246,93,.12); color: var(--mint); }
+.answer-btn.lie:hover:not(:disabled) { background: rgba(255,118,111,.11); color: var(--coral); }
+.answer-btn:disabled { cursor: default; }
+.answer-btn.truth.selected { background: rgba(185,246,93,.14); color: var(--mint); }
+.answer-btn.lie.selected { background: rgba(255,118,111,.13); color: var(--coral); }
+.answer-btn.dimmed { opacity: .32; }
+.feedback { border-top: 1px solid var(--line); padding: 24px clamp(24px,5vw,46px) 28px; animation: reveal .25s ease both; }
+@keyframes reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.feedback.correct { background: rgba(185,246,93,.045); }
+.feedback.wrong, .feedback.timeout { background: rgba(255,118,111,.045); }
+.feedback-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.feedback-title { font-size: 19px; font-weight: 900; }
+.feedback.correct .feedback-title { color: var(--mint); }
+.feedback.wrong .feedback-title, .feedback.timeout .feedback-title { color: var(--coral); }
+.verdict { color: var(--muted); font-size: 11px; margin-top: 3px; }
+.verdict b { color: var(--ink); }
+.points-pop { color: var(--mint); font-size: 13px; font-weight: 900; white-space: nowrap; }
+.explanation { margin-top: 13px; color: #c6d1cc; font-size: 14px; line-height: 1.65; }
+.feedback-bottom { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 20px; }
+.mistake-saved { color: var(--amber); font-size: 11px; }
+.next-btn { background: var(--ink); color: var(--page); min-width: 170px; }
+.quit-round { margin: 16px auto 0; display: block; appearance: none; border: 0; background: transparent; color: var(--dim); font-size: 11px; cursor: pointer; }
+.quit-round:hover { color: var(--ink); }
+/* ---------- Итоги ---------- */
+.results-card { border: 1px solid var(--line-strong); border-radius: 28px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
+.results-hero { padding: 36px; display: grid; grid-template-columns: auto 1fr; gap: 30px; align-items: center; }
+.score-ring {
+  --score-pct: 0; width: 154px; height: 154px; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--mint) calc(var(--score-pct) * 1%), rgba(255,255,255,.06) 0); position: relative;
+}
+.score-ring::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--panel); }
+.score-ring > div { position: relative; text-align: center; }
+.score-ring b { display: block; font-size: 36px; line-height: 1; letter-spacing: -.05em; }
+.score-ring span { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }
+.result-copy h1 { font-size: clamp(27px,4vw,40px); line-height: 1.08; letter-spacing: -.04em; }
+.result-copy p { color: var(--muted); font-size: 13px; margin-top: 10px; max-width: 480px; }
+.result-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.result-stat { padding: 20px 24px; }
+.result-stat + .result-stat { border-left: 1px solid var(--line); }
+.result-stat b { font-size: 23px; display: block; }
+.result-stat span { color: var(--dim); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+.sync-message { margin: 20px 28px 0; padding: 11px 13px; border-radius: 11px; background: rgba(82,217,189,.06); border: 1px solid rgba(82,217,189,.16); color: #b6eadd; font-size: 12px; }
+.sync-message.local { color: var(--muted); border-color: var(--line); background: rgba(255,255,255,.025); }
+.results-body { padding: 24px 28px 28px; }
+.result-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.result-actions .ghost-btn { min-height: 49px; }
+.missed-box { margin-top: 24px; border-top: 1px solid var(--line); padding-top: 20px; }
+.missed-box h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.missed-list { display: grid; gap: 8px; margin-top: 12px; }
+.missed-item { display: flex; gap: 11px; align-items: flex-start; color: #bdc9c3; font-size: 12px; padding: 10px 12px; background: rgba(255,255,255,.025); border-radius: 10px; }
+.missed-item span { color: var(--coral); font-weight: 900; }
+.all-clear { color: var(--mint); font-size: 13px; margin-top: 12px; }
+.loading { padding: 90px 20px; text-align: center; color: var(--muted); }
+.loading b { display: block; color: var(--ink); font-size: 20px; margin-bottom: 8px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--page); padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 800; box-shadow: var(--shadow); z-index: 30; animation: reveal .2s ease; }
+@media (max-width: 760px) {
+  .app-shell { width: min(100% - 24px, 1120px); }
+  .topbar { min-height: 66px; }
+  .sync-pill { display: none; }
+  .brand-text span { display: none; }
+  .hero { grid-template-columns: 1fr; margin-bottom: 22px; }
+  .hero-stamp { display: none; }
+  .hero h1 { font-size: clamp(37px, 11vw, 54px); }
+  .levels { grid-template-columns: 1fr; }
+  .level-card { min-height: 305px; }
+  .mode-row { align-items: flex-start; }
+  .statement-main { min-height: 320px; }
+  .answer-btn { min-height: 92px; font-size: 18px; }
+  .answer-btn .key { display: none; }
+  .results-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; padding: 28px 22px; }
+  .result-stats { grid-template-columns: 1fr 1fr; }
+  .result-stat:nth-child(3) { border-left: 0; border-top: 1px solid var(--line); }
+  .result-stat:nth-child(4) { border-top: 1px solid var(--line); }
+  .result-actions > * { flex: 1 1 150px; }
+}
+@media (max-width: 430px) {
+  .app-shell { width: calc(100% - 18px); }
+  main { padding-top: 24px; }
+  .ghost-btn.portal-home { padding: 9px 10px; font-size: 11px; }
+  .brand-text b { font-size: 11px; }
+  .hero p { font-size: 13px; }
+  .mode-row { padding: 12px; }
+  .mode-label small { max-width: 155px; }
+  .segment { padding: 8px 10px; }
+  .level-card { padding: 21px; }
+  .statement-main { padding: 22px; min-height: 300px; }
+  .statement-text { font-size: 22px; padding: 25px 0; }
+  .statement-hint { font-size: 10px; }
+  .answer-btn { min-height: 80px; }
+  .feedback { padding: 20px 22px 24px; }
+  .feedback-bottom { align-items: stretch; flex-direction: column; }
+  .next-btn { width: 100%; }
+  .round-metrics { gap: 11px; }
+  .metric span { font-size: 8px; }
+  .score-ring { width: 132px; height: 132px; }
+  .results-body { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+  </style>
+</head>
+<body>
+  <div id="truth-lies-app"></div>
+  <script>
+(function () {
+  'use strict';
+
+  const ALL_STATEMENTS = Array.isArray(window.CHEM_TRUTH_LIES) ? window.CHEM_TRUTH_LIES : [];
+  const ROUND_SIZE = 10;
+  const ROUND_SECONDS = 20;
+  const VALID_IDS = new Set(ALL_STATEMENTS.map((s) => s.id));
+  const memStore = {};
+
+  function safeGet(key, fallback) {
+    try {
+      const value = window.localStorage.getItem(key);
+      return value === null ? fallback : value;
+    } catch (_) {
+      return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : fallback;
+    }
+  }
+  function safeSet(key, value) {
+    try { window.localStorage.setItem(key, value); } catch (_) { memStore[key] = value; }
+  }
+  function getParam(key) {
+    try { return new URLSearchParams(window.location.search || '').get(key) || ''; } catch (_) { return ''; }
+  }
+  function escapeHTML(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function shuffle(list) {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  const isPortalGame = getParam('portal') === '1' || String(window.location.pathname || '').indexOf('/games/') !== -1;
+  const State = {
+    screen: 'levels',
+    mode: safeGet('chem_truth_lies_mode', 'timed') === 'calm' ? 'calm' : 'timed',
+    soundEnabled: safeGet('chem_truth_lies_sound', '1') !== '0',
+    audioCtx: null,
+    token: getParam('token') || safeGet('chem_portal_token', ''),
+    playerName: getParam('player') || 'Гость',
+    cloudConnected: false,
+    loadingSync: false,
+    level: null,
+    reviewMode: false,
+    queue: [],
+    index: 0,
+    answers: [],
+    score: 0,
+    streak: 0,
+    bestStreak: 0,
+    answered: false,
+    lastResult: null,
+    timerId: null,
+    deadline: 0,
+    pausedRemaining: 0,
+    timeLeft: ROUND_SECONDS,
+    best: { oge: 0, ege: 0 },
+    rounds: { oge: 0, ege: 0 },
+    mistakes: { oge: new Set(), ege: new Set() },
+    recent: { oge: [], ege: [] },
+    sessionXp: 0,
+    lastEarnedXp: 0,
+    roundSaved: false,
+    syncMessage: ''
+  };
+
+  function storagePrefix() {
+    return 'chem_truth_lies_' + String(State.playerName || 'Гость').trim().toLowerCase().replace(/\s+/g, '_');
+  }
+  function loadLocalProgress() {
+    try {
+      const raw = JSON.parse(safeGet(storagePrefix() + '_progress', '{}'));
+      ['oge', 'ege'].forEach((level) => {
+        if (raw.best && Number.isFinite(Number(raw.best[level]))) State.best[level] = Math.max(0, Math.min(100, Number(raw.best[level])));
+        if (raw.rounds && Number.isFinite(Number(raw.rounds[level]))) State.rounds[level] = Math.max(0, Number(raw.rounds[level]));
+        if (raw.mistakes && Array.isArray(raw.mistakes[level])) {
+          State.mistakes[level] = new Set(raw.mistakes[level].filter((id) => VALID_IDS.has(id)));
+        }
+        if (raw.recent && Array.isArray(raw.recent[level])) {
+          State.recent[level] = raw.recent[level].filter((id) => VALID_IDS.has(id)).slice(0, 20);
+        }
+      });
+    } catch (_) {}
+  }
+  function saveLocalProgress() {
+    const payload = { best: State.best, rounds: State.rounds, mistakes: {}, recent: State.recent };
+    ['oge', 'ege'].forEach((level) => { payload.mistakes[level] = Array.from(State.mistakes[level]); });
+    safeSet(storagePrefix() + '_progress', JSON.stringify(payload));
+  }
+  function poolFor(level) { return ALL_STATEMENTS.filter((item) => item.level === level); }
+  function currentStatement() { return State.queue[State.index] || null; }
+
+  function getSupabaseCfg() {
+    const cfg = window.SUPABASE_CONFIG;
+    if (cfg && cfg.url && cfg.key) return { url: String(cfg.url).trim().replace(/\/+$/, ''), key: String(cfg.key).trim() };
+    return null;
+  }
+  function sbHeaders(key) {
+    const headers = { 'Content-Type': 'application/json', apikey: key };
+    if (key.indexOf('eyJ') === 0) headers.Authorization = 'Bearer ' + key;
+    return headers;
+  }
+  function localApiPath(suffix) {
+    return String(window.location.pathname || '').indexOf('/games/') !== -1 ? '../../api/' + suffix : './api/' + suffix;
+  }
+  function applyCloudStudent(student) {
+    if (!student) return;
+    State.cloudConnected = true;
+    State.playerName = student.firstName || State.playerName;
+    const history = student.gameHistory || student.recentResults || [];
+    history.forEach((game) => {
+      if (game.gameSlug !== 'chem-truth-lies') return;
+      const level = game.gradeKey === 'ege' ? 'ege' : game.gradeKey === 'oge' ? 'oge' : '';
+      if (!level) return;
+      State.best[level] = Math.max(State.best[level], Number(game.accuracy) || 0);
+    });
+    saveLocalProgress();
+  }
+
+  async function loadCloudProgress() {
+    loadLocalProgress();
+    const autoLevel = getParam('level');
+    if (!State.token || typeof window.fetch !== 'function') {
+      render();
+      if (autoLevel === 'oge' || autoLevel === 'ege') startRound(autoLevel, false);
+      return;
+    }
+    State.loadingSync = true;
+    render();
+    try {
+      const sb = getSupabaseCfg();
+      let data;
+      if (sb) {
+        const response = await window.fetch(sb.url + '/rest/v1/rpc/portal_bootstrap', {
+          method: 'POST', headers: sbHeaders(sb.key), body: JSON.stringify({ p_token: State.token })
+        });
+        data = await response.json();
+      } else {
+        const response = await window.fetch(localApiPath('bootstrap'), { headers: { Authorization: 'Bearer ' + State.token } });
+        data = await response.json();
+      }
+      if (data && data.ok && data.student) applyCloudStudent(data.student);
+    } catch (_) {}
+    State.loadingSync = false;
+    render();
+    if (autoLevel === 'oge' || autoLevel === 'ege') startRound(autoLevel, false);
+  }
+
+  function clearRoundTimer() {
+    if (State.timerId !== null) {
+      clearInterval(State.timerId);
+      State.timerId = null;
+    }
+  }
+  function updateTimerDOM() {
+    const timer = document.getElementById('round-timer');
+    const value = document.getElementById('timer-value');
+    if (!timer || !value) return;
+    const pct = Math.max(0, Math.min(100, (State.timeLeft / ROUND_SECONDS) * 100));
+    timer.style.setProperty('--timer-pct', String(pct));
+    timer.classList.toggle('danger', State.timeLeft <= 5 && State.timeLeft > 0);
+    value.textContent = String(Math.ceil(State.timeLeft));
+  }
+  function tickTimer() {
+    if (State.screen !== 'round' || State.answered || State.mode !== 'timed') { clearRoundTimer(); return; }
+    State.timeLeft = Math.max(0, (State.deadline - Date.now()) / 1000);
+    updateTimerDOM();
+    if (State.timeLeft <= 0) resolveAnswer(null, true);
+  }
+  function startRoundTimer() {
+    clearRoundTimer();
+    if (State.mode !== 'timed') return;
+    State.timeLeft = ROUND_SECONDS;
+    State.deadline = Date.now() + ROUND_SECONDS * 1000;
+    State.timerId = setInterval(tickTimer, 100);
+    updateTimerDOM();
+  }
+
+  function startRound(level, reviewMode) {
+    if (level !== 'oge' && level !== 'ege') return;
+    clearRoundTimer();
+    const review = Boolean(reviewMode);
+    let pool = poolFor(level);
+    if (review) pool = pool.filter((item) => State.mistakes[level].has(item.id));
+    if (!pool.length) return;
+
+    const recentSet = new Set(State.recent[level]);
+    const fresh = shuffle(pool.filter((item) => !recentSet.has(item.id)));
+    const repeated = shuffle(pool.filter((item) => recentSet.has(item.id)));
+    State.queue = fresh.concat(repeated).slice(0, Math.min(ROUND_SIZE, pool.length));
+    const recentIds = State.queue.map((item) => item.id).concat(State.recent[level]);
+    State.recent[level] = Array.from(new Set(recentIds)).slice(0, 20);
+
+    State.level = level;
+    State.reviewMode = review;
+    State.index = 0;
+    State.answers = [];
+    State.score = 0;
+    State.streak = 0;
+    State.bestStreak = 0;
+    State.roundSaved = false;
+    State.lastEarnedXp = 0;
+    State.syncMessage = '';
+    State.screen = 'round';
+    saveLocalProgress();
+    loadStatement();
+  }
+
+  function loadStatement() {
+    clearRoundTimer();
+    State.answered = false;
+    State.lastResult = null;
+    State.pausedRemaining = 0;
+    State.screen = 'round';
+    render();
+    startRoundTimer();
+  }
+
+  function playTone(freq, duration, delay) {
+    if (!State.soundEnabled) return;
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return;
+    try {
+      if (!State.audioCtx) State.audioCtx = new AudioCtor();
+      const ctx = State.audioCtx;
+      if (ctx.state === 'suspended') ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + (delay || 0);
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.11, start);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(start); osc.stop(start + duration);
+    } catch (_) {}
+  }
+  function soundCorrect() { playTone(523.25, .14, 0); playTone(783.99, .24, .08); }
+  function soundWrong() { playTone(196, .18, 0); playTone(146.83, .2, .08); }
+
+  function resolveAnswer(choice, timedOut) {
+    if (State.screen !== 'round' || State.answered) return;
+    const item = currentStatement();
+    if (!item) return;
+    clearRoundTimer();
+    if (State.mode === 'timed') State.timeLeft = Math.max(0, (State.deadline - Date.now()) / 1000);
+    const wasMistake = State.mistakes[State.level].has(item.id);
+    const correct = !timedOut && choice === item.answer;
+    let points = 0;
+    if (correct) {
+      State.streak += 1;
+      State.bestStreak = Math.max(State.bestStreak, State.streak);
+      const timeBonus = State.mode === 'timed' ? Math.round((State.timeLeft / ROUND_SECONDS) * 40) : 20;
+      const streakBonus = Math.min(5, Math.max(0, State.streak - 1)) * 10;
+      points = 100 + timeBonus + streakBonus;
+      State.score += points;
+      State.mistakes[State.level].delete(item.id);
+      soundCorrect();
+    } else {
+      State.streak = 0;
+      State.mistakes[State.level].add(item.id);
+      soundWrong();
+    }
+    State.answers.push({ id: item.id, selected: choice, correct: correct, timeout: Boolean(timedOut), points: points });
+    State.answered = true;
+    State.lastResult = {
+      kind: timedOut ? 'timeout' : correct ? 'correct' : 'wrong',
+      selected: choice,
+      points: points,
+      removedMistake: correct && wasMistake
+    };
+    saveLocalProgress();
+    render();
+  }
+
+  function nextStatement() {
+    if (!State.answered) return;
+    if (State.index >= State.queue.length - 1) { finishRound(); return; }
+    State.index += 1;
+    loadStatement();
+  }
+
+  function roundAccuracy() {
+    const correct = State.answers.filter((a) => a.correct).length;
+    return State.answers.length ? Math.round((correct / State.answers.length) * 100) : 0;
+  }
+  function finishRound() {
+    clearRoundTimer();
+    const accuracy = roundAccuracy();
+    State.best[State.level] = Math.max(State.best[State.level], accuracy);
+    State.rounds[State.level] += 1;
+    State.screen = 'results';
+    State.syncMessage = State.token ? 'Сохраняем результат в личном кабинете…' : 'Результат сохранён на этом устройстве. Войдите на портале, чтобы копить XP и видеть историю в кабинете.';
+    saveLocalProgress();
+    render();
+    reportRound(accuracy);
+  }
+
+  function reportRound(accuracy) {
+    if (State.roundSaved || !State.token || typeof window.fetch !== 'function') return;
+    State.roundSaved = true;
+    const exam = State.level === 'ege' ? 'ЕГЭ' : 'ОГЭ';
+    const payload = {
+      gameSlug: 'chem-truth-lies',
+      gameTitle: 'Правда / Ложь · ' + exam + (State.reviewMode ? ' · Мои ловушки' : ''),
+      gradeKey: State.level,
+      won: accuracy >= 80,
+      finishReason: State.reviewMode ? 'mistakes-review' : 'round-complete',
+      movesPlayed: State.answers.length,
+      accuracy: accuracy,
+      substanceIds: []
+    };
+    const onSaved = (res) => {
+      if (res && res.ok) {
+        State.cloudConnected = true;
+        State.lastEarnedXp = Number(res.earnedXp) || 0;
+        State.sessionXp += State.lastEarnedXp;
+        if (res.student) applyCloudStudent(res.student);
+        State.syncMessage = '✓ Результат сохранён в личном кабинете' + (State.lastEarnedXp ? ' · +' + State.lastEarnedXp + ' XP' : '') + '.';
+      } else {
+        State.syncMessage = 'Результат сохранён на устройстве. Облачная синхронизация временно недоступна.';
+      }
+      render();
+    };
+    const onError = () => {
+      State.syncMessage = 'Результат сохранён на устройстве. Облачная синхронизация временно недоступна.';
+      render();
+    };
+    const sb = getSupabaseCfg();
+    if (sb) {
+      const sbPayload = {
+        p_token: State.token, p_game_slug: payload.gameSlug, p_game_title: payload.gameTitle,
+        p_grade_key: payload.gradeKey, p_won: payload.won, p_finish_reason: payload.finishReason,
+        p_moves_played: payload.movesPlayed, p_accuracy: payload.accuracy, p_substance_ids: []
+      };
+      window.fetch(sb.url + '/rest/v1/rpc/portal_record_game_result', {
+        method: 'POST', headers: sbHeaders(sb.key), body: JSON.stringify(sbPayload)
+      }).then((r) => r.json()).then(onSaved).catch(onError);
+    } else {
+      window.fetch(localApiPath('games/result'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + State.token },
+        body: JSON.stringify(payload)
+      }).then((r) => r.json()).then(onSaved).catch(onError);
+    }
+  }
+
+  function examName(level) { return level === 'ege' ? 'ЕГЭ' : 'ОГЭ'; }
+  function renderHeader() {
+    return `
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">?</div>
+          <div class="brand-text"><b>Правда / Ложь</b><span>Школа химии · Тренажёр 04</span></div>
+        </div>
+        <div class="top-actions">
+          <span class="sync-pill ${State.cloudConnected ? 'online' : ''}"><i class="sync-dot"></i>${State.cloudConnected ? 'Кабинет подключён' : 'Локальный прогресс'}</span>
+          <button type="button" class="icon-btn" data-action="toggle-sound" aria-label="Звук">${State.soundEnabled ? '🔊' : '🔇'}</button>
+          ${isPortalGame ? '<button type="button" class="ghost-btn portal-home" data-action="return-portal">← В кабинет</button>' : ''}
+        </div>
+      </header>`;
+  }
+
+  function levelCard(level, title, subtitle, topics, number) {
+    const total = poolFor(level).length;
+    const mistakeCount = State.mistakes[level].size;
+    const best = State.best[level];
+    const rounds = State.rounds[level];
+    return `
+      <section class="level-card ${level}">
+        <div class="level-number">Уровень ${number} · ${total} утверждений</div>
+        <h2>${title} <span>/ ${level === 'oge' ? '8–9' : '10–11'} класс</span></h2>
+        <p>${subtitle}</p>
+        <div class="topic-cloud">${topics.map((topic) => '<span>' + topic + '</span>').join('')}</div>
+        <div class="level-stats">
+          <div class="level-stat"><b>${best ? best + '%' : '—'}</b><span>Лучший раунд</span></div>
+          <div class="level-stat"><b>${rounds}</b><span>Раундов</span></div>
+          <div class="level-stat"><b>${mistakeCount}</b><span>В ловушках</span></div>
+        </div>
+        <button type="button" class="primary-btn" data-action="start-level" data-level="${level}">Начать раунд ${examName(level)} <span>→</span></button>
+        <button type="button" class="review-btn" data-action="review-mistakes" data-level="${level}" ${mistakeCount ? '' : 'disabled'}>${mistakeCount ? '↻ Повторить мои ловушки (' + mistakeCount + ')' : 'Пока нет сохранённых ошибок'}</button>
+      </section>`;
+  }
+
+  function renderLevels() {
+    return `
+      <main>
+        <div class="eyebrow">Проверь химическую интуицию</div>
+        <section class="hero">
+          <div>
+            <h1>Не дай ловушке<br>себя <em>поймать.</em></h1>
+            <p>Одно утверждение — один выбор. Ответьте «Правда» или «Ложь», а затем сразу разберите объяснение. Никаких подсказок до ответа.</p>
+          </div>
+          <div class="hero-stamp"><span>утверждений в базе</span></div>
+        </section>
+        <div class="mode-row">
+          <div class="mode-label">⏱ Темп игры<small>${State.mode === 'timed' ? '20 секунд на утверждение + бонус за скорость' : 'Спокойный режим — без таймера и бонуса за скорость'}</small></div>
+          <div class="segmented" role="group" aria-label="Темп игры">
+            <button type="button" class="segment ${State.mode === 'timed' ? 'active' : ''}" data-action="set-mode" data-mode="timed">Блиц · 20 сек</button>
+            <button type="button" class="segment ${State.mode === 'calm' ? 'active' : ''}" data-action="set-mode" data-mode="calm">Без таймера</button>
+          </div>
+        </div>
+        <div class="levels">
+          ${levelCard('oge', 'ОГЭ', 'Базовая неорганика, Периодическая таблица, реакции, простые расчёты и правила безопасности.', ['Строение атома', 'Классы веществ', 'Металлы', 'Реакции', 'Расчёты'], '01')}
+          ${levelCard('ege', 'ЕГЭ', 'Углублённая неорганика и органика: от электронных конфигураций до равновесия и электролиза.', ['ОВР', 'Органика', 'Гидролиз', 'Равновесие', 'Электролиз'], '02')}
+        </div>
+        <p class="rule-note">В раунде 10 утверждений · 80% и выше — успешный раунд · клавиши 1 / 2 работают на компьютере</p>
+      </main>`;
+  }
+
+  function renderFeedback(item) {
+    if (!State.answered || !State.lastResult) return '';
+    const result = State.lastResult;
+    const kind = result.kind;
+    const title = kind === 'correct' ? 'Верно. Ловушка не сработала!' : kind === 'timeout' ? 'Время вышло.' : 'Это была ловушка.';
+    const note = kind === 'correct'
+      ? (result.removedMistake ? '✓ Утверждение удалено из «Моих ловушек»' : 'Ответ засчитан')
+      : '⚑ Добавлено в «Мои ловушки»';
+    return `
+      <section class="feedback ${kind}" aria-live="polite">
+        <div class="feedback-head">
+          <div>
+            <div class="feedback-title">${title}</div>
+            <div class="verdict">Правильный ответ: <b>${item.answer ? 'ПРАВДА' : 'ЛОЖЬ'}</b></div>
+          </div>
+          ${result.points ? '<div class="points-pop">+' + result.points + ' очков</div>' : ''}
+        </div>
+        <p class="explanation">${escapeHTML(item.explanation)}</p>
+        <div class="feedback-bottom">
+          <span class="mistake-saved">${note}</span>
+          <button type="button" class="next-btn" data-action="next-statement">${State.index === State.queue.length - 1 ? 'К результатам' : 'Следующее'} →</button>
+        </div>
+      </section>`;
+  }
+
+  function renderRound() {
+    const item = currentStatement();
+    if (!item) return '';
+    const answered = State.answered;
+    const selected = State.lastResult ? State.lastResult.selected : null;
+    const progress = ((State.index + (answered ? 1 : 0)) / State.queue.length) * 100;
+    const trueClass = answered ? (selected === true ? 'selected' : 'dimmed') : '';
+    const falseClass = answered ? (selected === false ? 'selected' : 'dimmed') : '';
+    return `
+      <main class="game-wrap">
+        <div class="round-top">
+          <span class="exam-tag ${State.level}">${examName(State.level)}${State.reviewMode ? ' · Мои ловушки' : ' · Раунд'}</span>
+          <div class="round-metrics">
+            <div class="metric"><b>${State.score}</b><span>Очки</span></div>
+            <div class="metric"><b>×${State.streak}</b><span>Серия</span></div>
+          </div>
+        </div>
+        <div class="progress-line"><div style="width:${progress}%"></div></div>
+        <section class="statement-card">
+          <div class="statement-main">
+            <div class="card-meta">
+              <div><div class="topic-label">${escapeHTML(item.topic)}</div><div class="question-count">${State.index + 1} / ${State.queue.length}</div></div>
+              ${State.mode === 'timed' ? '<div class="timer" id="round-timer" style="--timer-pct:' + ((State.timeLeft / ROUND_SECONDS) * 100) + '"><span id="timer-value">' + Math.ceil(State.timeLeft) + '</span></div>' : '<span class="topic-label">Без таймера</span>'}
+            </div>
+            <div class="statement-text">${escapeHTML(item.statement)}</div>
+            <div class="statement-hint">${answered ? 'Разберите объяснение перед следующим утверждением' : 'Выберите один вариант. После ответа изменить его нельзя.'}</div>
+          </div>
+          <div class="answer-zone">
+            <button type="button" class="answer-btn truth ${trueClass}" data-action="answer" data-choice="true" ${answered ? 'disabled' : ''}><span class="key">1</span> ✓ ПРАВДА</button>
+            <button type="button" class="answer-btn lie ${falseClass}" data-action="answer" data-choice="false" ${answered ? 'disabled' : ''}><span class="key">2</span> ✕ ЛОЖЬ</button>
+          </div>
+          ${renderFeedback(item)}
+        </section>
+        <button type="button" class="quit-round" data-action="go-levels">Завершить раунд досрочно · результат не сохранится</button>
+      </main>`;
+  }
+
+  function renderResults() {
+    const correct = State.answers.filter((a) => a.correct).length;
+    const accuracy = roundAccuracy();
+    const title = accuracy === 100 ? 'Ни одной ловушки!' : accuracy >= 80 ? 'Ловушки обезврежены.' : accuracy >= 60 ? 'Хороший разбор.' : 'Самое время разобраться.';
+    const copy = accuracy >= 80
+      ? 'Раунд успешно завершён. Закрепите результат ещё одним заходом или повторите сохранённые ошибки.'
+      : 'Откройте «Мои ловушки»: там собраны утверждения, на которых вы ошиблись или не успели ответить.';
+    const missed = State.answers.filter((a) => !a.correct).map((answer) => ALL_STATEMENTS.find((s) => s.id === answer.id)).filter(Boolean);
+    return `
+      <main class="game-wrap">
+        <section class="results-card">
+          <div class="results-hero">
+            <div class="score-ring" style="--score-pct:${accuracy}"><div><b>${accuracy}%</b><span>точность</span></div></div>
+            <div class="result-copy">
+              <div class="eyebrow">${examName(State.level)} · раунд завершён</div>
+              <h1>${title}</h1>
+              <p>${copy}</p>
+            </div>
+          </div>
+          <div class="result-stats">
+            <div class="result-stat"><b>${correct}/${State.answers.length}</b><span>Верных</span></div>
+            <div class="result-stat"><b>×${State.bestStreak}</b><span>Лучшая серия</span></div>
+            <div class="result-stat"><b>${State.score}</b><span>Очки</span></div>
+            <div class="result-stat"><b>${State.best[State.level]}%</b><span>Рекорд ${examName(State.level)}</span></div>
+          </div>
+          <div class="sync-message ${State.cloudConnected ? '' : 'local'}">${escapeHTML(State.syncMessage)}</div>
+          <div class="results-body">
+            <div class="result-actions">
+              <button type="button" class="primary-btn" data-action="repeat-round">Ещё раунд ${examName(State.level)} →</button>
+              <button type="button" class="ghost-btn" data-action="review-mistakes" data-level="${State.level}" ${State.mistakes[State.level].size ? '' : 'disabled'}>↻ Мои ловушки (${State.mistakes[State.level].size})</button>
+              <button type="button" class="ghost-btn" data-action="go-levels">Выбрать уровень</button>
+            </div>
+            <div class="missed-box">
+              <h3>Разбор этого раунда</h3>
+              ${missed.length ? '<div class="missed-list">' + missed.map((item) => '<div class="missed-item"><span>✕</span><div>' + escapeHTML(item.statement) + '</div></div>').join('') + '</div>' : '<p class="all-clear">✓ Все утверждения раунда распознаны верно. Отличная работа!</p>'}
+            </div>
+          </div>
+        </section>
+      </main>`;
+  }
+
+  function render() {
+    const root = document.getElementById('truth-lies-app');
+    if (!root) return;
+    let body;
+    if (State.loadingSync) body = '<main class="loading"><b>Подключаем личный кабинет…</b>Загружаем ваши рекорды и сохраняем локальный прогресс.</main>';
+    else if (State.screen === 'round') body = renderRound();
+    else if (State.screen === 'results') body = renderResults();
+    else body = renderLevels();
+    root.innerHTML = '<div class="app-shell">' + renderHeader() + body + '</div>';
+    if (State.screen === 'round' && State.mode === 'timed') updateTimerDOM();
+  }
+
+  function navigateToPortal() {
+    if (String(window.location.pathname || '').indexOf('/games/') !== -1) window.location.href = '../../index.html';
+    else window.location.href = './index.html';
+  }
+  function dispatchAction(el) {
+    const action = el.getAttribute('data-action');
+    if (!action || el.disabled) return;
+    switch (action) {
+      case 'set-mode':
+        State.mode = el.getAttribute('data-mode') === 'calm' ? 'calm' : 'timed';
+        safeSet('chem_truth_lies_mode', State.mode); render(); break;
+      case 'start-level': startRound(el.getAttribute('data-level'), false); break;
+      case 'review-mistakes': startRound(el.getAttribute('data-level') || State.level, true); break;
+      case 'answer': resolveAnswer(el.getAttribute('data-choice') === 'true', false); break;
+      case 'next-statement': nextStatement(); break;
+      case 'repeat-round': startRound(State.level, false); break;
+      case 'go-levels': clearRoundTimer(); State.screen = 'levels'; State.answered = false; render(); break;
+      case 'return-portal': clearRoundTimer(); navigateToPortal(); break;
+      case 'toggle-sound':
+        State.soundEnabled = !State.soundEnabled; safeSet('chem_truth_lies_sound', State.soundEnabled ? '1' : '0'); render(); break;
+      default: break;
+    }
+  }
+
+  let ghostGuard = { signature: '', time: 0 };
+  function signature(el) { return (el.getAttribute('data-action') || '') + '|' + (el.getAttribute('data-choice') || '') + '|' + (el.getAttribute('data-level') || '') + '|' + (el.getAttribute('data-mode') || ''); }
+  function guarded(el) { return Date.now() - ghostGuard.time < 700 && ghostGuard.signature === signature(el); }
+  function activateTouch(el, event) {
+    if (!el || el.disabled || guarded(el)) return;
+    ghostGuard = { signature: signature(el), time: Date.now() };
+    if (event && event.cancelable) event.preventDefault();
+    dispatchAction(el);
+  }
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (!target || typeof target.closest !== 'function') return;
+    const el = target.closest('[data-action]');
+    if (!el || guarded(el)) return;
+    dispatchAction(el);
+  });
+  let pointerTap = null;
+  document.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
+    pointerTap = { x: event.clientX, y: event.clientY, target: event.target, time: Date.now() };
+  }, { passive: true });
+  document.addEventListener('pointercancel', () => { pointerTap = null; }, { passive: true });
+  document.addEventListener('pointerup', (event) => {
+    if (!pointerTap || (event.pointerType !== 'touch' && event.pointerType !== 'pen')) return;
+    const tap = pointerTap; pointerTap = null;
+    if (Math.abs(event.clientX - tap.x) > 18 || Math.abs(event.clientY - tap.y) > 18 || Date.now() - tap.time > 900) return;
+    const el = tap.target && tap.target.closest ? tap.target.closest('[data-action]') : null;
+    activateTouch(el, event);
+  }, { passive: false });
+  document.addEventListener('keydown', (event) => {
+    if (State.screen !== 'round') return;
+    if (!State.answered && (event.key === '1' || event.key === 'ArrowLeft')) { event.preventDefault(); resolveAnswer(true, false); }
+    else if (!State.answered && (event.key === '2' || event.key === 'ArrowRight')) { event.preventDefault(); resolveAnswer(false, false); }
+    else if (State.answered && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); nextStatement(); }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (State.screen !== 'round' || State.answered || State.mode !== 'timed') return;
+    if (document.hidden) {
+      State.pausedRemaining = Math.max(0, (State.deadline - Date.now()) / 1000);
+      clearRoundTimer();
+    } else if (State.pausedRemaining > 0) {
+      State.deadline = Date.now() + State.pausedRemaining * 1000;
+      State.pausedRemaining = 0;
+      clearRoundTimer(); State.timerId = setInterval(tickTimer, 100); tickTimer();
+    }
+  });
+
+  loadCloudProgress();
+})();
+
+  </script>
+</body>
+</html>
