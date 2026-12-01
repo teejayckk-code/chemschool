@@ -10,12 +10,12 @@
     { id: 'three_rounds', icon: '🔥', title: 'В рабочем ритме', description: 'Завершить 3 раунда', hint: 'Сыграйте ещё несколько партий', category: 'Старт' },
     { id: 'five_wins', icon: '🏆', title: 'Пять побед', description: 'Получить 5 успешных результатов', hint: 'Наберите 5 победных результатов', category: 'Результаты' },
     { id: 'collector_3', icon: '🧰', title: 'Собрал коллекцию', description: 'Попробовать 3 разные игры', hint: 'Сыграйте в три разных тренажёра', category: 'Исследование' },
-    { id: 'collector_7', icon: '🧪', title: 'Полная лаборатория', description: 'Попробовать все 7 активных игр', hint: 'Откройте каждый тренажёр портала', category: 'Исследование' },
+    { id: 'collector_7', icon: '🧪', title: 'Большая лаборатория', description: 'Попробовать 7 разных игр', hint: 'Откройте семь разных тренажёров портала', category: 'Исследование' },
     { id: 'oge_start', icon: '📘', title: 'ОГЭ: старт', description: 'Завершить игру в режиме ОГЭ', hint: 'Сыграйте раунд ОГЭ', category: 'Уровни' },
     { id: 'ege_start', icon: '📕', title: 'ЕГЭ: старт', description: 'Завершить игру в режиме ЕГЭ', hint: 'Сыграйте раунд ЕГЭ', category: 'Уровни' },
     { id: 'problem_solver', icon: '📐', title: 'Расчётчик', description: 'Решить 5 расчётных задач', hint: 'Решено задач: 0 из 5', category: 'Прогресс' },
     { id: 'substance_hunter', icon: '🔬', title: 'Охотник за веществами', description: 'Освоить 20 веществ', hint: 'Освоено веществ: 0 из 20', category: 'Прогресс' },
-    { id: 'organic_lab', icon: '🧬', title: 'Органическая лаборатория', description: 'Завершить органический раунд ЕГЭ', hint: 'Сыграйте ЕГЭ-раунд в «ХимВордле», «Слепом синтезе» или «Крафте»', category: 'Органика' },
+    { id: 'organic_lab', icon: '🧬', title: 'Органическая лаборатория', description: 'Завершить органический раунд ЕГЭ', hint: 'Сыграйте ЕГЭ-раунд в любой органической лаборатории', category: 'Органика' },
     { id: 'truth_master', icon: '⚡', title: 'Ловушки обезврежены', description: 'Набрать не менее 80% в «Правда / Ложь»', hint: 'Завершите раунд с точностью 80% или выше', category: 'Результаты' },
     { id: 'xp_100', icon: '⭐', title: 'Первые 100 XP', description: 'Набрать 100 XP', hint: 'Опыт: 0 из 100 XP', category: 'Опыт' },
     { id: 'xp_500', icon: '🌟', title: 'Опытный химик', description: 'Набрать 500 XP', hint: 'Опыт: 0 из 500 XP', category: 'Опыт' }
@@ -54,7 +54,7 @@
     if (id === 'ege_start') return s.history.some((item) => item && item.gradeKey === 'ege');
     if (id === 'problem_solver') return s.problemCount >= 5;
     if (id === 'substance_hunter') return s.compoundCount >= 20;
-    if (id === 'organic_lab') return s.history.some((item) => item && item.gradeKey === 'ege' && ['chem-wordle', 'chem-synthesis', 'chem-craft'].includes(item.gameSlug));
+    if (id === 'organic_lab') return s.history.some((item) => item && item.gradeKey === 'ege' && ['chem-wordle', 'chem-synthesis', 'chem-craft', 'chem-isomer-detective', 'chem-organic-traffic'].includes(item.gameSlug));
     if (id === 'truth_master') return s.history.some((item) => item && item.gameSlug === 'chem-truth-lies' && Number(item.accuracy) >= 80);
     if (id === 'xp_100') return s.xp >= 100;
     if (id === 'xp_500') return s.xp >= 500;
