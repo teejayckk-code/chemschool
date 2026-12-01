@@ -1,0 +1,6149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Химическое Домино — ОГЭ (8–9 класс), Органика (10 класс), ЕГЭ (11 класс)</title>
+  <style>
+/* Стили игры «Химическое домино» — студийный настольный дизайн (автономный, без внешних шрифтов/CDN) */
+
+:root {
+  /* Тёмная тема: благородное дерево + зелёное сукно классического домино */
+  --bg-page: #12161d;
+  --bg-chrome: #181e27;
+  --bg-surface: #1e2631;
+  --bg-surface-2: #26303f;
+  --bg-surface-hover: #2f3b4e;
+
+  --felt-center: #1e6245;
+  --felt-mid: #154933;
+  --felt-edge: #0d3021;
+  --felt-stitch: rgba(246, 208, 130, 0.24);
+
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.24);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #b6c6d9;
+  --text-muted: #7f93ab;
+
+  /* Настоящая 3D-костяшка из слоновой кости с тёмной окантовкой */
+  --bone-rim: #231f1b;
+  --bone-side-3d: #cbbca2;
+  --bone-top: #fffdf8;
+  --bone-bottom: #f3ead9;
+  --bone-name-bg: #fffcf3;
+  --bone-formula-bg: #eef3fc;
+  --bone-matched-tint: #eef5f0;
+  --bone-text: #161d26;
+  --bone-divider: #2c2620;
+
+  --tag-name-bg: #d1fae5;
+  --tag-name-fg: #065f46;
+  --tag-formula-bg: #e0e7ff;
+  --tag-formula-fg: #3730a3;
+
+  /* Цветовое кодирование двух открытых концов цепочки: Край А (изумрудный) и Край Б (янтарный) */
+  --end-a: #10b981;
+  --end-a-bright: #34d399;
+  --end-a-soft: rgba(16, 185, 129, 0.18);
+  --end-a-tile: #d1fae5;
+
+  --end-b: #f59e0b;
+  --end-b-bright: #fbbf24;
+  --end-b-soft: rgba(245, 158, 11, 0.18);
+  --end-b-tile: #fef3c7;
+
+  --accent-indigo: #6366f1;
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.18);
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.52);
+
+  --radius-sm: 9px;
+  --radius-md: 13px;
+  --radius-lg: 18px;
+
+  /* Геометрия змейки на десктопе/планшете */
+  --snake-tile-w: 224px;
+  --snake-conn-w: 38px;
+}
+
+[data-theme="light"] {
+  /* Светлая тема для класса, проектора и интерактивной доски */
+  --bg-page: #f2ede3;
+  --bg-chrome: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f4f1ea;
+  --bg-surface-hover: #eae4d8;
+
+  --felt-center: #d9ece0;
+  --felt-mid: #c7e1d1;
+  --felt-edge: #b3d3bf;
+  --felt-stitch: rgba(21, 73, 51, 0.22);
+
+  --border-subtle: rgba(20, 32, 46, 0.12);
+  --border-strong: rgba(20, 32, 46, 0.26);
+
+  --text-primary: #14202e;
+  --text-secondary: #41556b;
+  --text-muted: #6c8096;
+
+  --bone-rim: #2a2520;
+  --bone-side-3d: #bfb095;
+  --bone-top: #ffffff;
+  --bone-bottom: #f6efe1;
+
+  --shadow-sm: 0 2px 6px rgba(20, 32, 46, 0.1);
+  --shadow-md: 0 8px 22px rgba(20, 32, 46, 0.14);
+  --shadow-lg: 0 18px 40px rgba(20, 32, 46, 0.2);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+.chem-formula {
+  font-family: "Cambria Math", "Segoe UI", Roboto, "DejaVu Sans", sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.chem-formula sub {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: -0.22em;
+}
+
+.domino-half .chem-formula,
+.sample-chip .chem-formula,
+.ghost-slot .chem-formula {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Кликабельные div-элементы (для iOS Safari и сенсорных экранов) */
+div[data-action] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+div[data-action]:active:not(.modal-backdrop) {
+  filter: brightness(0.95);
+}
+
+/* ==================== ШАПКА ПРИЛОЖЕНИЯ ==================== */
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  background: var(--bg-chrome);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #fffdf8, #e8dcc4);
+  border: 2px solid #231f1b;
+  box-shadow: 0 3px 0 #b8a789;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #161d26;
+  flex-shrink: 0;
+}
+
+.brand-title {
+  font-size: 1.14rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.brand-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  min-height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  user-select: none;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-strong);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-icon {
+  padding: 8px 11px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: #047857;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #16c78e, #079e6d);
+}
+
+.btn-amber {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border-color: #b45309;
+  color: #ffffff;
+}
+
+.btn-lg {
+  padding: 13px 26px;
+  font-size: 1.02rem;
+  border-radius: var(--radius-md);
+}
+
+/* ==================== СТАРТОВЫЙ ЭКРАН ВЫБОРА КЛАССА ==================== */
+.setup-screen {
+  max-width: 1140px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 20px 52px;
+}
+
+.hero-header {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.hero-domino-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.hero-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.hero-header p {
+  margin: 0 auto;
+  max-width: 690px;
+  color: var(--text-secondary);
+  font-size: 0.97rem;
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--end-a);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.grade-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+@media (max-width: 880px) {
+  .grade-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.grade-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 2px solid var(--border-subtle);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  text-align: left;
+  color: var(--text-primary);
+}
+
+.grade-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.grade-card:active {
+  transform: scale(0.99);
+}
+
+.grade-card.selected[data-grade="oge"] {
+  border-color: #10b981;
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.13), var(--bg-surface) 65%);
+  box-shadow: 0 8px 26px rgba(16, 185, 129, 0.22);
+}
+
+.grade-card.selected[data-grade="org10"] {
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.14), var(--bg-surface) 65%);
+  box-shadow: 0 8px 26px rgba(245, 158, 11, 0.22);
+}
+
+.grade-card.selected[data-grade="ege"] {
+  border-color: #6366f1;
+  background: linear-gradient(180deg, rgba(99, 102, 241, 0.16), var(--bg-surface) 65%);
+  box-shadow: 0 8px 26px rgba(99, 102, 241, 0.24);
+}
+
+.grade-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.grade-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.grade-pill.oge { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+[data-theme="light"] .grade-pill.oge { color: #047857; }
+
+.grade-pill.org10 { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+[data-theme="light"] .grade-pill.org10 { color: #b45309; }
+
+.grade-pill.ege { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
+[data-theme="light"] .grade-pill.ege { color: #4338ca; }
+
+.grade-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.grade-card h3 {
+  margin: 0 0 4px;
+  font-size: 1.24rem;
+  font-weight: 800;
+}
+
+.grade-subtitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.grade-desc {
+  margin: 0 0 14px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.grade-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.sample-chip {
+  font-size: 0.75rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.settings-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 24px;
+}
+
+@media (max-width: 760px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.setting-group label.group-title {
+  display: block;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.seg-btn {
+  flex: 1 1 auto;
+  min-width: 76px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  text-align: center;
+}
+
+.seg-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.seg-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.seg-btn.active {
+  background: var(--end-a-soft);
+  border-color: var(--end-a);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.seg-sub {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 0;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.check-label input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--end-a);
+}
+
+.start-cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* ==================== ИГРОВОЙ ЭКРАН ==================== */
+.game-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 61px);
+}
+
+.match-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 18px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.players-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.player-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--bg-surface-2);
+  border: 1.5px solid var(--border-subtle);
+  font-size: 0.83rem;
+}
+
+.player-badge.active-turn {
+  border-color: var(--end-a);
+  background: var(--end-a-soft);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
+}
+
+.player-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.player-badge.active-turn .player-dot {
+  background: var(--end-a);
+  box-shadow: 0 0 8px var(--end-a);
+}
+
+.player-card-count {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg-chrome);
+  font-weight: 800;
+  font-size: 0.76rem;
+}
+
+.hud-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bazar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Компактная цветокодированная панель двух открытых концов (Край А = Изумрудный, Край Б = Янтарный) */
+.ends-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px;
+  background: var(--bg-chrome);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 820px) {
+  .ends-bar {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .ends-center-status {
+    display: none;
+  }
+}
+
+.end-target {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 13px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 2px solid var(--border-subtle);
+  transition: all 0.16s ease;
+  min-height: 54px;
+}
+
+.end-target.end-a-card {
+  border-left: 5px solid var(--end-a);
+}
+
+.end-target.end-b-card {
+  border-right: 5px solid var(--end-b);
+}
+
+.end-target.end-a-card.armed {
+  border-color: var(--end-a);
+  background: var(--end-a-soft);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+.end-target.end-b-card.armed {
+  border-color: var(--end-b);
+  background: var(--end-b-soft);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+}
+
+.end-target.armed:hover,
+.end-target.drag-over {
+  transform: translateY(-1px);
+}
+
+.end-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.71rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 800;
+}
+
+.end-a-card .end-caption { color: var(--end-a-bright); }
+[data-theme="light"] .end-a-card .end-caption { color: #047857; }
+
+.end-b-card .end-caption { color: var(--end-b-bright); }
+[data-theme="light"] .end-b-card .end-caption { color: #b45309; }
+
+.end-value {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 1px 0;
+}
+
+.end-expect {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+}
+
+.end-cta-chip {
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.end-cta-chip.chip-a { background: var(--end-a); }
+.end-cta-chip.chip-b { background: var(--end-b); color: #1c1404; }
+
+.ends-center-status {
+  text-align: center;
+  padding: 2px 10px;
+  font-size: 0.81rem;
+  color: var(--text-secondary);
+  max-width: 300px;
+}
+
+/* Баннер обратной связи */
+.feedback-banner {
+  padding: 7px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.feedback-banner.info {
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+}
+
+.feedback-banner.success {
+  background: rgba(16, 185, 129, 0.2);
+  color: var(--text-primary);
+}
+
+.feedback-banner.error {
+  background: var(--danger-soft);
+  color: #fecaca;
+}
+[data-theme="light"] .feedback-banner.error {
+  color: #b91c1c;
+}
+
+/* ==================== ИГРОВОЙ СТОЛ (СУКНО + ПЕРЕКЛЮЧАТЕЛЬ ВИДА ЦЕПОЧКИ) ==================== */
+.board-felt {
+  flex: 1;
+  position: relative;
+  padding: 22px 18px 30px;
+  background-color: var(--felt-mid);
+  background-image:
+    radial-gradient(ellipse at 50% 42%, var(--felt-center) 0%, var(--felt-mid) 60%, var(--felt-edge) 100%);
+  box-shadow: inset 0 0 0 8px rgba(0, 0, 0, 0.14), inset 0 0 42px rgba(0, 0, 0, 0.28);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 320px;
+}
+
+/* Декоративная прошивка борта сукна */
+.board-felt::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border: 1px dashed var(--felt-stitch);
+  border-radius: 14px;
+  pointer-events: none;
+}
+
+.board-toolbar {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1040px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.board-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(0, 0, 0, 0.24);
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+[data-theme="light"] .board-legend {
+  color: #143626;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.layout-toggle {
+  display: inline-flex;
+  background: rgba(0, 0, 0, 0.28);
+  padding: 3px;
+  border-radius: 9px;
+  gap: 3px;
+}
+
+[data-theme="light"] .layout-toggle {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.layout-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+[data-theme="light"] .layout-btn {
+  color: #1c3a2b;
+}
+
+.layout-btn.active {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.board-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.board-empty-prompt {
+  padding: 30px 34px;
+  border-radius: var(--radius-lg);
+  border: 2.5px dashed rgba(255, 255, 255, 0.38);
+  background: rgba(0, 0, 0, 0.22);
+  color: #fff;
+  text-align: center;
+  max-width: 470px;
+  transition: all 0.16s ease;
+}
+
+[data-theme="light"] .board-empty-prompt {
+  border-color: rgba(20, 54, 38, 0.35);
+  background: rgba(255, 255, 255, 0.72);
+  color: #14202e;
+}
+
+.board-empty-prompt.armed {
+  border-color: var(--end-a-bright);
+  background: rgba(16, 185, 129, 0.25);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+}
+
+/* ==================== 3D-КОСТЯШКА ДОМИНО (ГОРИЗОНТАЛЬНАЯ И ВЕРТИКАЛЬНАЯ) ==================== */
+.domino-tile {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: var(--snake-tile-w);
+  min-height: 78px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--bone-top), var(--bone-bottom));
+  border: 2.5px solid var(--bone-rim);
+  box-shadow:
+    0 5px 0 var(--bone-side-3d),
+    0 6.5px 0 1px var(--bone-rim),
+    0 11px 18px rgba(0, 0, 0, 0.34);
+  color: var(--bone-text);
+  user-select: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  overflow: visible;
+}
+
+/* Вертикальная ориентация костяшки (для столбикового режима и телефонов) */
+.domino-tile.vertical-tile {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+  width: 244px;
+  min-height: 118px;
+}
+
+.domino-half {
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow-wrap: anywhere;
+}
+
+.domino-tile:not(.vertical-tile) .domino-half:first-child {
+  border-top-left-radius: 9.5px;
+  border-bottom-left-radius: 9.5px;
+  border-right: 3px solid var(--bone-divider);
+}
+
+.domino-tile:not(.vertical-tile) .domino-half:last-child {
+  border-top-right-radius: 9.5px;
+  border-bottom-right-radius: 9.5px;
+}
+
+.domino-tile.vertical-tile .domino-half:first-child {
+  border-top-left-radius: 9.5px;
+  border-top-right-radius: 9.5px;
+  border-bottom: 3px solid var(--bone-divider);
+}
+
+.domino-tile.vertical-tile .domino-half:last-child {
+  border-bottom-left-radius: 9.5px;
+  border-bottom-right-radius: 9.5px;
+}
+
+.domino-half.half-name {
+  background: var(--bone-name-bg);
+}
+
+.domino-half.half-formula {
+  background: var(--bone-formula-bg);
+}
+
+/* Уже состыкованные внутренние половинки делаем спокойнее, чтобы открытые края сияли */
+.domino-half.half-matched {
+  background: var(--bone-matched-tint);
+}
+
+/* Яркая подсветка двух открытых краёв прямо на самой костяшке стола */
+.domino-half.open-end-a {
+  background: var(--end-a-tile) !important;
+  box-shadow: inset 0 0 0 3px var(--end-a);
+}
+
+.domino-half.open-end-b {
+  background: var(--end-b-tile) !important;
+  box-shadow: inset 0 0 0 3px var(--end-b);
+}
+
+.open-ribbon {
+  position: absolute;
+  top: -11px;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 5;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+}
+
+.domino-tile.vertical-tile .domino-half:last-child .open-ribbon {
+  top: auto;
+  bottom: -11px;
+}
+
+.open-ribbon.ribbon-a {
+  background: #059669;
+  color: #ffffff;
+  border: 1.5px solid #ffffff;
+}
+
+.open-ribbon.ribbon-b {
+  background: #d97706;
+  color: #ffffff;
+  border: 1.5px solid #ffffff;
+}
+
+/* Центральная латунная заклёпка домино */
+.domino-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #fff6c2 0%, #d89b28 60%, #7c510a 100%);
+  border: 1.5px solid #2b2216;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Значок дубля и порядковый номер костяшки в цепочке */
+.domino-double-tag {
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #b45309);
+  color: #fff;
+  border: 1px solid #231f1b;
+  font-size: 0.55rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.domino-tile.vertical-tile .domino-double-tag {
+  left: auto;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.chain-seq-num {
+  position: absolute;
+  left: 5px;
+  top: 4px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: #64748b;
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+.domino-tile.latest-placed {
+  box-shadow:
+    0 5px 0 #34d399,
+    0 6.5px 0 1px #065f46,
+    0 0 24px rgba(52, 211, 153, 0.55);
+  animation: popIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+
+.half-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.55rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.half-name .half-tag {
+  background: var(--tag-name-bg);
+  color: var(--tag-name-fg);
+}
+
+.half-formula .half-tag {
+  background: var(--tag-formula-bg);
+  color: var(--tag-formula-fg);
+}
+
+.half-content {
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--bone-text);
+}
+
+.half-formula .half-content {
+  font-size: 0.88rem;
+}
+
+/* ==================== СВЯЗАННАЯ ДОРОЖКА-ЗМЕЙКА НА СТОЛЕ ==================== */
+.snake-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 10px 6px;
+}
+
+.snake-track {
+  display: flex;
+  flex-direction: column;
+}
+
+.snake-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.snake-row.row-reverse {
+  flex-direction: row-reverse;
+}
+
+/* Горизонтальный замок-перемычка между соседними костяшками в одном ряду */
+.snake-clasp {
+  width: var(--snake-conn-w);
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.snake-clasp::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 50%;
+  height: 8px;
+  transform: translateY(-50%);
+  background: #10b981;
+  border-top: 1.5px solid #064e3b;
+  border-bottom: 1.5px solid #064e3b;
+  z-index: 1;
+}
+
+.clasp-pill {
+  position: relative;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ecfdf5;
+  border: 2px solid #059669;
+  color: #047857;
+  font-size: 0.66rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+/* Пиксельно точный вертикальный поворот змейки (ровно под центром состыкованной половинки = 56px от края!) */
+.snake-uturn {
+  display: flex;
+  width: 100%;
+  height: 38px;
+  align-items: stretch;
+}
+
+.snake-uturn.uturn-right {
+  justify-content: flex-end;
+  padding-right: var(--uturn-pad, 40px);
+}
+
+.snake-uturn.uturn-left {
+  justify-content: flex-start;
+  padding-left: var(--uturn-pad, 40px);
+}
+
+.snake-start-stem {
+  padding-left: var(--uturn-pad, 40px);
+  height: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.uturn-pipe {
+  width: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.uturn-pipe::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 10px;
+  background: #10b981;
+  border-left: 1.5px solid #064e3b;
+  border-right: 1.5px solid #064e3b;
+}
+
+.uturn-pipe .clasp-pill {
+  width: 24px;
+  height: 24px;
+}
+
+/* Слоты-призраки прямо у открытых концов цепочки на самом сукне! */
+.snake-start-anchor {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+
+.snake-start-stem span {
+  width: 32px;
+  text-align: center;
+  color: var(--end-a-bright);
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.ghost-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: var(--snake-tile-w);
+  min-height: 72px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  text-align: center;
+  transition: all 0.16s ease;
+  user-select: none;
+}
+
+.ghost-slot.ghost-a {
+  border: 2.5px dashed var(--end-a-bright);
+  background: rgba(16, 185, 129, 0.15);
+  color: #ecfdf5;
+}
+
+.ghost-slot.ghost-b {
+  border: 2.5px dashed var(--end-b-bright);
+  background: rgba(245, 158, 11, 0.16);
+  color: #fffbeb;
+}
+
+[data-theme="light"] .ghost-slot.ghost-a {
+  border-color: #059669;
+  background: rgba(16, 185, 129, 0.16);
+  color: #064e3b;
+}
+
+[data-theme="light"] .ghost-slot.ghost-b {
+  border-color: #d97706;
+  background: rgba(245, 158, 11, 0.2);
+  color: #78350f;
+}
+
+.ghost-slot.armed {
+  transform: scale(1.02);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.16), var(--shadow-md);
+}
+
+.ghost-slot.armed:hover,
+.ghost-slot.drag-over {
+  transform: scale(1.04);
+  filter: brightness(1.08);
+}
+
+.ghost-title {
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ghost-sub {
+  font-size: 0.75rem;
+  opacity: 0.92;
+  line-height: 1.25;
+}
+
+.snake-clasp.ghost-clasp::before {
+  background: transparent;
+  border-top: 2.5px dashed var(--end-b-bright);
+  border-bottom: none;
+  height: 0;
+}
+
+.uturn-pipe.ghost-pipe::before {
+  background: transparent;
+  border-left: 2.5px dashed var(--end-b-bright);
+  border-right: none;
+  width: 0;
+}
+
+/* ==================== ВЕРТИКАЛЬНАЯ ЦЕПОЧКА СТОЛБИКОМ (МОБИЛЬНЫЕ И ПО ВЫБОРУ) ==================== */
+.vertical-chain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 8px 0 14px;
+  width: 100%;
+}
+
+.vertical-chain .ghost-slot {
+  width: 244px;
+  min-height: 64px;
+}
+
+.vert-clasp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  position: relative;
+}
+
+.vert-clasp::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 8px;
+  background: #10b981;
+  border-left: 1.5px solid #064e3b;
+  border-right: 1.5px solid #064e3b;
+}
+
+.vert-clasp.ghost-vert-a::before {
+  background: transparent;
+  border-left: 2.5px dashed var(--end-a-bright);
+  border-right: none;
+  width: 0;
+}
+
+.vert-clasp.ghost-vert-b::before {
+  background: transparent;
+  border-left: 2.5px dashed var(--end-b-bright);
+  border-right: none;
+  width: 0;
+}
+
+.vert-pair-pill {
+  position: relative;
+  z-index: 2;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  border: 1.5px solid #059669;
+  color: #065f46;
+  font-size: 0.67rem;
+  font-weight: 800;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+}
+
+/* ==================== АНИМАЦИИ ==================== */
+@keyframes popIn {
+  from {
+    transform: scale(0.88);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes shakeTile {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.domino-tile.shake {
+  animation: shakeTile 0.36s ease;
+  border-color: var(--danger) !important;
+}
+
+/* ==================== РУКА АКТИВНОГО ИГРОКА ==================== */
+.hand-dock {
+  background: var(--bg-chrome);
+  border-top: 1px solid var(--border-subtle);
+  padding: 14px 18px 22px;
+  box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.24);
+  z-index: 10;
+}
+
+.hand-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.hand-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.94rem;
+  font-weight: 800;
+}
+
+.hand-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hand-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  min-height: 96px;
+  align-items: flex-end;
+}
+
+.hand-card-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.hand-card-wrapper .domino-tile {
+  cursor: pointer;
+}
+
+.hand-card-wrapper .domino-tile:hover {
+  transform: translateY(-4px);
+}
+
+.hand-card-wrapper.selected .domino-tile {
+  transform: translateY(-6px);
+  border-color: #10b981;
+  box-shadow:
+    0 5px 0 #059669,
+    0 0 0 3px rgba(16, 185, 129, 0.4),
+    var(--shadow-md);
+}
+
+.hand-card-wrapper.hinted .domino-tile {
+  border-color: #f59e0b;
+  box-shadow:
+    0 5px 0 #d97706,
+    0 0 0 3px rgba(245, 158, 11, 0.42);
+}
+
+.quick-place-bar {
+  display: flex;
+  gap: 6px;
+  animation: popIn 0.14s ease;
+}
+
+.quick-place-btn {
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: none;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-place-btn.btn-end-a {
+  background: var(--end-a);
+  color: #ffffff;
+}
+
+.quick-place-btn.btn-end-b {
+  background: var(--end-b);
+  color: #1c1404;
+}
+
+.quick-place-btn:hover {
+  filter: brightness(1.08);
+}
+
+.quick-place-btn:active {
+  transform: scale(0.95);
+}
+
+.privacy-curtain {
+  padding: 22px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+  text-align: center;
+}
+
+/* ==================== МОДАЛЬНЫЕ ОКНА ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 12, 18, 0.76);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 100;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 920px;
+  max-height: 88vh;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.16rem;
+  font-weight: 800;
+}
+
+.modal-body {
+  padding: 20px 22px;
+  overflow-y: auto;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+  flex-wrap: wrap;
+}
+
+.ref-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ref-search {
+  flex: 1 1 240px;
+  padding: 9px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-2);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.ref-table-wrap {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.ref-table th,
+.ref-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.ref-table th {
+  background: var(--bg-surface-2);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.ref-table tr:last-child td {
+  border-bottom: none;
+}
+
+.ref-table tr:hover td {
+  background: var(--bg-surface-2);
+}
+
+.scoreboard-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 20px;
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.score-row.winner {
+  border-color: var(--end-a);
+  background: var(--end-a-soft);
+}
+
+.review-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.review-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.83rem;
+}
+
+.print-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .topbar, .setup-screen, .game-screen, .modal-header, .modal-footer, .no-print { display: none !important; }
+  .modal-backdrop { position: static !important; background: none !important; padding: 0 !important; }
+  .modal-card { max-width: none !important; max-height: none !important; border: none !important; box-shadow: none !important; }
+  .domino-tile { box-shadow: none !important; border: 1.5px dashed #333 !important; break-inside: avoid; }
+}
+
+/* ==================== АДАПТАЦИЯ ДЛЯ ТЕЛЕФОНОВ ==================== */
+@media (max-width: 640px) {
+  .topbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+  }
+  .brand-title {
+    font-size: 1rem;
+  }
+  .brand-subtitle {
+    display: none;
+  }
+  .topbar-actions {
+    gap: 6px;
+    width: 100%;
+  }
+  .topbar-actions .btn {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    min-height: 42px;
+  }
+  .setup-screen {
+    padding: 18px 12px 40px;
+  }
+  .settings-panel {
+    padding: 14px;
+  }
+  .grade-card {
+    padding: 16px;
+  }
+  .start-cta-row {
+    flex-direction: column;
+  }
+  .start-cta-row .btn {
+    width: 100%;
+  }
+  .btn {
+    min-height: 42px;
+  }
+  .seg-btn {
+    min-height: 46px;
+    padding: 8px 10px;
+  }
+  .match-hud {
+    padding: 8px 10px;
+  }
+  .hud-meta {
+    width: 100%;
+  }
+  .hud-meta .btn {
+    flex: 1 1 auto;
+  }
+  .ends-bar {
+    grid-template-columns: 1fr;
+    padding: 8px 10px;
+    gap: 7px;
+  }
+  .end-target {
+    min-height: 50px;
+    padding: 7px 11px;
+  }
+  .board-felt {
+    padding: 14px 10px 22px;
+    min-height: 250px;
+  }
+  .board-toolbar {
+    justify-content: center;
+  }
+  /* Вертикальные костяшки на столе телефона — крупные и отлично читаемые! */
+  .domino-tile.vertical-tile,
+  .vertical-chain .ghost-slot {
+    width: min(260px, 86vw);
+  }
+  /* В руке на телефоне костяшки компактные, но с чётким шрифтом */
+  .hand-cards .domino-tile {
+    width: min(280px, 90vw);
+    min-height: 68px;
+  }
+  .hand-dock {
+    padding: 10px 10px 18px;
+  }
+  .hand-cards {
+    gap: 10px;
+  }
+  .quick-place-btn {
+    padding: 8px 12px;
+    min-height: 38px;
+    font-size: 0.76rem;
+  }
+  .modal-backdrop {
+    padding: 10px;
+  }
+  .modal-card {
+    max-height: calc(100dvh - 24px);
+    border-radius: 14px;
+  }
+  .modal-body {
+    padding: 14px;
+  }
+  .modal-footer .btn {
+    flex: 1 1 auto;
+    min-height: 42px;
+  }
+  .ref-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ref-table {
+    min-width: 620px;
+  }
+  .review-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .snake-wrapper .domino-tile {
+    min-height: 64px;
+  }
+  .snake-wrapper .domino-half {
+    padding: 5px 5px;
+  }
+  .snake-wrapper .half-tag {
+    font-size: 0.48rem;
+    padding: 1px 4px;
+  }
+  .snake-wrapper .half-content {
+    font-size: 0.68rem;
+  }
+  .snake-wrapper .ghost-slot {
+    min-height: 60px;
+    padding: 6px 8px;
+  }
+  .snake-wrapper .ghost-title {
+    font-size: 0.64rem;
+  }
+  .snake-wrapper .ghost-sub {
+    font-size: 0.66rem;
+  }
+}
+
+  </style>
+  <script src="../../supabase-config.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+// База тривиальных названий химических веществ для 8–9 (ОГЭ), 10 (Органика) и 11 (ЕГЭ) классов
+// Каждое вещество имеет уникальный id и однозначную формулу.
+
+const SUBSTANCES = [
+  // =========================================================================
+  // НЕОРГАНИЧЕСКИЕ СОЕДИНЕНИЯ — БАЗА 8–9 КЛАССА (ОГЭ) И 11 КЛАССА (ЕГЭ)
+  // =========================================================================
+
+  // --- Оксиды и бинарные соединения (ОГЭ + ЕГЭ) ---
+  {
+    id: 'cao',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Оксиды',
+    formula: 'CaO',
+    names: ['Негашёная известь', 'Кипелка'],
+    systematic: 'Оксид кальция',
+    note: 'Бурно реагирует с водой («гашение извести») с образованием Ca(OH)₂.'
+  },
+  {
+    id: 'co',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Оксиды',
+    formula: 'CO',
+    names: ['Угарный газ'],
+    systematic: 'Оксид углерода(II)',
+    note: 'Несолеобразующий ядовитый газ без цвета и запаха, сильный восстановитель.'
+  },
+  {
+    id: 'co2',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Оксиды',
+    formula: 'CO₂',
+    names: ['Углекислый газ', 'Сухой лёд'],
+    systematic: 'Оксид углерода(IV)',
+    note: 'Кислотный оксид; в твёрдом состоянии называется «сухой лёд».'
+  },
+  {
+    id: 'so2',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Оксиды',
+    formula: 'SO₂',
+    names: ['Сернистый газ', 'Сернистый ангидрид'],
+    systematic: 'Оксид серы(IV)',
+    note: 'Бесцветный газ с резким запахом загорающейся спички.'
+  },
+  {
+    id: 'so3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Оксиды',
+    formula: 'SO₃',
+    names: ['Серный ангидрид'],
+    systematic: 'Оксид серы(VI)',
+    note: 'Летучая бесцветная жидкость, при растворении в H₂SO₄ образует олеум.'
+  },
+  {
+    id: 'sio2',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Оксиды',
+    formula: 'SiO₂',
+    names: ['Кремнезём', 'Кварц'],
+    systematic: 'Оксид кремния(IV)',
+    note: 'Тугоплавкое вещество атомного строения, основа песка и горного хрусталя.'
+  },
+  {
+    id: 'al2o3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Оксиды',
+    formula: 'Al₂O₃',
+    names: ['Глинозём', 'Корунд'],
+    systematic: 'Оксид алюминия',
+    note: 'Амфотерный оксид; сырьё для промышленного получения алюминия.'
+  },
+  {
+    id: 'fe3o4',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Оксиды',
+    formula: 'Fe₃O₄',
+    names: ['Железная окалина', 'Магнетит'],
+    systematic: 'Оксид железа(II, III)',
+    note: 'Смешанный оксид FeO·Fe₂O₃, обладает магнитными свойствами.'
+  },
+  {
+    id: 'fe2o3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Оксиды',
+    formula: 'Fe₂O₃',
+    names: ['Красный железняк', 'Гематит'],
+    systematic: 'Оксид железа(III)',
+    note: 'Важнейшая железная руда буро-красного цвета.'
+  },
+  {
+    id: 'no2',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Оксиды',
+    formula: 'NO₂',
+    names: ['Бурый газ', '«Лисий хвост»'],
+    systematic: 'Оксид азота(IV)',
+    note: 'Ядовитый газ бурого цвета, при растворении в воде даёт HNO₃ и HNO₂.'
+  },
+  {
+    id: 'n2o',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Оксиды',
+    formula: 'N₂O',
+    names: ['Веселящий газ', 'Закись азота'],
+    systematic: 'Оксид азота(I)',
+    note: 'Несолеобразующий оксид со слабым сладковатым запахом.'
+  },
+  {
+    id: 'mgo',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Оксиды',
+    formula: 'MgO',
+    names: ['Жжёная магнезия'],
+    systematic: 'Оксид магния',
+    note: 'Белый огнеупорный порошок основного характера.'
+  },
+  {
+    id: 'zno',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Оксиды',
+    formula: 'ZnO',
+    names: ['Цинковые белила'],
+    systematic: 'Оксид цинка',
+    note: 'Белый амфотерный оксид, применяется в красках и медицине.'
+  },
+  {
+    id: 'h2o2',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Бинарные соединения',
+    formula: 'H₂O₂',
+    names: ['Перекись водорода'],
+    systematic: 'Пероксид водорода',
+    note: 'Кислород имеет степень окисления −1; проявляет и окислительные, и восстановительные свойства.'
+  },
+
+  // --- Основания и щёлочи (ОГЭ + ЕГЭ) ---
+  {
+    id: 'naoh',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Основания',
+    formula: 'NaOH',
+    names: ['Едкий натр', 'Каустическая сода'],
+    systematic: 'Гидроксид натрия',
+    note: 'Сильная щёлочь, гигроскопична, применяется в производстве мыла и бумаги.'
+  },
+  {
+    id: 'koh',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Основания',
+    formula: 'KOH',
+    names: ['Едкое кали'],
+    systematic: 'Гидроксид калия',
+    note: 'Сильная щёлочь, используется в жидком мыле и щелочных аккумуляторах.'
+  },
+  {
+    id: 'caoh2',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Основания',
+    formula: 'Ca(OH)₂',
+    names: ['Гашёная известь', 'Известковая вода'],
+    systematic: 'Гидроксид кальция',
+    note: 'Прозрачный раствор — известковая вода (реактив на CO₂), взвесь — известковое молоко.'
+  },
+  {
+    id: 'baoh2',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Основания',
+    formula: 'Ba(OH)₂',
+    names: ['Баритовая вода', 'Едкий барит'],
+    systematic: 'Гидроксид бария',
+    note: 'Растворимое основание (щёлочь), качественный реактив на сульфат- и карбонат-ионы.'
+  },
+  {
+    id: 'nh3_h2o',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Основания',
+    formula: 'NH₃·H₂O',
+    names: ['Нашатырный спирт', 'Аммиачная вода'],
+    systematic: 'Гидрат аммиака',
+    note: 'Водный раствор аммиака со слабощелочной средой (не путать с нашатырём NH₄Cl!).'
+  },
+
+  // --- Кислоты (ОГЭ + ЕГЭ) ---
+  {
+    id: 'hcl',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Кислоты',
+    formula: 'HCl',
+    names: ['Соляная кислота'],
+    systematic: 'Хлороводородная кислота',
+    note: 'Сильная одноосновная бескислородная кислота, раствор хлороводорода в воде.'
+  },
+  {
+    id: 'hf',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Кислоты',
+    formula: 'HF',
+    names: ['Плавиковая кислота'],
+    systematic: 'Фтороводородная кислота',
+    note: 'Слабая кислота, единственная разъедающая силикатное стекло (SiO₂).'
+  },
+  {
+    id: 'h2so4',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Кислоты',
+    formula: 'H₂SO₄',
+    names: ['Купоросное масло'],
+    systematic: 'Серная кислота (конц.)',
+    note: 'Тяжёлая маслянистая жидкость, сильный окислитель и водоотнимающее средство.'
+  },
+  {
+    id: 'hno3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Кислоты',
+    formula: 'HNO₃',
+    names: ['Селитряная кислота', 'Крепкая водка'],
+    systematic: 'Азотная кислота',
+    note: 'Кислота-окислитель: при реакции с металлами никогда не выделяет водород H₂.'
+  },
+
+  // --- Соли и кристаллогидраты (ОГЭ + ЕГЭ) ---
+  {
+    id: 'nacl',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'NaCl',
+    names: ['Поваренная соль', 'Каменная соль', 'Галит'],
+    systematic: 'Хлорид натрия',
+    note: 'Пищевая приправа и важнейшее сырьё для получения хлора, водорода и NaOH.'
+  },
+  {
+    id: 'nahco3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'NaHCO₃',
+    names: ['Питьевая сода', 'Пищевая сода'],
+    systematic: 'Гидрокарбонат натрия',
+    note: 'Кислая соль, применяется в кулинарии и медицине; разлагается при нагревании.'
+  },
+  {
+    id: 'na2co3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'Na₂CO₃',
+    names: ['Кальцинированная сода'],
+    systematic: 'Карбонат натрия',
+    note: 'Применяется в варке стекла, производстве моющих средств и смягчении воды.'
+  },
+  {
+    id: 'na2co3_10h2o',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Кристаллогидраты',
+    formula: 'Na₂CO₃·10H₂O',
+    names: ['Кристаллическая сода'],
+    systematic: 'Декагидрат карбоната натрия',
+    note: 'Кристаллогидрат карбоната натрия, выветривающийся на сухом воздухе.'
+  },
+  {
+    id: 'k2co3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'K₂CO₃',
+    names: ['Поташ'],
+    systematic: 'Карбонат калия',
+    note: 'Содержится в древесной золе, используется в производстве жидкого мыла и тугоплавкого стекла.'
+  },
+  {
+    id: 'caco3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'CaCO₃',
+    names: ['Известняк', 'Мел', 'Мрамор'],
+    systematic: 'Карбонат кальция',
+    note: 'Нерастворимая в воде соль, растворяется в кислотах с бурным выделением CO₂.'
+  },
+  {
+    id: 'mgco3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'MgCO₃',
+    names: ['Магнезит'],
+    systematic: 'Карбонат магния',
+    note: 'Природный минерал, при прокаливании даёт жжёную магнезию MgO.'
+  },
+  {
+    id: 'nh4cl',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'NH₄Cl',
+    names: ['Нашатырь'],
+    systematic: 'Хлорид аммония',
+    note: 'Твёрдая белая соль, используется при пайке металлов для очистки от оксидной плёнки.'
+  },
+  {
+    id: 'agno3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'AgNO₃',
+    names: ['Ляпис'],
+    systematic: 'Нитрат серебра(I)',
+    note: 'Качественный реактив на галогенид-ионы (Cl⁻, Br⁻, I⁻); обладает антисептическим действием.'
+  },
+  {
+    id: 'nano3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'NaNO₃',
+    names: ['Чилийская селитра', 'Натриевая селитра'],
+    systematic: 'Нитрат натрия',
+    note: 'Азотное удобрение; при прокаливании разлагается до нитрита NaNO₂ и кислорода O₂.'
+  },
+  {
+    id: 'kno3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'KNO₃',
+    names: ['Индийская селитра', 'Калийная селитра'],
+    systematic: 'Нитрат калия',
+    note: 'Ценное двойное удобрение (K и N), компонент чёрного пороха.'
+  },
+  {
+    id: 'nh4no3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'NH₄NO₃',
+    names: ['Аммиачная селитра'],
+    systematic: 'Нитрат аммония',
+    note: 'Высокоэффективное азотное удобрение; при осторожном нагревании даёт N₂O и H₂O.'
+  },
+  {
+    id: 'cano3_2',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'Ca(NO₃)₂',
+    names: ['Норвежская селитра', 'Кальциевая селитра'],
+    systematic: 'Нитрат кальция',
+    note: 'Щелочное азотное удобрение, хорошо усваиваемое на кислых почвах.'
+  },
+  {
+    id: 'kclo3',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'KClO₃',
+    names: ['Бертолетова соль'],
+    systematic: 'Хлорат калия',
+    note: 'Сильный окислитель, входит в состав спичечных головок; в присутствии MnO₂ даёт O₂.'
+  },
+  {
+    id: 'cuso4_5h2o',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Кристаллогидраты',
+    formula: 'CuSO₄·5H₂O',
+    names: ['Медный купорос'],
+    systematic: 'Пентагидрат сульфата меди(II)',
+    note: 'Ярко-синие кристаллы, применяются для борьбы с вредителями растений.'
+  },
+  {
+    id: 'feso4_7h2o',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Кристаллогидраты',
+    formula: 'FeSO₄·7H₂O',
+    names: ['Железный купорос'],
+    systematic: 'Гептагидрат сульфата железа(II)',
+    note: 'Светло-зелёные кристаллы, применяются в садоводстве и получении пигментов.'
+  },
+  {
+    id: 'caso4_2h2o',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Кристаллогидраты',
+    formula: 'CaSO₄·2H₂O',
+    names: ['Гипс'],
+    systematic: 'Дигидрат сульфата кальция',
+    note: 'Природный минерал; при нагревании до 150–180 °C превращается в алебастр.'
+  },
+  {
+    id: 'na2so4_10h2o',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Кристаллогидраты',
+    formula: 'Na₂SO₄·10H₂O',
+    names: ['Глауберова соль', 'Мирабилит'],
+    systematic: 'Декагидрат сульфата натрия',
+    note: 'Применяется в стекольной промышленности и медицине.'
+  },
+  {
+    id: 'malachite',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: '(CuOH)₂CO₃',
+    names: ['Малахит'],
+    systematic: 'Гидроксокарбонат меди(II)',
+    note: 'Основная соль изумрудно-зелёного цвета; при нагревании распадается на CuO, CO₂ и H₂O.'
+  },
+  {
+    id: 'ca3po4_2',
+    type: 'inorganic',
+    grades: ['oge', 'ege'],
+    category: 'Соли',
+    formula: 'Ca₃(PO₄)₂',
+    names: ['Фосфорит'],
+    systematic: 'Ортофосфат кальция',
+    note: 'Основа минералов фосфоритов и апатитов, а также костной ткани.'
+  },
+
+  // =========================================================================
+  // УГЛУБЛЁННАЯ НЕОРГАНИКА — СПЕЦИАЛЬНО ДЛЯ 11 КЛАССА (ЕГЭ)
+  // =========================================================================
+  {
+    id: 'fes2',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Бинарные соединения',
+    formula: 'FeS₂',
+    names: ['Пирит', 'Серный колчедан', 'Железный колчедан'],
+    systematic: 'Дисульфид железа(II)',
+    note: 'Сырьё для обжига при промышленном производстве серной кислоты (степень окисления S равна −1).'
+  },
+  {
+    id: 'mno2',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Оксиды',
+    formula: 'MnO₂',
+    names: ['Пиролюзит'],
+    systematic: 'Оксид марганца(IV)',
+    note: 'Чёрно-бурый амфотерный оксид, окислитель для получения Cl₂ из конц. HCl и катализатор.'
+  },
+  {
+    id: 'sic',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Бинарные соединения',
+    formula: 'SiC',
+    names: ['Карборунд'],
+    systematic: 'Карбид кремния',
+    note: 'Вещество с атомной кристаллической решёткой, по твёрдости близкое к алмазу.'
+  },
+  {
+    id: 'na3alf6',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Комплексные соли',
+    formula: 'Na₃[AlF₆]',
+    names: ['Криолит'],
+    systematic: 'Гексафтороалюминат натрия',
+    note: 'Расплав криолита служит растворителем для Al₂O₃ при электролизе получения алюминия.'
+  },
+  {
+    id: 'k3fecn6',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Комплексные соли',
+    formula: 'K₃[Fe(CN)₆]',
+    names: ['Красная кровяная соль'],
+    systematic: 'Гексацианоферрат(III) калия',
+    note: 'Качественный реактив на катионы Fe²⁺ (образует тёмно-синий осадок — турнбулеву синь).'
+  },
+  {
+    id: 'k4fecn6',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Комплексные соли',
+    formula: 'K₄[Fe(CN)₆]',
+    names: ['Жёлтая кровяная соль'],
+    systematic: 'Гексацианоферрат(II) калия',
+    note: 'Качественный реактив на катионы Fe³⁺ (образует тёмно-синий осадок — берлинскую лазурь).'
+  },
+  {
+    id: 'kmno4',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Соли',
+    formula: 'KMnO₄',
+    names: ['Марганцовка'],
+    systematic: 'Перманганат калия',
+    note: 'Важнейший окислитель в ЕГЭ по химии (в кислой среде переходит в Mn²⁺, в нейтральной — в MnO₂, в щелочной — в MnO₄²⁻).'
+  },
+  {
+    id: 'k2cr2o7',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Соли',
+    formula: 'K₂Cr₂O₇',
+    names: ['Калиевый хромпик'],
+    systematic: 'Дихромат калия',
+    note: 'Оранжевые кристаллы, сильный окислитель; в щелочной среде жёлтеет (переходит в хромат K₂CrO₄).'
+  },
+  {
+    id: 'ph3',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Бинарные соединения',
+    formula: 'PH₃',
+    names: ['Фосфин'],
+    systematic: 'Фосфазан (гидрид фосфора)',
+    note: 'Бесцветный ядовитый газ с чесночным запахом, слабее по основным свойствам, чем аммиак.'
+  },
+  {
+    id: 'sih4',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Бинарные соединения',
+    formula: 'SiH₄',
+    names: ['Силан'],
+    systematic: 'Тетрагидрид кремния',
+    note: 'Летучее водородное соединение кремния, самовоспламеняется на воздухе.'
+  },
+  {
+    id: 'hcn',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Кислоты',
+    formula: 'HCN',
+    names: ['Синильная кислота'],
+    systematic: 'Циановодородная кислота',
+    note: 'Очень слабая одноосновная кислота с запахом горького миндаля, крайне ядовита.'
+  },
+  {
+    id: 'alabaster',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Кристаллогидраты',
+    formula: '(CaSO₄)₂·H₂O',
+    names: ['Алебастр', 'Жжёный гипс'],
+    systematic: 'Гемигидрат сульфата кальция',
+    note: 'Быстро затвердевает при смешивании с водой, превращаясь обратно в гипс CaSO₄·2H₂O.'
+  },
+  {
+    id: 'borax',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Кристаллогидраты',
+    formula: 'Na₂B₄O₇·10H₂O',
+    names: ['Бура'],
+    systematic: 'Декагидрат тетрабората натрия',
+    note: 'Используется при пайке, производстве эмалей и специальных оптических стёкол.'
+  },
+  {
+    id: 'mgso4_7h2o',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Кристаллогидраты',
+    formula: 'MgSO₄·7H₂O',
+    names: ['Горькая соль', 'Английская соль'],
+    systematic: 'Гептагидрат сульфата магния',
+    note: 'Бесцветные кристаллы горько-солёного вкуса, применяются в медицине.'
+  },
+  {
+    id: 'zns',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Соли',
+    formula: 'ZnS',
+    names: ['Цинковая обманка', 'Сфалерит'],
+    systematic: 'Сульфид цинка',
+    note: 'Важнейшая цинковая руда; при обжиге образует ZnO и SO₂.'
+  },
+  {
+    id: 'hgs',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Соли',
+    formula: 'HgS',
+    names: ['Киноварь'],
+    systematic: 'Сульфид ртути(II)',
+    note: 'Ярко-красный минерал, основная руда для получения ртути.'
+  },
+  {
+    id: 'pbs',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Соли',
+    formula: 'PbS',
+    names: ['Свинцовый блеск', 'Галенит'],
+    systematic: 'Сульфид свинца(II)',
+    note: 'Чёрный осадок с металлическим блеском; качественная реакция на ионы Pb²⁺ и S²⁻.'
+  },
+  {
+    id: 'cu2s',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Соли',
+    formula: 'Cu₂S',
+    names: ['Медный блеск', 'Халькозин'],
+    systematic: 'Сульфид меди(I)',
+    note: 'Важная медная руда, содержащая медь в степени окисления +1.'
+  },
+  {
+    id: 'caf2',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Соли',
+    formula: 'CaF₂',
+    names: ['Плавиковый шпат', 'Флюорит'],
+    systematic: 'Фторид кальция',
+    note: 'Природный минерал, из которого действием конц. H₂SO₄ получают плавиковую кислоту HF.'
+  },
+  {
+    id: 'kcl',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Соли',
+    formula: 'KCl',
+    names: ['Сильвин'],
+    systematic: 'Хлорид калия',
+    note: 'Природный минерал и важнейшее калийное удобрение.'
+  },
+  {
+    id: 'dolomite',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Соли',
+    formula: 'CaCO₃·MgCO₃',
+    names: ['Доломит'],
+    systematic: 'Двойной карбонат кальция и магния',
+    note: 'Горная порода и огнеупорный строительный материал (двойная соль).'
+  },
+  {
+    id: 'bleaching_powder',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Соли',
+    formula: 'Ca(ClO)Cl',
+    names: ['Хлорная известь'],
+    systematic: 'Хлорид-гипохлорит кальция',
+    note: 'Смешанная соль двух кислот (HCl и HClO), сильное отбеливающее и дезинфицирующее средство.'
+  },
+  {
+    id: 'naclo',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Соли',
+    formula: 'NaClO',
+    names: ['Белизна', 'Лабарракова вода'],
+    systematic: 'Гипохлорит натрия',
+    note: 'Образуется при пропускании хлора через холодный раствор NaOH.'
+  },
+  {
+    id: 'pb3o4',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Оксиды',
+    formula: 'Pb₃O₄',
+    names: ['Свинцовый сурик'],
+    systematic: 'Оксид свинца(II, IV)',
+    note: 'Ярко-красно-оранжевый пигмент смешанного состава 2PbO·PbO₂.'
+  },
+  {
+    id: 'feco3',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Соли',
+    formula: 'FeCO₃',
+    names: ['Сидерит', 'Шпатовый железняк'],
+    systematic: 'Карбонат железа(II)',
+    note: 'Природная железная руда.'
+  },
+  {
+    id: 'baso4',
+    type: 'inorganic',
+    grades: ['ege'],
+    category: 'Соли',
+    formula: 'BaSO₄',
+    names: ['Барит', 'Тяжёлый шпат'],
+    systematic: 'Сульфат бария',
+    note: 'Белый осадок, нерастворимый в кислотах; применяется при рентгеноскопии ЖКТ.'
+  },
+
+  // =========================================================================
+  // ОРГАНИЧЕСКИЕ СОЕДИНЕНИЯ — 10 КЛАСС И 11 КЛАСС (ЕГЭ)
+  // =========================================================================
+
+  // --- Углеводороды ---
+  {
+    id: 'ch4',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Углеводороды',
+    formula: 'CH₄',
+    names: ['Болотный газ', 'Рудничный газ'],
+    systematic: 'Метан',
+    note: 'Простейший алкан, основная составная часть природного газа (до 98%).'
+  },
+  {
+    id: 'c2h4',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Углеводороды',
+    formula: 'CH₂=CH₂',
+    names: ['Этилен'],
+    systematic: 'Этен',
+    note: 'Первый представитель алкенов, фитогормон созревания плодов и сырьё для полиэтилена.'
+  },
+  {
+    id: 'c3h6',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Углеводороды',
+    formula: 'CH₂=CH–CH₃',
+    names: ['Пропилен'],
+    systematic: 'Пропен',
+    note: 'Непредельный углеводород, мономер для производства полипропилена.'
+  },
+  {
+    id: 'isobutane',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Углеводороды',
+    formula: 'CH₃–CH(CH₃)–CH₃',
+    names: ['Изобутан'],
+    systematic: '2-метилпропан',
+    note: 'Простейший разветвлённый алкан, изомер н-бутана.'
+  },
+  {
+    id: 'isobutylene',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Углеводороды',
+    formula: 'CH₂=C(CH₃)₂',
+    names: ['Изобутилен'],
+    systematic: '2-метилпропен',
+    note: 'Разветвлённый алкен, применяется для синтеза бутилкаучука.'
+  },
+  {
+    id: 'c2h2',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Углеводороды',
+    formula: 'HC≡CH',
+    names: ['Ацетилен'],
+    systematic: 'Этин',
+    note: 'Простейший алкин; получают гидролизом карбида кальция CaC₂ или пиролизом метана.'
+  },
+  {
+    id: 'vinylacetylene',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Углеводороды',
+    formula: 'CH₂=CH–C≡CH',
+    names: ['Винилацетилен'],
+    systematic: 'Бутен-1-ин-3',
+    note: 'Линейный димер ацетилена, исходное вещество для получения хлоропрена.'
+  },
+  {
+    id: 'divinyl',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Углеводороды',
+    formula: 'CH₂=CH–CH=CH₂',
+    names: ['Дивинил'],
+    systematic: 'Бутадиен-1,3',
+    note: 'Сопряжённый алкадиен; синтезируется из этанола по реакции С. В. Лебедева.'
+  },
+  {
+    id: 'isoprene',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Углеводороды',
+    formula: 'CH₂=C(CH₃)–CH=CH₂',
+    names: ['Изопрен'],
+    systematic: '2-метилбутадиен-1,3',
+    note: 'Мономер натурального каучука.'
+  },
+  {
+    id: 'chloroprene',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Галогенпроизводные',
+    formula: 'CH₂=CCl–CH=CH₂',
+    names: ['Хлоропрен'],
+    systematic: '2-хлорбутадиен-1,3',
+    note: 'Мономер для получения негорючего хлоропренового каучука (неопрена).'
+  },
+  {
+    id: 'toluene',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Арены',
+    formula: 'C₆H₅–CH₃',
+    names: ['Толуол'],
+    systematic: 'Метилбензол',
+    note: 'Ближайший гомолог бензола; легко окисляется KMnO₄ до бензойной кислоты.'
+  },
+  {
+    id: 'styrene',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Арены',
+    formula: 'C₆H₅–CH=CH₂',
+    names: ['Стирол', 'Винилбензол'],
+    systematic: 'Фенилэтен',
+    note: 'Ароматический алкен, обесцвечивает бромную воду и полимеризуется в полистирол.'
+  },
+  {
+    id: 'cumene',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Арены',
+    formula: 'C₆H₅–CH(CH₃)₂',
+    names: ['Кумол'],
+    systematic: 'Изопропилбензол',
+    note: 'Промышленное сырьё для одновременного получения фенола и ацетона (кумольный метод).'
+  },
+  {
+    id: 'xylene',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Арены',
+    formula: 'C₆H₄(CH₃)₂',
+    names: ['Ксилол'],
+    systematic: 'Диметилбензол',
+    note: 'Существует в виде орто-, мета- и пара-изомеров; растворитель и сырьё для кислот.'
+  },
+
+  // --- Галогенпроизводные ---
+  {
+    id: 'chloroform',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Галогенпроизводные',
+    formula: 'CHCl₃',
+    names: ['Хлороформ'],
+    systematic: 'Трихлорметан',
+    note: 'Летучая жидкость со сладковатым запахом, важный органический растворитель.'
+  },
+  {
+    id: 'iodoform',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Галогенпроизводные',
+    formula: 'CHI₃',
+    names: ['Йодоформ'],
+    systematic: 'Трийодметан',
+    note: 'Жёлтый кристаллический антисептик с характерным запахом.'
+  },
+  {
+    id: 'phosgene',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Галогенпроизводные',
+    formula: 'COCl₂',
+    names: ['Фосген'],
+    systematic: 'Дихлорангидрид угольной кислоты',
+    note: 'Токсичный газ с запахом прелого сена, реагент в производстве поликарбонатов.'
+  },
+
+  // --- Спирты и фенолы ---
+  {
+    id: 'methanol',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Спирты и фенолы',
+    formula: 'CH₃OH',
+    names: ['Древесный спирт', 'Карбинол'],
+    systematic: 'Метанол',
+    note: 'Простейший одноатомный спирт, сильнейший яд; получают из синтез-газа (CO + 2H₂).'
+  },
+  {
+    id: 'ethanol',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Спирты и фенолы',
+    formula: 'C₂H₅OH',
+    names: ['Винный спирт'],
+    systematic: 'Этанол',
+    note: 'Получают гидратацией этилена или спиртовым брожением глюкозы.'
+  },
+  {
+    id: 'glycol',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Спирты и фенолы',
+    formula: 'HO–CH₂–CH₂–OH',
+    names: ['Этиленгликоль'],
+    systematic: 'Этандиол-1,2',
+    note: 'Двухатомный спирт, даёт ярко-синее окрашивание со свежеосаждённым Cu(OH)₂; компонент антифризов.'
+  },
+  {
+    id: 'glycerol',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Спирты и фенолы',
+    formula: 'HOCH₂–CH(OH)–CH₂OH',
+    names: ['Глицерин'],
+    systematic: 'Пропантриол-1,2,3',
+    note: 'Трёхатомный спирт вязкой консистенции, структурная основа природных жиров.'
+  },
+  {
+    id: 'phenol',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Спирты и фенолы',
+    formula: 'C₆H₅OH',
+    names: ['Карболовая кислота', 'Фенол'],
+    systematic: 'Гидроксибензол',
+    note: 'Проявляет слабые кислотные свойства (реагирует с NaOH); даёт фиолетовое окрашивание с FeCl₃.'
+  },
+  {
+    id: 'cresol',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Спирты и фенолы',
+    formula: 'CH₃–C₆H₄–OH',
+    names: ['Крезол'],
+    systematic: 'Метилфенол',
+    note: 'Ближайший гомолог фенола (орто-, мета- и пара-изомеры), антисептик.'
+  },
+  {
+    id: 'pyrocatechol',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Спирты и фенолы',
+    formula: '1,2-C₆H₄(OH)₂',
+    names: ['Пирокатехин'],
+    systematic: 'Бензолдиол-1,2',
+    note: 'Орто-изомер двухатомного фенола.'
+  },
+  {
+    id: 'resorcinol',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Спирты и фенолы',
+    formula: '1,3-C₆H₄(OH)₂',
+    names: ['Резорцин'],
+    systematic: 'Бензолдиол-1,3',
+    note: 'Мета-изомер двухатомного фенола, применяется в медицине и синтезе красителей.'
+  },
+  {
+    id: 'hydroquinone',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Спирты и фенолы',
+    formula: '1,4-C₆H₄(OH)₂',
+    names: ['Гидрохинон'],
+    systematic: 'Бензолдиол-1,4',
+    note: 'Пара-изомер двухатомного фенола, сильный восстановитель (фотопроявитель).'
+  },
+  {
+    id: 'picric_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Спирты и фенолы',
+    formula: 'C₆H₂(NO₂)₃OH',
+    names: ['Пикриновая кислота'],
+    systematic: '2,4,6-тринитрофенол',
+    note: 'Продукт исчерпывающего нитрования фенола жёлтого цвета, проявляет сильные кислотные свойства.'
+  },
+
+  // --- Альдегиды и кетоны ---
+  {
+    id: 'formaldehyde',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Альдегиды и кетоны',
+    formula: 'HCHO',
+    names: ['Формальдегид', 'Муравьиный альдегид'],
+    systematic: 'Метаналь',
+    note: 'Газ с резким запахом; 40%-ный водный раствор называется формалином.'
+  },
+  {
+    id: 'acetaldehyde',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Альдегиды и кетоны',
+    formula: 'CH₃CHO',
+    names: ['Ацетальдегид', 'Уксусный альдегид'],
+    systematic: 'Этаналь',
+    note: 'Получают гидратацией ацетилена по реакции М. Г. Кучерова (Hg²⁺, H⁺) или окислением этилена.'
+  },
+  {
+    id: 'acrolein',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Альдегиды и кетоны',
+    formula: 'CH₂=CH–CHO',
+    names: ['Акролеин', 'Акриловый альдегид'],
+    systematic: 'Пропеналь',
+    note: 'Простейший непредельный альдегид с едким запахом пригоревшего жира.'
+  },
+  {
+    id: 'acetone',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Альдегиды и кетоны',
+    formula: 'CH₃–CO–CH₃',
+    names: ['Ацетон', 'Диметилкетон'],
+    systematic: 'Пропанон',
+    note: 'Простейший кетон; НЕ вступает в реакцию «серебряного зеркала».'
+  },
+
+  // --- Карбоновые кислоты ---
+  {
+    id: 'formic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'HCOOH',
+    names: ['Муравьиная кислота'],
+    systematic: 'Метановая кислота',
+    note: 'Совмещает свойства кислоты и альдегида — даёт реакцию «серебряного зеркала». Соли — формиаты.'
+  },
+  {
+    id: 'acetic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'CH₃COOH',
+    names: ['Уксусная кислота'],
+    systematic: 'Этановая кислота',
+    note: '100%-ная безводная кислота замерзает при +16,6 °C и называется «ледяной». Соли — ацетаты.'
+  },
+  {
+    id: 'propionic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'CH₃CH₂COOH',
+    names: ['Пропионовая кислота'],
+    systematic: 'Пропановая кислота',
+    note: 'Одноосновная предельная кислота (C₃). Соли и эфиры — пропионаты.'
+  },
+  {
+    id: 'butyric_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'CH₃(CH₂)₂COOH',
+    names: ['Масляная кислота'],
+    systematic: 'Бутановая кислота',
+    note: 'Содержится в прогорклом сливочном масле. Соли и эфиры — бутираты.'
+  },
+  {
+    id: 'valeric_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'CH₃(CH₂)₃COOH',
+    names: ['Валериановая кислота'],
+    systematic: 'Пентановая кислота',
+    note: 'Содержится в корнях валерианы. Соли и эфиры — валераты.'
+  },
+  {
+    id: 'caproic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'CH₃(CH₂)₄COOH',
+    names: ['Капроновая кислота'],
+    systematic: 'Гексановая кислота',
+    note: 'Одноосновная карбоновая кислота с 6 атомами углерода.'
+  },
+  {
+    id: 'palmitic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'C₁₅H₃₁COOH',
+    names: ['Пальмитиновая кислота'],
+    systematic: 'Гексадекановая кислота',
+    note: 'Высшая предельная жирная кислота (16 атомов C). Натриевые соли — твёрдое мыло.'
+  },
+  {
+    id: 'stearic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'C₁₇H₃₅COOH',
+    names: ['Стеариновая кислота'],
+    systematic: 'Октадекановая кислота',
+    note: 'Высшая предельная твёрдая жирная кислота (18 атомов C). Соли — стеараты.'
+  },
+  {
+    id: 'oleic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'C₁₇H₃₃COOH',
+    names: ['Олеиновая кислота'],
+    systematic: 'цис-Октадецен-9-овая кислота',
+    note: 'Высшая НЕпредельная жидкая кислота (1 двойная связь C=C), обесцвечивает бромную воду.'
+  },
+  {
+    id: 'linoleic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'C₁₇H₃₁COOH',
+    names: ['Линолевая кислота'],
+    systematic: 'Октадекадиен-9,12-овая кислота',
+    note: 'Высшая непредельная жирная кислота с двумя двойными связями C=C.'
+  },
+  {
+    id: 'linolenic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'C₁₇H₂₉COOH',
+    names: ['Линоленовая кислота'],
+    systematic: 'Октадекатриен-9,12,15-овая кислота',
+    note: 'Высшая непредельная жирная кислота с тремя двойными связями C=C.'
+  },
+  {
+    id: 'acrylic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'CH₂=CH–COOH',
+    names: ['Акриловая кислота'],
+    systematic: 'Пропеновая кислота',
+    note: 'Простейшая непредельная одноосновная карбоновая кислота. Соли — акрилаты.'
+  },
+  {
+    id: 'methacrylic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'CH₂=C(CH₃)–COOH',
+    names: ['Метакриловая кислота'],
+    systematic: '2-метилпропеновая кислота',
+    note: 'Её метиловый эфир даёт органическое стекло (плексиглас).'
+  },
+  {
+    id: 'benzoic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'C₆H₅COOH',
+    names: ['Бензойная кислота'],
+    systematic: 'Бензолкарбоновая кислота',
+    note: 'Простейшая ароматическая кислота, природный консервант (в бруснике и клюкве). Соли — бензоаты.'
+  },
+  {
+    id: 'oxalic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'HOOC–COOH',
+    names: ['Щавелевая кислота'],
+    systematic: 'Этандиовая кислота',
+    note: 'Простейшая двухосновная карбоновая кислота; легко окисляется перманганатом калия до CO₂. Соли — оксалаты.'
+  },
+  {
+    id: 'succinic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'HOOC–(CH₂)₂–COOH',
+    names: ['Янтарная кислота'],
+    systematic: 'Бутандиовая кислота',
+    note: 'Двухосновная предельная кислота (4 атома C). Соли — сукцинаты.'
+  },
+  {
+    id: 'phthalic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: '1,2-C₆H₄(COOH)₂',
+    names: ['Фталевая кислота'],
+    systematic: 'Бензол-1,2-дикарбоновая кислота',
+    note: 'Получают окислением орто-ксилола или нафталина.'
+  },
+  {
+    id: 'terephthalic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: '1,4-C₆H₄(COOH)₂',
+    names: ['Терефталевая кислота'],
+    systematic: 'Бензол-1,4-дикарбоновая кислота',
+    note: 'Мономер (вместе с этиленгликолем) для получения лавсана (ПЭТФ).'
+  },
+  {
+    id: 'lactic_acid',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Карбоновые кислоты',
+    formula: 'CH₃–CH(OH)–COOH',
+    names: ['Молочная кислота'],
+    systematic: '2-гидроксипропановая кислота',
+    note: 'Бифункциональная гидроксикислота, образуется при молочнокислом брожении глюкозы. Соли — лактаты.'
+  },
+
+  // --- Азотсодержащие соединения и углеводы ---
+  {
+    id: 'aniline',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Азотсодержащие',
+    formula: 'C₆H₅NH₂',
+    names: ['Анилин'],
+    systematic: 'Фениламин',
+    note: 'Ароматический амин (слабее аммиака); получают восстановлением нитробензола (реакция Н. Н. Зинина).'
+  },
+  {
+    id: 'glycine',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Азотсодержащие',
+    formula: 'H₂N–CH₂–COOH',
+    names: ['Глицин'],
+    systematic: 'Аминоуксусная кислота',
+    note: 'Простейшая протеиногенная альфа-аминокислота, амфотерное органическое соединение.'
+  },
+  {
+    id: 'alanine',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Азотсодержащие',
+    formula: 'CH₃–CH(NH₂)–COOH',
+    names: ['Аланин'],
+    systematic: '2-аминопропионовая кислота',
+    note: 'Природная альфа-аминокислота, гомолог глицина.'
+  },
+  {
+    id: 'urea',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Азотсодержащие',
+    formula: '(NH₂)₂CO',
+    names: ['Мочевина', 'Карбамид'],
+    systematic: 'Диамид угольной кислоты',
+    note: 'Первое органическое вещество, синтезированное Ф. Вёлером в 1828 г. из неорганического цианата аммония.'
+  },
+  {
+    id: 'tnt',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Азотсодержащие',
+    formula: 'C₆H₂(NO₂)₃CH₃',
+    names: ['Тротил', 'Тол'],
+    systematic: '2,4,6-тринитротолуол',
+    note: 'Продукт исчерпывающего нитрования толуола нитрующей смесью.'
+  },
+  {
+    id: 'glucose',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Углеводы',
+    formula: 'C₆H₁₂O₆',
+    names: ['Виноградный сахар', 'Декстроза'],
+    systematic: 'Глюкоза (альдогексоза)',
+    note: 'Моносахарид-альдегидоспирт: даёт и реакцию «серебряного зеркала», и ярко-синий раствор с Cu(OH)₂.'
+  },
+  {
+    id: 'sucrose',
+    type: 'organic',
+    grades: ['org10', 'ege'],
+    category: 'Углеводы',
+    formula: 'C₁₂H₂₂O₁₁',
+    names: ['Тростниковый сахар', 'Свекловичный сахар'],
+    systematic: 'Сахароза',
+    note: 'Невосстанавливающий дисахарид, при гидролизе даёт глюкозу и фруктозу.'
+  }
+];
+
+if (typeof window !== 'undefined') {
+  window.SUBSTANCES = SUBSTANCES;
+}
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { SUBSTANCES };
+}
+
+  </script>
+  <script>
+// Игровой движок «Химическое домино»
+
+(function (root, factory) {
+  if (typeof module !== 'undefined' && module.exports) {
+    const { SUBSTANCES } = require('./substances');
+    module.exports = factory(SUBSTANCES);
+  } else {
+    root.ChemDominoEngine = factory(root.SUBSTANCES);
+  }
+})(typeof self !== 'undefined' ? self : this, function (SUBSTANCES) {
+  'use strict';
+
+  const SUBSTANCE_MAP = new Map();
+  SUBSTANCES.forEach((s) => SUBSTANCE_MAP.set(s.id, s));
+
+  const GRADE_CONFIGS = {
+    oge: {
+      key: 'oge',
+      badge: '8–9 класс · ОГЭ',
+      title: '8–9 класс (ОГЭ)',
+      subtitle: 'Только неорганические соединения',
+      description: 'Оксиды, основания, кислоты, соли и кристаллогидраты из кодификатора ОГЭ по химии.',
+      accent: '#10b981'
+    },
+    org10: {
+      key: 'org10',
+      badge: '10 класс · Органика',
+      title: '10 класс (Органика)',
+      subtitle: 'Только органические соединения',
+      description: 'Углеводороды, спирты, фенолы, альдегиды, кетоны, карбоновые кислоты, амины и углеводы.',
+      accent: '#f59e0b'
+    },
+    ege: {
+      key: 'ege',
+      badge: '11 класс · ЕГЭ',
+      title: '11 класс (ЕГЭ)',
+      subtitle: 'Смесь органических и неорганических веществ',
+      description: 'Полный курс: вся органика + неорганика ОГЭ и углублённая неорганика ЕГЭ (пирит, криолит, хромпик, кровяные соли и др.).',
+      accent: '#6366f1'
+    }
+  };
+
+  const DECK_PRESETS = {
+    classic28: {
+      key: 'classic28',
+      label: 'Классика (28 шт.)',
+      sublabel: '7 веществ + дубли, максимум тактики',
+      substanceCount: 7,
+      mode: 'complete7', // K7 tournament + 7 doubles = 28 tiles
+      totalTiles: 28
+    },
+    standard28: {
+      key: 'standard28',
+      label: 'Стандарт (28 шт.)',
+      sublabel: '12 веществ в партии + 4 дубля',
+      substanceCount: 12,
+      doublesCount: 4,
+      mode: 'chord2', // 12*2 + 4 = 28 tiles
+      totalTiles: 28
+    },
+    marathon36: {
+      key: 'marathon36',
+      label: 'Марафон (36 шт.)',
+      sublabel: '16 веществ в партии + 4 дубля',
+      substanceCount: 16,
+      doublesCount: 4,
+      mode: 'chord2', // 16*2 + 4 = 36 tiles
+      totalTiles: 36
+    }
+  };
+
+  const BOT_NAMES = [
+    'Д. И. Менделеев',
+    'А. М. Бутлеров',
+    'М. В. Ломоносов',
+    'С. В. Лебедев',
+    'Н. Н. Зинин',
+    'В. В. Марковников'
+  ];
+
+  // История недавно использованных веществ для равномерной ротации между партиями
+  const recentHistory = {
+    oge: [],
+    org10: [],
+    ege: []
+  };
+
+  function shuffle(arr, rng = Math.random) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = a[i];
+      a[i] = a[j];
+      a[j] = tmp;
+    }
+    return a;
+  }
+
+  function getSubstanceById(id) {
+    return SUBSTANCE_MAP.get(id) || null;
+  }
+
+  function getPoolForGrade(gradeKey, categoryFilter = 'all') {
+    const pool = SUBSTANCES.filter((s) => s.grades.includes(gradeKey));
+    if (!categoryFilter || categoryFilter === 'all') {
+      return pool;
+    }
+    const filtered = pool.filter((s) => s.category === categoryFilter);
+    return filtered.length >= 7 ? filtered : pool;
+  }
+
+  function getCategoriesForGrade(gradeKey) {
+    const pool = getPoolForGrade(gradeKey, 'all');
+    const counts = new Map();
+    pool.forEach((s) => {
+      counts.set(s.category, (counts.get(s.category) || 0) + 1);
+    });
+    return Array.from(counts.entries()).map(([name, count]) => ({ name, count }));
+  }
+
+  function pickWithRotation(pool, count, historyList, rng = Math.random) {
+    if (pool.length <= count) {
+      return shuffle(pool, rng);
+    }
+    const recentSet = new Set(historyList);
+    const fresh = shuffle(pool.filter((s) => !recentSet.has(s.id)), rng);
+    const seen = shuffle(pool.filter((s) => recentSet.has(s.id)), rng);
+    const chosen = fresh.concat(seen).slice(0, count);
+
+    // Обновляем историю ротации
+    chosen.forEach((s) => {
+      const idx = historyList.indexOf(s.id);
+      if (idx !== -1) historyList.splice(idx, 1);
+      historyList.push(s.id);
+    });
+    const maxHistory = Math.max(0, pool.length - count);
+    while (historyList.length > maxHistory) {
+      historyList.shift();
+    }
+    return shuffle(chosen, rng);
+  }
+
+  function selectSubstancesForMatch(gradeKey, count, categoryFilter = 'all', rng = Math.random) {
+    const history = recentHistory[gradeKey] || [];
+    if (gradeKey === 'ege' && (!categoryFilter || categoryFilter === 'all')) {
+      // Гарантируем честную смесь неорганики и органики ~50/50 в каждой партии 11 класса (ЕГЭ)
+      const allEge = getPoolForGrade('ege', 'all');
+      const inorgPool = allEge.filter((s) => s.type === 'inorganic');
+      const orgPool = allEge.filter((s) => s.type === 'organic');
+      const inorgCount = Math.floor(count / 2) + (rng() < 0.5 ? count % 2 : 0);
+      const orgCount = count - inorgCount;
+      const pickedInorg = pickWithRotation(inorgPool, inorgCount, history, rng);
+      const pickedOrg = pickWithRotation(orgPool, orgCount, history, rng);
+      return shuffle(pickedInorg.concat(pickedOrg), rng);
+    }
+    const pool = getPoolForGrade(gradeKey, categoryFilter);
+    return pickWithRotation(pool, count, history, rng);
+  }
+
+  /**
+   * Генерирует сбалансированную эйлерову колоду карточек домино:
+   * На каждой костяшке слева/сверху тривиальное название (kind: 'name'),
+   * а справа/снизу формула (kind: 'formula').
+   * У каждого выбранного вещества число вхождений в виде названия === числу вхождений в виде формулы.
+   */
+  function generateDeck(substances, presetKey = 'standard28', rng = Math.random) {
+    const preset = DECK_PRESETS[presetKey] || DECK_PRESETS.standard28;
+    const subs = shuffle(substances, rng);
+    const n = subs.length;
+    const pairs = []; // массив пар [nameSubIndex, formulaSubIndex]
+
+    if (preset.mode === 'complete7' && n === 7) {
+      // Классический турнир K7 (каждая вершина имеет полустепень исхода 3 и захода 3) + 7 дублей = 28 костяшек
+      for (let i = 0; i < 7; i++) {
+        pairs.push([i, i]); // дубль [Название S_i | Формула S_i]
+        for (let step = 1; step <= 3; step++) {
+          pairs.push([i, (i + step) % 7]);
+        }
+      }
+    } else {
+      // Связный гамильтонов цикл + хордовый цикл (без кратных рёбер и петель) + дубли
+      const chordStep = n >= 10 ? 5 : (n >= 6 ? 3 : 2);
+      for (let i = 0; i < n; i++) {
+        pairs.push([i, (i + 1) % n]);
+      }
+      if (n >= 4) {
+        for (let i = 0; i < n; i++) {
+          const target = (i + chordStep) % n;
+          if (target !== i && target !== (i + 1) % n) {
+            pairs.push([i, target]);
+          }
+        }
+      }
+      const doublesCount = Math.min(preset.doublesCount || 4, n);
+      const doubleIndices = shuffle(
+        Array.from({ length: n }, (_, idx) => idx),
+        rng
+      ).slice(0, doublesCount);
+      doubleIndices.forEach((idx) => pairs.push([idx, idx]));
+    }
+
+    // Счётчик использованных синонимов для каждого вещества, чтобы чередовать синонимы (Мел / Мрамор / Известняк)
+    const nameUsageCounter = new Map();
+
+    const tiles = shuffle(pairs, rng).map(([nameIdx, formulaIdx], tileNumber) => {
+      const subA = subs[nameIdx];
+      const subB = subs[formulaIdx];
+      const usedCount = nameUsageCounter.get(subA.id) || 0;
+      const chosenName = subA.names[usedCount % subA.names.length];
+      nameUsageCounter.set(subA.id, usedCount + 1);
+
+      return {
+        uid: `domino_${tileNumber}_${subA.id}_${subB.id}`,
+        isDouble: subA.id === subB.id,
+        sideA: {
+          substanceId: subA.id,
+          kind: 'name',
+          text: chosenName,
+          formula: subA.formula,
+          primaryName: subA.names[0],
+          allNames: subA.names,
+          systematic: subA.systematic,
+          category: subA.category,
+          type: subA.type
+        },
+        sideB: {
+          substanceId: subB.id,
+          kind: 'formula',
+          text: subB.formula,
+          formula: subB.formula,
+          primaryName: subB.names[0],
+          allNames: subB.names,
+          systematic: subB.systematic,
+          category: subB.category,
+          type: subB.type
+        }
+      };
+    });
+
+    return tiles;
+  }
+
+  function canConnect(sideOne, sideTwo) {
+    if (!sideOne || !sideTwo) return false;
+    return sideOne.substanceId === sideTwo.substanceId && sideOne.kind !== sideTwo.kind;
+  }
+
+  function createGame(options = {}) {
+    const rng = options.rng || Math.random;
+    const gradeKey = GRADE_CONFIGS[options.gradeKey] ? options.gradeKey : 'oge';
+    const mode = options.mode === 'local' ? 'local' : 'bot'; // 'bot' | 'local'
+    const playerCount = Math.min(4, Math.max(2, Number(options.playerCount) || 2));
+    let presetKey = DECK_PRESETS[options.presetKey] ? options.presetKey : 'standard28';
+    let handSize = Math.min(9, Math.max(4, Number(options.handSize) || 7));
+
+    // Проверяем, чтобы карточек в колоде хватило всем игрокам и остался базар (хотя бы при больших руках)
+    if (playerCount * handSize > DECK_PRESETS[presetKey].totalTiles) {
+      if (playerCount * handSize <= DECK_PRESETS.marathon36.totalTiles) {
+        presetKey = 'marathon36';
+      } else {
+        handSize = Math.floor(DECK_PRESETS[presetKey].totalTiles / playerCount);
+      }
+    }
+
+    const preset = DECK_PRESETS[presetKey];
+    const selectedSubstances = selectSubstancesForMatch(
+      gradeKey,
+      preset.substanceCount,
+      options.categoryFilter || 'all',
+      rng
+    );
+    const allTiles = generateDeck(selectedSubstances, presetKey, rng);
+
+    // Создаём игроков
+    const shuffledBots = shuffle(BOT_NAMES, rng);
+    const players = [];
+    for (let i = 0; i < playerCount; i++) {
+      const isHuman = mode === 'local' ? true : i === 0;
+      let defaultName;
+      if (mode === 'local') {
+        defaultName = (options.playerNames && options.playerNames[i]) || `Игрок ${i + 1}`;
+      } else {
+        defaultName = i === 0 ? ((options.playerNames && options.playerNames[0]) || 'Вы') : shuffledBots[i - 1];
+      }
+      players.push({
+        index: i,
+        name: defaultName,
+        isBot: !isHuman,
+        hand: allTiles.slice(i * handSize, (i + 1) * handSize),
+        stats: {
+          movesPlayed: 0,
+          correctMatches: 0,
+          wrongAttempts: 0,
+          drawnFromBazar: 0,
+          passedTurns: 0
+        }
+      });
+    }
+
+    const bazar = allTiles.slice(playerCount * handSize);
+
+    return {
+      id: 'match_' + Date.now() + '_' + Math.floor(rng() * 10000),
+      gradeKey,
+      gradeInfo: GRADE_CONFIGS[gradeKey],
+      mode,
+      presetKey,
+      handSize,
+      botDifficulty: options.botDifficulty || 'smart', // 'casual' | 'smart'
+      hintHighlight: Boolean(options.hintHighlight),
+      strictPenalty: Boolean(options.strictPenalty),
+      openHandsLocal: Boolean(options.openHandsLocal),
+      substancesInMatch: selectedSubstances,
+      players,
+      bazar,
+      chain: [], // Элементы цепочки на столе слева направо
+      currentPlayerIndex: 0,
+      turnNumber: 1,
+      status: 'playing', // 'playing' | 'finished'
+      finishReason: null, // 'domino' | 'fish'
+      winnerIndices: [],
+      historyLog: []
+    };
+  }
+
+  function getOpenEnds(state) {
+    if (!state.chain || state.chain.length === 0) {
+      return { left: null, right: null };
+    }
+    return {
+      left: state.chain[0].entrySide,
+      right: state.chain[state.chain.length - 1].exitSide
+    };
+  }
+
+  /**
+   * Проверяет, подходит ли карточка tile к указанному краю ('left' | 'right')
+   * Возвращает объект ориентации для размещения в chain или null.
+   */
+  function checkPlacement(state, tile, targetEnd) {
+    if (!tile) return null;
+    if (state.chain.length === 0) {
+      // Первый ход в партии — любая костяшка открывает цепочку
+      return {
+        targetEnd: 'initial',
+        entrySide: tile.sideA,
+        exitSide: tile.sideB,
+        matchedSubstanceId: null,
+        matchedOpenSide: null,
+        connectingTileSide: null
+      };
+    }
+
+    const ends = getOpenEnds(state);
+    if (targetEnd === 'left') {
+      const openLeft = ends.left;
+      // Прикладываем слева: exitSide новой карточки должен состыковаться с openLeft
+      if (canConnect(tile.sideB, openLeft)) {
+        return {
+          targetEnd: 'left',
+          entrySide: tile.sideA,
+          exitSide: tile.sideB,
+          matchedSubstanceId: openLeft.substanceId,
+          matchedOpenSide: openLeft,
+          connectingTileSide: tile.sideB
+        };
+      }
+      if (canConnect(tile.sideA, openLeft)) {
+        return {
+          targetEnd: 'left',
+          entrySide: tile.sideB,
+          exitSide: tile.sideA,
+          matchedSubstanceId: openLeft.substanceId,
+          matchedOpenSide: openLeft,
+          connectingTileSide: tile.sideA
+        };
+      }
+      return null;
+    }
+
+    if (targetEnd === 'right') {
+      const openRight = ends.right;
+      // Прикладываем справа: entrySide новой карточки должен состыковаться с openRight
+      if (canConnect(tile.sideA, openRight)) {
+        return {
+          targetEnd: 'right',
+          entrySide: tile.sideA,
+          exitSide: tile.sideB,
+          matchedSubstanceId: openRight.substanceId,
+          matchedOpenSide: openRight,
+          connectingTileSide: tile.sideA
+        };
+      }
+      if (canConnect(tile.sideB, openRight)) {
+        return {
+          targetEnd: 'right',
+          entrySide: tile.sideB,
+          exitSide: tile.sideA,
+          matchedSubstanceId: openRight.substanceId,
+          matchedOpenSide: openRight,
+          connectingTileSide: tile.sideB
+        };
+      }
+      return null;
+    }
+
+    return null;
+  }
+
+  function getValidMovesForHand(state, hand) {
+    if (state.chain.length === 0) {
+      return hand.map((tile) => ({
+        tile,
+        targetEnd: 'initial',
+        placement: checkPlacement(state, tile, 'initial')
+      }));
+    }
+    const moves = [];
+    hand.forEach((tile) => {
+      const leftPlacement = checkPlacement(state, tile, 'left');
+      if (leftPlacement) {
+        moves.push({ tile, targetEnd: 'left', placement: leftPlacement });
+      }
+      const rightPlacement = checkPlacement(state, tile, 'right');
+      if (rightPlacement) {
+        moves.push({ tile, targetEnd: 'right', placement: rightPlacement });
+      }
+    });
+    return moves;
+  }
+
+  function playerHasValidMove(state, playerIndex) {
+    const player = state.players[playerIndex];
+    if (!player) return false;
+    return getValidMovesForHand(state, player.hand).length > 0;
+  }
+
+  function evaluateEndCondition(state) {
+    // 1. Победа «Домино!» — у кого-то закончились карточки
+    for (let i = 0; i < state.players.length; i++) {
+      if (state.players[i].hand.length === 0) {
+        state.status = 'finished';
+        state.finishReason = 'domino';
+        state.winnerIndices = [i];
+        return true;
+      }
+    }
+
+    // 2. «Рыба» — базар пуст И ни у одного игрока нет допустимого хода
+    if (state.bazar.length === 0) {
+      const anyoneCanMove = state.players.some((_, idx) => playerHasValidMove(state, idx));
+      if (!anyoneCanMove) {
+        state.status = 'finished';
+        state.finishReason = 'fish';
+        let minCards = Infinity;
+        state.players.forEach((p) => {
+          if (p.hand.length < minCards) minCards = p.hand.length;
+        });
+        state.winnerIndices = state.players
+          .filter((p) => p.hand.length === minCards)
+          .map((p) => p.index);
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  function advanceTurn(state) {
+    if (evaluateEndCondition(state)) {
+      return;
+    }
+    state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.players.length;
+    state.turnNumber += 1;
+  }
+
+  /**
+   * Выполняет попытку хода текущего игрока.
+   */
+  function playTile(state, tileUid, targetEnd) {
+    if (state.status !== 'playing') {
+      return { ok: false, reason: 'game_over', message: 'Партия уже завершена.' };
+    }
+    const player = state.players[state.currentPlayerIndex];
+    const tileIdx = player.hand.findIndex((t) => t.uid === tileUid);
+    if (tileIdx === -1) {
+      return { ok: false, reason: 'not_in_hand', message: 'Карточка не найдена в руке игрока.' };
+    }
+
+    const tile = player.hand[tileIdx];
+    const effectiveEnd = state.chain.length === 0 ? 'initial' : targetEnd;
+    const placement = checkPlacement(state, tile, effectiveEnd);
+
+    if (!placement) {
+      player.stats.wrongAttempts += 1;
+      let penaltyTile = null;
+      if (state.strictPenalty && state.bazar.length > 0) {
+        penaltyTile = state.bazar.shift();
+        player.hand.push(penaltyTile);
+        player.stats.drawnFromBazar += 1;
+      }
+      const ends = getOpenEnds(state);
+      const targetSide = targetEnd === 'left' ? ends.left : ends.right;
+      const expectedHint =
+        targetSide && targetSide.kind === 'name'
+          ? `К названию «${targetSide.text}» нужна его химическая формула.`
+          : targetSide
+          ? `К формуле ${targetSide.text} нужно соответствующее тривиальное название.`
+          : '';
+
+      return {
+        ok: false,
+        reason: 'mismatch',
+        penaltyTile,
+        message: `Неверное соединение! Эта карточка не подходит к выбранному краю. ${expectedHint}`
+      };
+    }
+
+    // Убираем костяшку из руки игрока и выкладываем на стол
+    player.hand.splice(tileIdx, 1);
+    const placedItem = {
+      uid: tile.uid,
+      isDouble: tile.isDouble,
+      entrySide: placement.entrySide,
+      exitSide: placement.exitSide,
+      matchedSubstanceId: placement.matchedSubstanceId,
+      placedByPlayerIndex: player.index,
+      turnPlaced: state.turnNumber
+    };
+
+    if (placement.targetEnd === 'left') {
+      state.chain.unshift(placedItem);
+    } else {
+      state.chain.push(placedItem);
+    }
+
+    player.stats.movesPlayed += 1;
+    if (placement.matchedSubstanceId) {
+      player.stats.correctMatches += 1;
+    }
+
+    const matchedSubstance = placement.matchedSubstanceId
+      ? getSubstanceById(placement.matchedSubstanceId)
+      : getSubstanceById(tile.sideA.substanceId);
+
+    state.historyLog.push({
+      turn: state.turnNumber,
+      playerIndex: player.index,
+      playerName: player.name,
+      action: 'play',
+      targetEnd: placement.targetEnd,
+      tileUid: tile.uid,
+      matchedSubstanceId: placement.matchedSubstanceId,
+      placedItem
+    });
+
+    advanceTurn(state);
+
+    return {
+      ok: true,
+      placedItem,
+      targetEnd: placement.targetEnd,
+      matchedSubstance,
+      gameFinished: state.status === 'finished'
+    };
+  }
+
+  /**
+   * Взятие одной костяшки с базара текущим игроком.
+   */
+  function drawFromBazar(state, forceEvenIfHasMove = false) {
+    if (state.status !== 'playing') {
+      return { ok: false, reason: 'game_over' };
+    }
+    const player = state.players[state.currentPlayerIndex];
+    if (!forceEvenIfHasMove && playerHasValidMove(state, player.index)) {
+      return {
+        ok: false,
+        reason: 'has_valid_move',
+        message: 'У вас на руках уже есть подходящая карточка! Внимательно проверьте оба края цепочки.'
+      };
+    }
+    if (state.bazar.length === 0) {
+      return {
+        ok: false,
+        reason: 'bazar_empty',
+        message: 'Базар пуст — больше нет костяшек для добора.'
+      };
+    }
+
+    const drawnTile = state.bazar.shift();
+    player.hand.push(drawnTile);
+    player.stats.drawnFromBazar += 1;
+
+    state.historyLog.push({
+      turn: state.turnNumber,
+      playerIndex: player.index,
+      playerName: player.name,
+      action: 'draw',
+      tileUid: drawnTile.uid
+    });
+
+    return {
+      ok: true,
+      drawnTile,
+      bazarRemaining: state.bazar.length
+    };
+  }
+
+  /**
+   * Пропуск хода (разрешён только когда базар пуст и нет подходящих карточек).
+   */
+  function passTurn(state) {
+    if (state.status !== 'playing') {
+      return { ok: false, reason: 'game_over' };
+    }
+    const player = state.players[state.currentPlayerIndex];
+    if (playerHasValidMove(state, player.index)) {
+      return {
+        ok: false,
+        reason: 'has_valid_move',
+        message: 'Нельзя пропустить ход: у вас на руках есть подходящая карточка!'
+      };
+    }
+    if (state.bazar.length > 0) {
+      return {
+        ok: false,
+        reason: 'bazar_not_empty',
+        message: 'Сначала возьмите костяшку с базара!'
+      };
+    }
+
+    player.stats.passedTurns += 1;
+    state.historyLog.push({
+      turn: state.turnNumber,
+      playerIndex: player.index,
+      playerName: player.name,
+      action: 'pass'
+    });
+
+    advanceTurn(state);
+    return {
+      ok: true,
+      gameFinished: state.status === 'finished'
+    };
+  }
+
+  /**
+   * Выбирает ход для бота (или возвращает решение добрать с базара / пропустить ход).
+   */
+  function chooseBotAction(state, rng = Math.random) {
+    const bot = state.players[state.currentPlayerIndex];
+    const validMoves = getValidMovesForHand(state, bot.hand);
+
+    if (validMoves.length > 0) {
+      if (state.botDifficulty === 'casual') {
+        const chosen = validMoves[Math.floor(rng() * validMoves.length)];
+        return { type: 'play', tileUid: chosen.tile.uid, targetEnd: chosen.targetEnd };
+      }
+
+      // Умный бот: оценивает каждый ход тактически (как в настоящем домино)
+      let bestScore = -Infinity;
+      let bestMove = validMoves[0];
+
+      validMoves.forEach((move) => {
+        let score = rng() * 0.3;
+        // 1. Приоритет сброса дублей
+        if (move.tile.isDouble) score += 3;
+
+        // 2. Проверяем, какой новый открытый край останется после нашего хода
+        const newOpenSide =
+          move.targetEnd === 'left'
+            ? move.placement.entrySide
+            : move.placement.exitSide;
+
+        // Выгодно оставлять на краю вещество, к которому у самого бота есть ещё ответные карточки в руке
+        const remainingHand = bot.hand.filter((t) => t.uid !== move.tile.uid);
+        const selfSupport = remainingHand.filter(
+          (t) => canConnect(t.sideA, newOpenSide) || canConnect(t.sideB, newOpenSide)
+        ).length;
+        score += selfSupport * 2;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestMove = move;
+        }
+      });
+
+      return { type: 'play', tileUid: bestMove.tile.uid, targetEnd: bestMove.targetEnd };
+    }
+
+    if (state.bazar.length > 0) {
+      return { type: 'draw' };
+    }
+    return { type: 'pass' };
+  }
+
+  /**
+   * Формирует учебную подсказку без мгновенного спойлера (уровень 1 — ИЮПАК краёв, уровень 2 — конкретная карточка).
+   */
+  function getHintForCurrentPlayer(state, level = 1) {
+    const player = state.players[state.currentPlayerIndex];
+    if (state.chain.length === 0) {
+      const doubleTile = player.hand.find((t) => t.isDouble);
+      return {
+        hasMove: true,
+        tileUid: doubleTile ? doubleTile.uid : (player.hand[0] && player.hand[0].uid),
+        message: doubleTile
+          ? 'Первый ход! По традиции домино отлично начать с дубля, где название и формула принадлежат одному веществу.'
+          : 'Первый ход! Выберите любую карточку из вашей руки, чтобы начать цепочку.'
+      };
+    }
+
+    const ends = getOpenEnds(state);
+    const leftSub = getSubstanceById(ends.left.substanceId);
+    const rightSub = getSubstanceById(ends.right.substanceId);
+    const validMoves = getValidMovesForHand(state, player.hand);
+
+    if (level === 1) {
+      const leftClue =
+        ends.left.kind === 'name'
+          ? `На Краю А «${ends.left.text}» — это ${leftSub.systematic.toLowerCase()} (${leftSub.category.toLowerCase()}).`
+          : `На Краю А формула ${ends.left.text} — это ${leftSub.systematic.toLowerCase()}.`;
+      const rightClue =
+        ends.right.kind === 'name'
+          ? `На Краю Б «${ends.right.text}» — это ${rightSub.systematic.toLowerCase()}.`
+          : `На Краю Б формула ${ends.right.text} — это ${rightSub.systematic.toLowerCase()} (${rightSub.category.toLowerCase()}).`;
+
+      return {
+        hasMove: validMoves.length > 0,
+        tileUid: null,
+        message: `${leftClue} ${rightClue}`
+      };
+    }
+
+    // Уровень 2 — прямая подсказка по руке игрока
+    if (validMoves.length === 0) {
+      return {
+        hasMove: false,
+        tileUid: null,
+        message:
+          state.bazar.length > 0
+            ? 'У вас сейчас нет подходящих карточек на руках — берите костяшку с базара!'
+            : 'Подходящих карточек нет, и базар пуст — пропускайте ход.'
+      };
+    }
+
+    const m = validMoves[0];
+    const sideLabel = m.targetEnd === 'left' ? 'Краю А (зелёному)' : 'Краю Б (оранжевому)';
+    const sub = getSubstanceById(m.placement.matchedSubstanceId);
+    return {
+      hasMove: true,
+      tileUid: m.tile.uid,
+      targetEnd: m.targetEnd,
+      message: `Подходит выделенная карточка к ${sideLabel}: «${sub.names[0]}» и ${sub.formula} (${sub.systematic.toLowerCase()}).`
+    };
+  }
+
+  return {
+    SUBSTANCES,
+    GRADE_CONFIGS,
+    DECK_PRESETS,
+    getSubstanceById,
+    getPoolForGrade,
+    getCategoriesForGrade,
+    generateDeck,
+    canConnect,
+    createGame,
+    getOpenEnds,
+    checkPlacement,
+    getValidMovesForHand,
+    playerHasValidMove,
+    playTile,
+    drawFromBazar,
+    passTurn,
+    chooseBotAction,
+    getHintForCurrentPlayer
+  };
+});
+
+  </script>
+  <script>
+// Интерактивный интерфейс игры «Химическое домино» (обновлённый настольный дизайн с наглядной дорожкой костяшек)
+
+(function () {
+  'use strict';
+
+  const Engine = window.ChemDominoEngine;
+
+  // Определение сенсорного устройства: на тач-экранах HTML5 drag-and-drop отключаем,
+  // чтобы он не перехватывал обычные касания пальцем.
+  const isCoarsePointer = (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+    } catch (_) {}
+    return 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0;
+  })();
+
+  // Безопасная обёртка хранилища для песочниц без allow-same-origin
+  const memoryStore = {};
+  function safeGet(key, fallback) {
+    try {
+      const v = window.localStorage.getItem(key);
+      return v !== null ? v : fallback;
+    } catch (_) {
+      return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : fallback;
+    }
+  }
+  function safeSet(key, val) {
+    memoryStore[key] = val;
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (_) {
+      // игнорируем в sandbox iframe
+    }
+  }
+
+  // Экранирование текста и рендер химических индексов ₀-₉ -> <sub>0-9</sub>
+  const SUB_MAP = {
+    '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4',
+    '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9'
+  };
+
+  function escapeHTML(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatFormulaHTML(formulaStr) {
+    const escaped = escapeHTML(formulaStr);
+    const withSubs = escaped.replace(/[₀₁₂₃₄₅₆₇₈₉]+/g, (match) => {
+      const digits = match
+        .split('')
+        .map((ch) => SUB_MAP[ch] || ch)
+        .join('');
+      return `<sub>${digits}</sub>`;
+    });
+    return `<span class="chem-formula">${withSubs}</span>`;
+  }
+
+  function renderSideValueHTML(side) {
+    if (!side) return '';
+    if (side.kind === 'formula') {
+      return formatFormulaHTML(side.text);
+    }
+    return escapeHTML(side.text);
+  }
+
+  // Процедурный синтезатор звуков костяшек домино (Web Audio API, без внешних файлов)
+  const Sound = {
+    enabled: safeGet('chem_domino_sound', '1') !== '0',
+    ctx: null,
+    ensure() {
+      if (!this.enabled) return null;
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+        return this.ctx;
+      } catch (_) {
+        return null;
+      }
+    },
+    clack() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(170, now + 0.065);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } catch (_) {}
+    },
+    error() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(135, now + 0.16);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      } catch (_) {}
+    },
+    win() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      try {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const now = ctx.currentTime + idx * 0.09;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        });
+      } catch (_) {}
+    }
+  };
+
+  // Глобальное состояние UI
+  const UI = {
+    theme: safeGet('chem_domino_theme', 'dark'),
+    boardLayoutPref: safeGet('chem_domino_layout', 'auto'), // 'auto' | 'snake' | 'vertical'
+    setup: {
+      gradeKey: 'oge',
+      mode: 'bot', // 'bot' | 'local'
+      playerCount: 2,
+      handSize: 7,
+      presetKey: 'standard28',
+      botDifficulty: 'smart',
+      hintHighlight: false,
+      strictPenalty: false,
+      openHandsLocal: false,
+      categoryFilter: 'all'
+    },
+    game: null,
+    selectedTileUid: null,
+    shakingTileUid: null,
+    hintedTileUid: null,
+    hintStage: 0,
+    awaitingPrivacyReveal: false,
+    feedback: {
+      kind: 'info',
+      html: 'Выберите костяшку из вашей руки, чтобы сделать первый ход!'
+    },
+    latestPlacedUid: null,
+    matchSessionId: 0,
+    activeModal: null, // 'reference' | 'rules' | 'gameover' | 'print' | 'drawConfirm'
+    refFilterGrade: 'oge',
+    refFilterCategory: 'all',
+    refSearchQuery: '',
+    printGradeKey: 'oge',
+    printPresetKey: 'standard28',
+    printTiles: [],
+    // Интеграция с личным кабинетом ученика на сайте репетитора
+    portalActive: false,
+    portalStudentName: null,
+    portalSyncNote: null,
+    reportedMatchIds: {}
+  };
+
+  function detectPortalContext() {
+    try {
+      const loc = window.location;
+      if (!loc) return;
+      const search = loc.search || '';
+      const params = typeof URLSearchParams !== 'undefined' ? new URLSearchParams(search) : null;
+      const inPortalPath = loc.pathname && loc.pathname.indexOf('/games/') !== -1;
+      const hasPortalParam = params && params.get('portal') === '1';
+      if (inPortalPath || hasPortalParam) {
+        UI.portalActive = true;
+      }
+      if (params) {
+        const g = params.get('grade');
+        if (g && Engine.GRADE_CONFIGS[g]) {
+          UI.setup.gradeKey = g;
+        }
+        const pName = params.get('player');
+        if (pName && pName.trim()) {
+          UI.portalStudentName = pName.trim();
+        }
+      }
+    } catch (_) {}
+  }
+
+  function reportMatchToPortalIfNeeded(state) {
+    if (!state || state.status !== 'finished') return;
+    if (UI.reportedMatchIds[state.id]) return;
+    UI.reportedMatchIds[state.id] = true;
+
+    const token = safeGet('chem_portal_token', '');
+    if (!token || typeof window.fetch !== 'function') return;
+
+    const humanPlayer = state.players[0];
+    const totalAttempts = humanPlayer.stats.correctMatches + humanPlayer.stats.wrongAttempts;
+    const accuracy =
+      totalAttempts > 0
+        ? Math.round((humanPlayer.stats.correctMatches / totalAttempts) * 100)
+        : 100;
+    const won = state.winnerIndices.includes(0);
+    const substanceIds = (state.substancesInMatch || []).map((s) => s.id);
+
+    const sb = window.SUPABASE_CONFIG;
+    if (sb && sb.url && sb.key && typeof window.fetch === 'function') {
+      const sbUrl = String(sb.url).replace(/\/+$/, '');
+      const sbKey = String(sb.key).trim();
+      const sbHeaders = { 'Content-Type': 'application/json', apikey: sbKey };
+      if (sbKey.indexOf('eyJ') === 0) {
+        sbHeaders.Authorization = 'Bearer ' + sbKey;
+      }
+      window
+        .fetch(sbUrl + '/rest/v1/rpc/portal_record_game_result', {
+          method: 'POST',
+          headers: sbHeaders,
+          body: JSON.stringify({
+            p_token: token,
+            p_game_slug: 'chemical-domino',
+            p_game_title: 'Химическое домино',
+            p_grade_key: state.gradeKey,
+            p_won: won,
+            p_finish_reason: state.finishReason,
+            p_moves_played: humanPlayer.stats.movesPlayed,
+            p_accuracy: accuracy,
+            p_substance_ids: substanceIds
+          })
+        })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data && data.ok) {
+            UI.portalSyncNote = `✓ Результат сохранён в вашем облачном кабинете (+${data.earnedXp} XP)!`;
+            renderApp();
+          }
+        })
+        .catch(() => {});
+      return;
+    }
+
+    if (typeof window.fetch !== 'function') return;
+
+    window
+      .fetch('../../api/games/result', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token
+        },
+        body: JSON.stringify({
+          gameSlug: 'chemical-domino',
+          gameTitle: 'Химическое домино',
+          gradeKey: state.gradeKey,
+          won,
+          finishReason: state.finishReason,
+          movesPlayed: humanPlayer.stats.movesPlayed,
+          accuracy,
+          substanceIds
+        })
+      })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data && data.ok) {
+          UI.portalSyncNote = `✓ Результат сохранён в вашем личном кабинете (+${data.earnedXp} XP)!`;
+          renderApp();
+        }
+      })
+      .catch(() => {});
+  }
+
+  function applyTheme() {
+    if (UI.theme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    safeSet('chem_domino_theme', UI.theme);
+  }
+
+  function getEffectiveBoardLayout() {
+    if (UI.boardLayoutPref === 'snake' || UI.boardLayoutPref === 'vertical') {
+      return UI.boardLayoutPref;
+    }
+    return (window.innerWidth || 1024) < 700 ? 'vertical' : 'snake';
+  }
+
+  function getSnakeMetrics() {
+    const w = window.innerWidth || 1024;
+    if (w < 540) {
+      return { cols: 2, tileW: 152, connW: 24, uturnPad: 22 };
+    }
+    if (w >= 1160) {
+      return { cols: 4, tileW: 224, connW: 38, uturnPad: 40 };
+    }
+    if (w >= 860) {
+      return { cols: 3, tileW: 224, connW: 38, uturnPad: 40 };
+    }
+    return { cols: 2, tileW: 224, connW: 38, uturnPad: 40 };
+  }
+
+  // ==================== ЗАПУСК И УПРАВЛЕНИЕ ПАРТИЕЙ ====================
+  function startNewMatch() {
+    UI.matchSessionId += 1;
+    UI.selectedTileUid = null;
+    UI.shakingTileUid = null;
+    UI.hintedTileUid = null;
+    UI.hintStage = 0;
+    UI.latestPlacedUid = null;
+    UI.activeModal = null;
+
+    UI.portalSyncNote = null;
+
+    UI.game = Engine.createGame({
+      gradeKey: UI.setup.gradeKey,
+      mode: UI.setup.mode,
+      playerCount: UI.setup.playerCount,
+      handSize: UI.setup.handSize,
+      presetKey: UI.setup.presetKey,
+      botDifficulty: UI.setup.botDifficulty,
+      hintHighlight: UI.setup.hintHighlight,
+      strictPenalty: UI.setup.strictPenalty,
+      openHandsLocal: UI.setup.openHandsLocal,
+      categoryFilter: UI.setup.categoryFilter,
+      playerNames: UI.portalStudentName ? [UI.portalStudentName] : undefined
+    });
+
+    UI.awaitingPrivacyReveal = false;
+    const firstPlayer = UI.game.players[UI.game.currentPlayerIndex];
+    UI.feedback = {
+      kind: 'info',
+      html: `Партия началась (${escapeHTML(UI.game.gradeInfo.badge)})! Ходит <b>${escapeHTML(firstPlayer.name)}</b> — выберите любую костяшку внизу, чтобы выложить её в центр стола.`
+    };
+
+    renderApp();
+  }
+
+  function returnToSetup() {
+    UI.matchSessionId += 1;
+    UI.game = null;
+    UI.activeModal = null;
+    renderApp();
+  }
+
+  function handleSelectHandTile(tileUid) {
+    const state = UI.game;
+    if (!state || state.status !== 'playing') return;
+    const currentPlayer = state.players[state.currentPlayerIndex];
+    if (currentPlayer.isBot || UI.awaitingPrivacyReveal) return;
+
+    if (UI.selectedTileUid === tileUid) {
+      if (state.chain.length === 0) {
+        attemptHumanPlay(tileUid, 'initial');
+        return;
+      }
+      UI.selectedTileUid = null;
+    } else {
+      UI.selectedTileUid = tileUid;
+    }
+    renderApp();
+  }
+
+  function attemptHumanPlay(tileUid, targetEnd) {
+    const state = UI.game;
+    if (!state || state.status !== 'playing') return;
+    const currentPlayer = state.players[state.currentPlayerIndex];
+    if (currentPlayer.isBot || UI.awaitingPrivacyReveal) return;
+
+    const prevPlayerIndex = state.currentPlayerIndex;
+    const res = Engine.playTile(state, tileUid, targetEnd);
+
+    if (!res.ok) {
+      Sound.error();
+      UI.shakingTileUid = tileUid;
+      const penaltyNote = res.penaltyTile
+        ? ' <b>(+1 штрафная костяшка с базара)</b>'
+        : '';
+      const endLabel = targetEnd === 'left' ? 'Краю А (зелёному)' : 'Краю Б (оранжевому)';
+      const ends = Engine.getOpenEnds(state);
+      const targetSide = targetEnd === 'left' ? ends.left : ends.right;
+      const detail =
+        targetSide && targetSide.kind === 'name'
+          ? `К названию «${escapeHTML(targetSide.text)}» на ${endLabel} нужна его формула.`
+          : targetSide
+          ? `К формуле ${formatFormulaHTML(targetSide.text)} на ${endLabel} нужно её тривиальное название.`
+          : escapeHTML(res.message);
+
+      UI.feedback = {
+        kind: 'error',
+        html: `❌ Не подходит к ${endLabel}! ${detail}${penaltyNote}`
+      };
+      renderApp();
+      setTimeout(() => {
+        if (UI.shakingTileUid === tileUid) {
+          UI.shakingTileUid = null;
+          renderApp();
+        }
+      }, 420);
+      return;
+    }
+
+    Sound.clack();
+    UI.selectedTileUid = null;
+    UI.hintedTileUid = null;
+    UI.hintStage = 0;
+    UI.latestPlacedUid = res.placedItem.uid;
+
+    if (res.targetEnd === 'initial') {
+      UI.feedback = {
+        kind: 'success',
+        html: `✨ <b>${escapeHTML(state.players[prevPlayerIndex].name)}</b> открыл(а) цепочку: <b>${escapeHTML(res.placedItem.entrySide.text)}</b> (🟢 Край А) | ${formatFormulaHTML(res.placedItem.exitSide.text)} (🟠 Край Б)`
+      };
+    } else if (res.matchedSubstance) {
+      const sub = res.matchedSubstance;
+      const whereWord = res.targetEnd === 'left' ? '🟢 на Край А' : '🟠 на Край Б';
+      UI.feedback = {
+        kind: 'success',
+        html: `✓ Верно (${whereWord})! <b>${escapeHTML(sub.names[0])}</b> ⇄ ${formatFormulaHTML(sub.formula)} — <i>${escapeHTML(sub.systematic)}</i>`
+      };
+    }
+
+    if (res.gameFinished) {
+      Sound.win();
+      UI.activeModal = 'gameover';
+      renderApp();
+      return;
+    }
+
+    onTurnChanged(prevPlayerIndex);
+  }
+
+  function onTurnChanged(prevPlayerIndex) {
+    const state = UI.game;
+    if (!state || state.status !== 'playing') {
+      renderApp();
+      return;
+    }
+    const nextPlayer = state.players[state.currentPlayerIndex];
+
+    if (
+      state.mode === 'local' &&
+      !state.openHandsLocal &&
+      prevPlayerIndex !== state.currentPlayerIndex
+    ) {
+      UI.awaitingPrivacyReveal = true;
+      renderApp();
+      return;
+    }
+
+    renderApp();
+
+    if (nextPlayer.isBot) {
+      scheduleBotTurn(UI.matchSessionId);
+    }
+  }
+
+  function scheduleBotTurn(sessionToken) {
+    setTimeout(() => {
+      if (sessionToken !== UI.matchSessionId) return;
+      const state = UI.game;
+      if (!state || state.status !== 'playing') return;
+      const bot = state.players[state.currentPlayerIndex];
+      if (!bot || !bot.isBot) return;
+
+      const action = Engine.chooseBotAction(state);
+
+      if (action.type === 'draw') {
+        const drawRes = Engine.drawFromBazar(state, true);
+        if (drawRes.ok) {
+          UI.feedback = {
+            kind: 'info',
+            html: `🎲 <b>${escapeHTML(bot.name)}</b> ищет пару и берёт костяшку с базара (в базаре осталось: ${drawRes.bazarRemaining})...`
+          };
+          renderApp();
+          scheduleBotTurn(sessionToken);
+          return;
+        }
+      }
+
+      if (action.type === 'pass') {
+        const prevIdx = state.currentPlayerIndex;
+        const passRes = Engine.passTurn(state);
+        UI.feedback = {
+          kind: 'info',
+          html: `⏭ <b>${escapeHTML(bot.name)}</b> пропускает ход (базар пуст, подходящих пар нет).`
+        };
+        if (passRes.gameFinished) {
+          Sound.win();
+          UI.activeModal = 'gameover';
+          renderApp();
+          return;
+        }
+        onTurnChanged(prevIdx);
+        return;
+      }
+
+      if (action.type === 'play') {
+        const prevIdx = state.currentPlayerIndex;
+        const playRes = Engine.playTile(state, action.tileUid, action.targetEnd);
+        if (playRes.ok) {
+          Sound.clack();
+          UI.latestPlacedUid = playRes.placedItem.uid;
+          const sideWord = playRes.targetEnd === 'left' ? '🟢 к Краю А' : '🟠 к Краю Б';
+          const sub = playRes.matchedSubstance;
+          UI.feedback = {
+            kind: 'info',
+            html: sub
+              ? `🤖 <b>${escapeHTML(bot.name)}</b> присоединил костяшку ${sideWord}: <b>${escapeHTML(sub.names[0])}</b> ⇄ ${formatFormulaHTML(sub.formula)} (<i>${escapeHTML(sub.systematic)}</i>)`
+              : `🤖 <b>${escapeHTML(bot.name)}</b> сделал ход.`
+          };
+          if (playRes.gameFinished) {
+            Sound.win();
+            UI.activeModal = 'gameover';
+            renderApp();
+            return;
+          }
+          onTurnChanged(prevIdx);
+        }
+      }
+    }, 680);
+  }
+
+  function handleHumanDraw(force = false) {
+    const state = UI.game;
+    if (!state || state.status !== 'playing') return;
+    const player = state.players[state.currentPlayerIndex];
+    if (player.isBot || UI.awaitingPrivacyReveal) return;
+
+    const res = Engine.drawFromBazar(state, force);
+    if (!res.ok) {
+      if (res.reason === 'has_valid_move') {
+        UI.activeModal = 'drawConfirm';
+        renderApp();
+        return;
+      }
+      UI.feedback = { kind: 'error', html: escapeHTML(res.message || 'Нельзя взять с базара.') };
+      renderApp();
+      return;
+    }
+
+    Sound.clack();
+    UI.selectedTileUid = res.drawnTile.uid;
+    UI.feedback = {
+      kind: 'info',
+      html: `🎲 Вы взяли карточку с базара: <b>${escapeHTML(res.drawnTile.sideA.text)}</b> | ${formatFormulaHTML(res.drawnTile.sideB.text)}. Проверьте 🟢 Край А и 🟠 Край Б!`
+    };
+    renderApp();
+  }
+
+  function handleHumanPass() {
+    const state = UI.game;
+    if (!state || state.status !== 'playing') return;
+    const prevIdx = state.currentPlayerIndex;
+    const res = Engine.passTurn(state);
+    if (!res.ok) {
+      Sound.error();
+      UI.feedback = { kind: 'error', html: escapeHTML(res.message) };
+      renderApp();
+      return;
+    }
+    UI.selectedTileUid = null;
+    UI.hintedTileUid = null;
+    UI.hintStage = 0;
+    UI.feedback = {
+      kind: 'info',
+      html: `⏭ <b>${escapeHTML(state.players[prevIdx].name)}</b> пропускает ход.`
+    };
+    if (res.gameFinished) {
+      Sound.win();
+      UI.activeModal = 'gameover';
+      renderApp();
+      return;
+    }
+    onTurnChanged(prevIdx);
+  }
+
+  function handleRequestHint() {
+    const state = UI.game;
+    if (!state || state.status !== 'playing') return;
+    const nextLevel = UI.hintStage >= 1 ? 2 : 1;
+    const hint = Engine.getHintForCurrentPlayer(state, nextLevel);
+    UI.hintStage = nextLevel;
+    UI.hintedTileUid = hint.tileUid || null;
+    if (hint.tileUid) {
+      UI.selectedTileUid = hint.tileUid;
+    }
+    UI.feedback = {
+      kind: 'info',
+      html: `💡 <b>Подсказка (${nextLevel}/2):</b> ${escapeHTML(hint.message)}${
+        nextLevel === 1 ? ' <i>(Нажмите «💡 Подсказка» ещё раз, чтобы подсветить карточку в руке)</i>' : ''
+      }`
+    };
+    renderApp();
+  }
+
+  // ==================== ШАБЛОНЫ КАРТОЧЕК И СТОЛА ====================
+  function renderTopbar() {
+    const totalCount = Engine.SUBSTANCES.length;
+    const inGame = Boolean(UI.game);
+    return `
+      <header class="topbar">
+        <div class="brand" role="button" tabindex="0" data-action="go-home" title="На главный экран выбора класса">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="5" width="19" height="14" rx="3"></rect>
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <circle cx="7.2" cy="12" r="1.5" fill="#059669" stroke="none"></circle>
+              <circle cx="16.8" cy="9.3" r="1.3" fill="#3730a3" stroke="none"></circle>
+              <circle cx="16.8" cy="14.7" r="1.3" fill="#3730a3" stroke="none"></circle>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Химическое Домино</div>
+            <div class="brand-subtitle">ОГЭ (8–9 кл.) · Органика (10 кл.) · ЕГЭ (11 кл.)</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          ${
+            UI.portalActive
+              ? `<button class="btn btn-primary" data-action="return-portal" title="Вернуться в личный кабинет ученика">🏠 В личный кабинет</button>`
+              : ''
+          }
+          ${
+            inGame
+              ? `<span class="grade-pill ${UI.game.gradeKey}">${escapeHTML(UI.game.gradeInfo.badge)}</span>`
+              : ''
+          }
+          <button class="btn" data-action="open-reference">
+            📚 Справочник (${totalCount})
+          </button>
+          <button class="btn" data-action="open-print">
+            🖨️ Печать карточек
+          </button>
+          <button class="btn" data-action="open-rules">
+            ❓ Правила
+          </button>
+          <button class="btn btn-icon" data-action="toggle-theme" title="Переключить тему (Тёмное сукно / Светлая для проектора)">
+            ${UI.theme === 'light' ? '🌙' : '☀️'}
+          </button>
+          <button class="btn btn-icon" data-action="toggle-sound" title="Звуковые эффекты">
+            ${Sound.enabled ? '🔊' : '🔇'}
+          </button>
+          ${
+            inGame
+              ? `<button class="btn" data-action="go-home">← Сменить класс</button>`
+              : ''
+          }
+        </div>
+      </header>
+    `;
+  }
+
+  function renderSetupScreen() {
+    const ogeCount = Engine.getPoolForGrade('oge').length;
+    const org10Count = Engine.getPoolForGrade('org10').length;
+    const egeCount = Engine.getPoolForGrade('ege').length;
+    const categories = Engine.getCategoriesForGrade(UI.setup.gradeKey);
+
+    return `
+      <main class="setup-screen">
+        <div class="hero-header">
+          <div class="hero-domino-demo">
+            <span>🁢 Пример стыковки на столе:</span>
+            <b>[ ... | ${formatFormulaHTML('Ca(OH)₂')} ]</b>
+            <span style="color:var(--end-a); font-weight:900;">══▶══</span>
+            <b>[ Гашёная известь | ... ]</b>
+          </div>
+          <h1>Выберите класс перед началом игры</h1>
+          <p>
+            На одной половинке каждой костяшки написано <b>тривиальное название</b>, а на другой — <b>химическая формула</b>.
+            Прикладывайте костяшки к открытым краям цепочки на сукне, как в настоящем домино!
+          </p>
+        </div>
+
+        <div class="section-label">
+          <span class="step-badge">1</span>
+          <span>Выберите программу (строгое разделение веществ по классам)</span>
+        </div>
+
+        <div class="grade-grid">
+          <button type="button" class="grade-card ${UI.setup.gradeKey === 'oge' ? 'selected' : ''}" data-action="select-grade" data-grade="oge">
+            <div>
+              <div class="grade-card-top">
+                <span class="grade-pill oge">🧪 8–9 класс · ОГЭ</span>
+                <span class="grade-count">${ogeCount} вещества</span>
+              </div>
+              <h3>8–9 класс (ОГЭ)</h3>
+              <div class="grade-subtitle">Только неорганическая химия</div>
+              <p class="grade-desc">
+                Оксиды, основания, кислоты, соли и кристаллогидраты, которые встречаются в заданиях ОГЭ по химии.
+              </p>
+            </div>
+            <div class="grade-samples">
+              <span class="sample-chip">Гашёная известь ⇄ ${formatFormulaHTML('Ca(OH)₂')}</span>
+              <span class="sample-chip">Поташ ⇄ ${formatFormulaHTML('K₂CO₃')}</span>
+              <span class="sample-chip">Медный купорос ⇄ ${formatFormulaHTML('CuSO₄·5H₂O')}</span>
+            </div>
+          </button>
+
+          <button type="button" class="grade-card ${UI.setup.gradeKey === 'org10' ? 'selected' : ''}" data-action="select-grade" data-grade="org10">
+            <div>
+              <div class="grade-card-top">
+                <span class="grade-pill org10">🧬 10 класс · Органика</span>
+                <span class="grade-count">${org10Count} веществ</span>
+              </div>
+              <h3>10 класс</h3>
+              <div class="grade-subtitle">Только органические соединения</div>
+              <p class="grade-desc">
+                Углеводороды, спирты, фенолы, альдегиды, кетоны, карбоновые кислоты, амины, аминокислоты и углеводы курса 10 класса.
+              </p>
+            </div>
+            <div class="grade-samples">
+              <span class="sample-chip">Кумол ⇄ ${formatFormulaHTML('C₆H₅–CH(CH₃)₂')}</span>
+              <span class="sample-chip">Дивинил ⇄ ${formatFormulaHTML('CH₂=CH–CH=CH₂')}</span>
+              <span class="sample-chip">Глицин ⇄ ${formatFormulaHTML('H₂N–CH₂–COOH')}</span>
+            </div>
+          </button>
+
+          <button type="button" class="grade-card ${UI.setup.gradeKey === 'ege' ? 'selected' : ''}" data-action="select-grade" data-grade="ege">
+            <div>
+              <div class="grade-card-top">
+                <span class="grade-pill ege">🎓 11 класс · ЕГЭ</span>
+                <span class="grade-count">${egeCount} веществ</span>
+              </div>
+              <h3>11 класс (ЕГЭ)</h3>
+              <div class="grade-subtitle">Смесь органики и неорганики</div>
+              <p class="grade-desc">
+                Полная база для ЕГЭ: органика + неорганика ОГЭ + углублённая неорганика ЕГЭ (пирит, криолит, карборунд, кровяные соли, хромпик и др.).
+              </p>
+            </div>
+            <div class="grade-samples">
+              <span class="sample-chip">Пирит ⇄ ${formatFormulaHTML('FeS₂')}</span>
+              <span class="sample-chip">Стирол ⇄ ${formatFormulaHTML('C₆H₅–CH=CH₂')}</span>
+              <span class="sample-chip">Криолит ⇄ ${formatFormulaHTML('Na₃[AlF₆]')}</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="section-label">
+          <span class="step-badge">2</span>
+          <span>Настройки партии</span>
+        </div>
+
+        <div class="settings-panel">
+          <div class="settings-grid">
+            <div class="setting-group">
+              <label class="group-title">С кем играем</label>
+              <div class="segmented">
+                <button type="button" class="seg-btn ${UI.setup.mode === 'bot' ? 'active' : ''}" data-action="set-opt" data-key="mode" data-val="bot">
+                  🤖 Против компьютера
+                  <span class="seg-sub">Умные соперники-химики</span>
+                </button>
+                <button type="button" class="seg-btn ${UI.setup.mode === 'local' ? 'active' : ''}" data-action="set-opt" data-key="mode" data-val="local">
+                  👥 С друзьями на одном экране
+                  <span class="seg-sub">Передача хода или у доски</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <label class="group-title">Количество игроков за столом</label>
+              <div class="segmented">
+                ${[2, 3, 4]
+                  .map(
+                    (n) => `
+                  <button type="button" class="seg-btn ${UI.setup.playerCount === n ? 'active' : ''}" data-action="set-opt" data-key="playerCount" data-val="${n}">
+                    ${n} игрока
+                    <span class="seg-sub">${UI.setup.mode === 'bot' ? `Вы + ${n - 1} бот${n - 1 > 1 ? 'а' : ''}` : `${n} человека`}</span>
+                  </button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <label class="group-title">Сколько карточек раздаётся игроку</label>
+              <div class="segmented">
+                ${[
+                  { v: 5, sub: 'Быстрая партия' },
+                  { v: 7, sub: 'Классика домино' },
+                  { v: 9, sub: 'Большая рука' }
+                ]
+                  .map(
+                    (item) => `
+                  <button type="button" class="seg-btn ${UI.setup.handSize === item.v ? 'active' : ''}" data-action="set-opt" data-key="handSize" data-val="${item.v}">
+                    ${item.v} карточек
+                    <span class="seg-sub">${item.sub}</span>
+                  </button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <label class="group-title">Колода и охват веществ в одной партии</label>
+              <div class="segmented">
+                ${Object.values(Engine.DECK_PRESETS)
+                  .map(
+                    (p) => `
+                  <button type="button" class="seg-btn ${UI.setup.presetKey === p.key ? 'active' : ''}" data-action="set-opt" data-key="presetKey" data-val="${p.key}">
+                    ${escapeHTML(p.label)}
+                    <span class="seg-sub">${escapeHTML(p.sublabel)}</span>
+                  </button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="setting-group">
+              <label class="group-title">Фильтр подтем выбранного класса</label>
+              <select class="ref-search" style="width:100%" data-action="change-category-filter">
+                <option value="all" ${UI.setup.categoryFilter === 'all' ? 'selected' : ''}>
+                  Все темы программы (${UI.setup.gradeKey === 'ege' ? 'баланс 50% органика / 50% неорганика' : 'полный набор'})
+                </option>
+                ${categories
+                  .filter((c) => c.count >= 7)
+                  .map(
+                    (c) => `
+                  <option value="${escapeHTML(c.name)}" ${UI.setup.categoryFilter === c.name ? 'selected' : ''}>
+                    Только «${escapeHTML(c.name)}» (${c.count} вещ.)
+                  </option>`
+                  )
+                  .join('')}
+              </select>
+            </div>
+
+            <div class="setting-group">
+              <label class="group-title">Режим проверки знаний</label>
+              <div class="segmented">
+                <button type="button" class="seg-btn ${!UI.setup.hintHighlight ? 'active' : ''}" data-action="set-bool" data-key="hintHighlight" data-val="false">
+                  🧠 Сам ищу пару
+                  <span class="seg-sub">Честная проверка знаний</span>
+                </button>
+                <button type="button" class="seg-btn ${UI.setup.hintHighlight ? 'active' : ''}" data-action="set-bool" data-key="hintHighlight" data-val="true">
+                  💡 Подсвечивать ходы
+                  <span class="seg-sub">Режим знакомства с темой</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkbox-row">
+            <label class="check-label">
+              <input type="checkbox" ${UI.setup.strictPenalty ? 'checked' : ''} data-action="toggle-check" data-key="strictPenalty" />
+              <span>Строгий режим: +1 штрафная костяшка с базара за неверную попытку сопоставления</span>
+            </label>
+            ${
+              UI.setup.mode === 'local'
+                ? `
+              <label class="check-label">
+                <input type="checkbox" ${UI.setup.openHandsLocal ? 'checked' : ''} data-action="toggle-check" data-key="openHandsLocal" />
+                <span>Открытые руки без паузы (удобно для игры у интерактивной доски в классе)</span>
+              </label>`
+                : ''
+            }
+          </div>
+        </div>
+
+        <div class="start-cta-row">
+          <button type="button" class="btn btn-primary btn-lg" data-action="start-game">
+            🎲 Раздать домино и начать игру
+          </button>
+          <button type="button" class="btn btn-lg" data-action="open-reference-for-selected">
+            📖 Список веществ этого класса
+          </button>
+        </div>
+      </main>
+    `;
+  }
+
+  /**
+   * Рендерит одну 3D-костяшку домино (горизонтальную или вертикальную).
+   * openTypeFirst / openTypeSecond: null | 'a' | 'b' | 'matched'
+   */
+  function renderDominoBoneHTML(opts) {
+    const {
+      firstSide,
+      secondSide,
+      vertical = false,
+      extraClasses = '',
+      extraAttrs = '',
+      isDouble = false,
+      seqNum = null,
+      firstState = null,  // null | 'a' | 'b' | 'matched'
+      secondState = null  // null | 'a' | 'b' | 'matched'
+    } = opts;
+
+    const firstClass =
+      firstState === 'a'
+        ? 'open-end-a'
+        : firstState === 'b'
+        ? 'open-end-b'
+        : firstState === 'matched'
+        ? 'half-matched'
+        : '';
+
+    const secondClass =
+      secondState === 'a'
+        ? 'open-end-a'
+        : secondState === 'b'
+        ? 'open-end-b'
+        : secondState === 'matched'
+        ? 'half-matched'
+        : '';
+
+    const firstRibbon =
+      firstState === 'a'
+        ? `<span class="open-ribbon ribbon-a">🟢 Край А</span>`
+        : firstState === 'b'
+        ? `<span class="open-ribbon ribbon-b">🟠 Край Б</span>`
+        : '';
+
+    const secondRibbon =
+      secondState === 'a'
+        ? `<span class="open-ribbon ribbon-a">🟢 Край А</span>`
+        : secondState === 'b'
+        ? `<span class="open-ribbon ribbon-b">🟠 Край Б</span>`
+        : '';
+
+    return `
+      <div class="domino-tile ${vertical ? 'vertical-tile' : ''} ${extraClasses}" ${extraAttrs}>
+        ${isDouble ? `<span class="domino-double-tag">★ ДУБЛЬ</span>` : ''}
+        <span class="domino-pin" aria-hidden="true"></span>
+        <div class="domino-half half-${firstSide.kind} ${firstClass}">
+          ${seqNum !== null ? `<span class="chain-seq-num">#${seqNum}</span>` : ''}
+          ${firstRibbon}
+          <span class="half-tag">${firstSide.kind === 'name' ? 'Название' : 'Формула'}</span>
+          <span class="half-content">${renderSideValueHTML(firstSide)}</span>
+        </div>
+        <div class="domino-half half-${secondSide.kind} ${secondClass}">
+          ${secondRibbon}
+          <span class="half-tag">${secondSide.kind === 'name' ? 'Название' : 'Формула'}</span>
+          <span class="half-content">${renderSideValueHTML(secondSide)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGhostSlotHTML(endKey, openSide, hasSelected) {
+    const isA = endKey === 'left';
+    const needWhat = openSide.kind === 'name' ? 'нужна формула' : 'нужно название';
+    return `
+      <div class="ghost-slot ${isA ? 'ghost-a' : 'ghost-b'} ${hasSelected ? 'armed' : ''}"
+           role="button" tabindex="0"
+           data-action="place-on-end" data-end="${endKey}"
+           ondragover="event.preventDefault(); this.classList.add('drag-over')"
+           ondragleave="this.classList.remove('drag-over')"
+           ondrop="this.classList.remove('drag-over'); window.__chemDropEnd && window.__chemDropEnd(event, '${endKey}')">
+        <div class="ghost-title">
+          ${isA ? '🟢 + Сюда на Край А' : '🟠 + Сюда на Край Б'}
+        </div>
+        <div class="ghost-sub">
+          К «${renderSideValueHTML(openSide)}» ${needWhat}
+          ${hasSelected ? '<br/><b>Нажмите, чтобы положить!</b>' : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  /**
+   * ВЕРТИКАЛЬНАЯ ЦЕПОЧКА СТОЛБИКОМ (идеально понятна на телефонах и удобна в качестве альтернативного вида на ПК):
+   * Сверху — 🟢 Край А, дальше каждая костяшка вертикально [верх | низ], между ними замок «🔗», внизу — 🟠 Край Б.
+   */
+  function renderVerticalChainHTML(state, hasSelected) {
+    const ends = Engine.getOpenEnds(state);
+    let html = '<div class="vertical-chain">';
+
+    // Верхний слот приёма костяшки (Край А)
+    html += renderGhostSlotHTML('left', ends.left, hasSelected);
+    html += `<div class="vert-clasp ghost-vert-a"><span class="vert-pair-pill">▼ к Краю А</span></div>`;
+
+    state.chain.forEach((item, idx) => {
+      const isFirst = idx === 0;
+      const isLast = idx === state.chain.length - 1;
+      const isLatest = item.uid === UI.latestPlacedUid;
+
+      if (idx > 0) {
+        const prevExit = state.chain[idx - 1].exitSide;
+        const sub = Engine.getSubstanceById(prevExit.substanceId);
+        const pairTitle = sub ? `${sub.names[0]} = ${sub.formula}` : 'Верная пара';
+        html += `
+          <div class="vert-clasp" title="${escapeHTML(pairTitle)}">
+            <span class="vert-pair-pill">🔗 ${escapeHTML(sub ? sub.names[0] : 'Пара')}</span>
+          </div>
+        `;
+      }
+
+      html += renderDominoBoneHTML({
+        firstSide: item.entrySide,
+        secondSide: item.exitSide,
+        vertical: true,
+        extraClasses: isLatest ? 'latest-placed' : '',
+        extraAttrs: `role="button" tabindex="0" data-action="inspect-board-tile" data-chain-idx="${idx}" title="Нажмите, чтобы увидеть химическую справку"`,
+        isDouble: item.isDouble,
+        seqNum: idx + 1,
+        firstState: isFirst ? 'a' : 'matched',
+        secondState: isLast ? 'b' : 'matched'
+      });
+    });
+
+    // Нижний слот приёма костяшки (Край Б)
+    html += `<div class="vert-clasp ghost-vert-b"><span class="vert-pair-pill">▲ к Краю Б</span></div>`;
+    html += renderGhostSlotHTML('right', ends.right, hasSelected);
+
+    html += '</div>';
+    return html;
+  }
+
+  /**
+   * СВЯЗАННАЯ ДОРОЖКА-ЗМЕЙКА НА СУКНЕ (для широких экранов):
+   * Фиксированная ширина ряда гарантирует пиксельно точное совпадение верхних и нижних половинок на поворотах!
+   */
+  function renderSnakeTrackHTML(state, hasSelected) {
+    const { cols, tileW, connW, uturnPad } = getSnakeMetrics();
+    const trackWidthPx = cols * tileW + (cols - 1) * connW;
+    const ends = Engine.getOpenEnds(state);
+
+    const rows = [];
+    for (let i = 0; i < state.chain.length; i += cols) {
+      rows.push(state.chain.slice(i, i + cols));
+    }
+
+    let html = `<div class="snake-wrapper" style="--snake-tile-w:${tileW}px; --snake-conn-w:${connW}px; --uturn-pad:${uturnPad}px;">`;
+
+    // 1. Входной слот «🟢 Край А» прямо над левой половинкой первой костяшки (#1)
+    html += `
+      <div class="snake-start-anchor">
+        ${renderGhostSlotHTML('left', ends.left, hasSelected)}
+        <div class="snake-start-stem"><span>▼</span></div>
+      </div>
+    `;
+
+    html += `<div class="snake-track" style="width:${trackWidthPx}px;">`;
+
+    rows.forEach((rowItems, rowIdx) => {
+      const isOdd = rowIdx % 2 === 1;
+      const isFinalRow = rowIdx === rows.length - 1;
+      const arrowChar = isOdd ? '◀' : '▶';
+
+      html += `<div class="snake-row ${isOdd ? 'row-reverse' : ''}">`;
+
+      rowItems.forEach((item, idxInRow) => {
+        const globalIdx = rowIdx * cols + idxInRow;
+        const isFirst = globalIdx === 0;
+        const isLast = globalIdx === state.chain.length - 1;
+        const isLatest = item.uid === UI.latestPlacedUid;
+
+        // В чётном ряду (слева направо): левая половина = entrySide, правая = exitSide.
+        // В нечётном ряду (справа налево через row-reverse): правая половина = entrySide (смотрит вправо к предыдущей), левая = exitSide (смотрит влево к следующей).
+        const visualLeft = isOdd ? item.exitSide : item.entrySide;
+        const visualRight = isOdd ? item.entrySide : item.exitSide;
+
+        let leftState = 'matched';
+        let rightState = 'matched';
+
+        if (isFirst && !isOdd) leftState = 'a';
+        if (isFirst && isOdd) rightState = 'a';
+        if (isLast && !isOdd) rightState = 'b';
+        if (isLast && isOdd) leftState = 'b';
+
+        if (idxInRow > 0) {
+          const prevItem = state.chain[globalIdx - 1];
+          const matchedSub = Engine.getSubstanceById(prevItem.exitSide.substanceId);
+          const tip = matchedSub
+            ? `Соединено: ${matchedSub.names[0]} ⇄ ${matchedSub.formula}`
+            : 'Соединено';
+          html += `
+            <div class="snake-clasp" title="${escapeHTML(tip)}">
+              <span class="clasp-pill">${arrowChar}</span>
+            </div>
+          `;
+        }
+
+        html += renderDominoBoneHTML({
+          firstSide: visualLeft,
+          secondSide: visualRight,
+          vertical: false,
+          extraClasses: isLatest ? 'latest-placed' : '',
+          extraAttrs: `role="button" tabindex="0" data-action="inspect-board-tile" data-chain-idx="${globalIdx}" title="Нажмите, чтобы увидеть химическую справку"`,
+          isDouble: item.isDouble,
+          seqNum: globalIdx + 1,
+          firstState: leftState,
+          secondState: rightState
+        });
+      });
+
+      // Если это последний ряд и в нём ещё есть место (< cols), ставим слот «🟠 Край Б» прямо следом в этом же ряду!
+      if (isFinalRow && rowItems.length < cols) {
+        html += `
+          <div class="snake-clasp ghost-clasp">
+            <span class="clasp-pill" style="border-color:var(--end-b); color:#b45309;">${arrowChar}</span>
+          </div>
+          ${renderGhostSlotHTML('right', ends.right, hasSelected)}
+        `;
+      }
+
+      html += `</div>`; // конец .snake-row
+
+      // Вертикальная трубка-поворот на следующий ряд (ровно под состыкованной половинкой — 56px от края!)
+      if (!isFinalRow) {
+        const lastInRowGlobal = rowIdx * cols + rowItems.length - 1;
+        const turnSub = Engine.getSubstanceById(state.chain[lastInRowGlobal].exitSide.substanceId);
+        const turnTip = turnSub
+          ? `Поворот цепочки вниз: ${turnSub.names[0]} ⇄ ${turnSub.formula}`
+          : 'Поворот цепочки вниз';
+        html += `
+          <div class="snake-uturn ${isOdd ? 'uturn-left' : 'uturn-right'}" title="${escapeHTML(turnTip)}">
+            <div class="uturn-pipe">
+              <span class="clasp-pill">▼</span>
+            </div>
+          </div>
+        `;
+      } else if (rowItems.length === cols) {
+        // Последний ряд заполнен целиком — значит следующая костяшка повернёт вниз! Показываем слот «🟠 Край Б» прямо на повороте!
+        const nextRowIsOdd = (rowIdx + 1) % 2 === 1;
+        html += `
+          <div class="snake-uturn ${ isOdd ? 'uturn-left' : 'uturn-right' }">
+            <div class="uturn-pipe ghost-pipe">
+              <span class="clasp-pill" style="border-color:var(--end-b); color:#b45309;">▼</span>
+            </div>
+          </div>
+          <div class="snake-row ${nextRowIsOdd ? 'row-reverse' : ''}">
+            ${renderGhostSlotHTML('right', ends.right, hasSelected)}
+          </div>
+        `;
+      }
+    });
+
+    html += `</div></div>`;
+    return html;
+  }
+
+  function renderBoardFelt(state, humanCanAct) {
+    const hasSelected = Boolean(UI.selectedTileUid) && humanCanAct;
+    const effectiveLayout = getEffectiveBoardLayout();
+
+    const toolbarHTML =
+      state.chain.length > 0
+        ? `
+      <div class="board-toolbar">
+        <div class="board-legend">
+          <span><i class="legend-dot" style="background:#10b981;"></i>Край А — начало цепочки</span>
+          <span><i class="legend-dot" style="background:#f59e0b;"></i>Край Б — конец цепочки</span>
+          <span>🔗 Нажмите на любую костяшку на столе для подсказки</span>
+        </div>
+        <div class="layout-toggle" role="group" aria-label="Вид раскладки костяшек на столе">
+          <button type="button" class="layout-btn ${effectiveLayout === 'snake' ? 'active' : ''}" data-action="set-layout" data-layout="snake">
+            🐍 Змейкой
+          </button>
+          <button type="button" class="layout-btn ${effectiveLayout === 'vertical' ? 'active' : ''}" data-action="set-layout" data-layout="vertical">
+            ⬇️ Столбиком
+          </button>
+        </div>
+      </div>`
+        : '';
+
+    let stageContent;
+    if (state.chain.length === 0) {
+      stageContent = `
+        <div class="board-empty-prompt ${hasSelected ? 'armed' : ''}"
+             role="button" tabindex="0"
+             data-action="place-on-end" data-end="initial"
+             ondragover="event.preventDefault()"
+             ondrop="window.__chemDropEnd && window.__chemDropEnd(event, 'initial')">
+          <div style="font-size:2.2rem; margin-bottom:8px;">🁢</div>
+          <div style="font-size:1.1rem; font-weight:800; margin-bottom:6px;">
+            Сукно ждёт первой костяшки!
+          </div>
+          <div style="font-size:0.88rem; opacity:0.9;">
+            ${
+              hasSelected
+                ? '<b>Нажмите сюда</b>, чтобы выложить выбранную костяшку и начать игру!'
+                : 'Нажмите на любую карточку в вашей руке внизу, чтобы открыть цепочку домино.'
+            }
+          </div>
+        </div>
+      `;
+    } else if (effectiveLayout === 'vertical') {
+      stageContent = renderVerticalChainHTML(state, hasSelected);
+    } else {
+      stageContent = renderSnakeTrackHTML(state, hasSelected);
+    }
+
+    return `
+      <div class="board-felt">
+        ${toolbarHTML}
+        <div class="board-stage">
+          ${stageContent}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGameScreen() {
+    const state = UI.game;
+    const currentPlayer = state.players[state.currentPlayerIndex];
+    const humanCanAct = state.status === 'playing' && !currentPlayer.isBot && !UI.awaitingPrivacyReveal;
+    const ends = Engine.getOpenEnds(state);
+    const selectedTile =
+      humanCanAct && UI.selectedTileUid
+        ? currentPlayer.hand.find((t) => t.uid === UI.selectedTileUid)
+        : null;
+
+    const validHandUids = new Set();
+    if (state.hintHighlight && humanCanAct && state.chain.length > 0) {
+      Engine.getValidMovesForHand(state, currentPlayer.hand).forEach((m) =>
+        validHandUids.add(m.tile.uid)
+      );
+    }
+
+    return `
+      <div class="game-screen">
+        <!-- Полоса игроков и резерва -->
+        <div class="match-hud">
+          <div class="players-strip">
+            ${state.players
+              .map(
+                (p) => `
+              <div class="player-badge ${p.index === state.currentPlayerIndex && state.status === 'playing' ? 'active-turn' : ''}">
+                <span class="player-dot"></span>
+                <span>${p.isBot ? '🤖 ' : '👤 '}<b>${escapeHTML(p.name)}</b></span>
+                <span class="player-card-count" title="Костяшек на руках">🁢 ${p.hand.length}</span>
+              </div>`
+              )
+              .join('')}
+          </div>
+
+          <div class="hud-meta">
+            <span class="bazar-pill" title="Оставшиеся костяшки в резерве (базаре)">
+              🎲 Базар: ${state.bazar.length}
+            </span>
+            <button class="btn" data-action="request-hint" ${!humanCanAct ? 'disabled' : ''}>
+              💡 Подсказка
+            </button>
+            <button class="btn" data-action="restart-match" title="Начать новую партию в этом же классе">
+              🔄 Заново
+            </button>
+          </div>
+        </div>
+
+        <!-- Верхняя шпаргалка по двум открытым краям цепочки (синхронизирована по цветам 🟢 А и 🟠 Б со столом) -->
+        ${
+          state.chain.length > 0
+            ? `
+          <div class="ends-bar">
+            <div class="end-target end-a-card ${selectedTile ? 'armed' : ''}"
+                 role="button" tabindex="0"
+                 data-action="place-on-end" data-end="left"
+                 ondragover="event.preventDefault(); this.classList.add('drag-over')"
+                 ondragleave="this.classList.remove('drag-over')"
+                 ondrop="this.classList.remove('drag-over'); window.__chemDropEnd && window.__chemDropEnd(event, 'left')">
+              <div>
+                <div class="end-caption">🟢 Открытый Край А (начало)</div>
+                <div class="end-value">${renderSideValueHTML(ends.left)}</div>
+                <div class="end-expect">
+                  Ищем пару: <b>${ends.left.kind === 'name' ? 'химическую формулу' : 'тривиальное название'}</b>
+                </div>
+              </div>
+              ${selectedTile ? `<span class="end-cta-chip chip-a">+ На Край А</span>` : ''}
+            </div>
+
+            <div class="ends-center-status">
+              ${
+                selectedTile
+                  ? `Выбрана костяшка:<br/><b>${escapeHTML(selectedTile.sideA.text)}</b> | ${formatFormulaHTML(selectedTile.sideB.text)}<br/><span style="color:var(--end-a-bright); font-weight:700;">Нажмите на 🟢 Край А или 🟠 Край Б!</span>`
+                  : humanCanAct
+                  ? `Ваш ход: выберите костяшку внизу и приложите к <b>🟢 Краю А</b> или <b>🟠 Краю Б</b>`
+                  : currentPlayer.isBot
+                  ? `🤖 Ходит <b>${escapeHTML(currentPlayer.name)}</b>...`
+                  : ''
+              }
+            </div>
+
+            <div class="end-target end-b-card ${selectedTile ? 'armed' : ''}"
+                 role="button" tabindex="0"
+                 data-action="place-on-end" data-end="right"
+                 ondragover="event.preventDefault(); this.classList.add('drag-over')"
+                 ondragleave="this.classList.remove('drag-over')"
+                 ondrop="this.classList.remove('drag-over'); window.__chemDropEnd && window.__chemDropEnd(event, 'right')">
+              <div>
+                <div class="end-caption">🟠 Открытый Край Б (конец)</div>
+                <div class="end-value">${renderSideValueHTML(ends.right)}</div>
+                <div class="end-expect">
+                  Ищем пару: <b>${ends.right.kind === 'name' ? 'химическую формулу' : 'тривиальное название'}</b>
+                </div>
+              </div>
+              ${selectedTile ? `<span class="end-cta-chip chip-b">+ На Край Б</span>` : ''}
+            </div>
+          </div>`
+            : ''
+        }
+
+        <div class="feedback-banner ${UI.feedback.kind}">
+          ${UI.feedback.html}
+        </div>
+
+        <!-- Игровое сукно с наглядной дорожкой костяшек -->
+        ${renderBoardFelt(state, humanCanAct)}
+
+        <!-- Рука игрока -->
+        <section class="hand-dock">
+          ${renderHandArea(state, currentPlayer, humanCanAct, validHandUids)}
+        </section>
+      </div>
+    `;
+  }
+
+  function renderHandArea(state, currentPlayer, humanCanAct, validHandUids) {
+    if (UI.awaitingPrivacyReveal) {
+      return `
+        <div class="privacy-curtain">
+          <div style="font-size:1.05rem; font-weight:800; margin-bottom:6px;">
+            Передача хода: <b>${escapeHTML(currentPlayer.name)}</b>
+          </div>
+          <p style="margin:0 0 12px; font-size:0.86rem; color:var(--text-secondary);">
+            Карточки скрыты, чтобы предыдущий игрок не подсмотрел руку соперника.
+          </p>
+          <button type="button" class="btn btn-primary" data-action="reveal-hand">
+            👁 Показать карточки (${currentPlayer.hand.length} шт.)
+          </button>
+        </div>
+      `;
+    }
+
+    const displayedPlayer =
+      state.mode === 'bot' ? state.players[0] : currentPlayer;
+
+    return `
+      <div class="hand-header">
+        <div class="hand-title">
+          <span>🁢 Ваша рука: <b>${escapeHTML(displayedPlayer.name)}</b> (${displayedPlayer.hand.length} шт.)</span>
+          ${
+            state.hintHighlight
+              ? `<span class="sample-chip" style="border-color:var(--end-b)">💡 Подсветка включена</span>`
+              : ''
+          }
+        </div>
+
+        <div class="hand-controls">
+          ${
+            state.bazar.length > 0
+              ? `
+            <button type="button" class="btn btn-amber" data-action="draw-bazar" ${!humanCanAct ? 'disabled' : ''}>
+              🎲 Взять с базара (${state.bazar.length})
+            </button>`
+              : `
+            <button type="button" class="btn" data-action="pass-turn" ${!humanCanAct ? 'disabled' : ''}>
+              ⏭ Пропустить ход (базар пуст)
+            </button>`
+          }
+          ${
+            state.status === 'finished'
+              ? `
+            <button type="button" class="btn btn-primary" data-action="open-gameover">
+              🏆 Итоги партии
+            </button>`
+              : ''
+          }
+        </div>
+      </div>
+
+      <div class="hand-cards">
+        ${displayedPlayer.hand
+          .map((tile) => {
+            const isSelected = UI.selectedTileUid === tile.uid && humanCanAct;
+            const isShaking = UI.shakingTileUid === tile.uid;
+            const isHinted = UI.hintedTileUid === tile.uid || validHandUids.has(tile.uid);
+            const dragAttr =
+              humanCanAct && !isCoarsePointer
+                ? `draggable="true" ondragstart="window.__chemDragStart && window.__chemDragStart(event, '${tile.uid}')"`
+                : '';
+
+            return `
+              <div class="hand-card-wrapper ${isSelected ? 'selected' : ''} ${isHinted ? 'hinted' : ''}">
+                ${
+                  isSelected
+                    ? state.chain.length === 0
+                      ? `
+                    <div class="quick-place-bar">
+                      <button type="button" class="quick-place-btn btn-end-a" data-action="quick-place" data-uid="${tile.uid}" data-end="initial">
+                        ▶ Выложить в центр стола
+                      </button>
+                    </div>`
+                      : `
+                    <div class="quick-place-bar">
+                      <button type="button" class="quick-place-btn btn-end-a" data-action="quick-place" data-uid="${tile.uid}" data-end="left">
+                        🟢 На Край А
+                      </button>
+                      <button type="button" class="quick-place-btn btn-end-b" data-action="quick-place" data-uid="${tile.uid}" data-end="right">
+                        🟠 На Край Б
+                      </button>
+                    </div>`
+                    : ''
+                }
+                ${renderDominoBoneHTML({
+                  firstSide: tile.sideA,
+                  secondSide: tile.sideB,
+                  vertical: false,
+                  extraClasses: isShaking ? 'shake' : '',
+                  extraAttrs: `data-action="select-tile" data-uid="${tile.uid}" role="button" tabindex="0" aria-label="Костяшка: ${escapeHTML(tile.sideA.text)} и ${escapeHTML(tile.sideB.text)}" ${dragAttr}`,
+                  isDouble: tile.isDouble,
+                  seqNum: null,
+                  firstState: null,
+                  secondState: null
+                })}
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+  }
+
+  // ==================== МОДАЛЬНЫЕ ОКНА ====================
+  function renderReferenceModal() {
+    const pool = Engine.getPoolForGrade(UI.refFilterGrade, 'all');
+    const categories = Engine.getCategoriesForGrade(UI.refFilterGrade);
+    const q = UI.refSearchQuery.trim().toLowerCase();
+
+    const filtered = pool.filter((s) => {
+      if (UI.refFilterCategory !== 'all' && s.category !== UI.refFilterCategory) {
+        return false;
+      }
+      if (!q) return true;
+      const inNames = s.names.some((n) => n.toLowerCase().includes(q));
+      const inFormula = s.formula.toLowerCase().includes(q);
+      const inSys = s.systematic.toLowerCase().includes(q);
+      return inNames || inFormula || inSys;
+    });
+
+    return `
+      <div class="modal-backdrop" data-action="backdrop-close">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>📚 Справочник тривиальных названий (ОГЭ · 10 класс · ЕГЭ)</h2>
+            <button class="btn btn-icon" data-action="close-modal">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="segmented" style="margin-bottom:12px;">
+              <button class="seg-btn ${UI.refFilterGrade === 'oge' ? 'active' : ''}" data-action="ref-grade" data-grade="oge">
+                🧪 8–9 кл. (ОГЭ · ${Engine.getPoolForGrade('oge').length})
+              </button>
+              <button class="seg-btn ${UI.refFilterGrade === 'org10' ? 'active' : ''}" data-action="ref-grade" data-grade="org10">
+                🧬 10 кл. (Органика · ${Engine.getPoolForGrade('org10').length})
+              </button>
+              <button class="seg-btn ${UI.refFilterGrade === 'ege' ? 'active' : ''}" data-action="ref-grade" data-grade="ege">
+                🎓 11 кл. (ЕГЭ · Все ${Engine.getPoolForGrade('ege').length})
+              </button>
+            </div>
+
+            <div class="ref-toolbar">
+              <input
+                id="ref-search-input"
+                type="search"
+                class="ref-search"
+                placeholder="Поиск по тривиальному названию, формуле или ИЮПАК..."
+                value="${escapeHTML(UI.refSearchQuery)}"
+              />
+              <select class="ref-search" style="flex:0 1 230px;" data-action="ref-category">
+                <option value="all" ${UI.refFilterCategory === 'all' ? 'selected' : ''}>Все классы веществ</option>
+                ${categories
+                  .map(
+                    (c) => `
+                  <option value="${escapeHTML(c.name)}" ${UI.refFilterCategory === c.name ? 'selected' : ''}>
+                    ${escapeHTML(c.name)} (${c.count})
+                  </option>`
+                  )
+                  .join('')}
+              </select>
+            </div>
+
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:8px;">
+              Найдено веществ: <b>${filtered.length}</b>
+            </div>
+
+            <div class="ref-table-wrap">
+              <table class="ref-table">
+                <thead>
+                  <tr>
+                    <th>Тривиальное название</th>
+                    <th>Формула</th>
+                    <th>Систематическое название</th>
+                    <th>Класс и памятка</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${
+                    filtered.length === 0
+                      ? `<tr><td colspan="4" style="text-align:center; padding:22px; color:var(--text-muted)">Ничего не найдено по вашему запросу.</td></tr>`
+                      : filtered
+                          .map(
+                            (s) => `
+                        <tr>
+                          <td>
+                            <b>${escapeHTML(s.names[0])}</b>
+                            ${
+                              s.names.length > 1
+                                ? `<div style="font-size:0.76rem; color:var(--text-secondary)">Синонимы: ${escapeHTML(s.names.slice(1).join(', '))}</div>`
+                                : ''
+                            }
+                          </td>
+                          <td style="font-size:0.95rem;">${formatFormulaHTML(s.formula)}</td>
+                          <td>${escapeHTML(s.systematic)}</td>
+                          <td>
+                            <span class="sample-chip">${escapeHTML(s.category)}</span>
+                            <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:4px;">${escapeHTML(s.note)}</div>
+                          </td>
+                        </tr>`
+                          )
+                          .join('')
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary" data-action="close-modal">Закрыть справочник</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRulesModal() {
+    return `
+      <div class="modal-backdrop" data-action="backdrop-close">
+        <div class="modal-card" style="max-width:680px;">
+          <div class="modal-header">
+            <h2>❓ Как устроено «Химическое домино»</h2>
+            <button class="btn btn-icon" data-action="close-modal">✕</button>
+          </div>
+          <div class="modal-body" style="font-size:0.92rem; line-height:1.6;">
+            <p><b>1. Костяшки домино:</b> каждая костяшка поделена латунной заклёпкой на две половинки — <b>тривиальное название</b> и <b>химическая формула</b>. Если обе половинки относятся к одному и тому же веществу, костяшка отмечена значком <b>★ ДУБЛЬ</b>.</p>
+            <p><b>2. Как читается цепочка на столе:</b></p>
+            <ul>
+              <li>У цепочки всегда ровно два свободных конца, подсвеченных разными цветами: <b>🟢 Край А (начало)</b> и <b>🟠 Край Б (конец)</b>.</li>
+              <li>Рядом с обоими открытыми концами на сукне расположены пунктирные слоты — именно туда ляжет следующая костяшка!</li>
+              <li>Соседние костяшки скреплены зелёными перемычками со стрелками направления (<b>▶</b>, <b>▼</b>, <b>◀</b>), а на телефоне цепочка автоматически выстраивается удобным вертикальным столбиком (переключатель <b>🐍 Змейкой / ⬇️ Столбиком</b> всегда доступен в углу стола).</li>
+            </ul>
+            <p><b>3. Как сделать ход:</b> выберите костяшку в своей руке и нажмите <b>🟢 На Край А</b> или <b>🟠 На Край Б</b> (либо прямо на пунктирный слот на сукне). Название должно соединиться со своей формулой (например, <i>«Поташ»</i> ⇄ ${formatFormulaHTML('K₂CO₃')}).</p>
+            <p><b>4. Базар и победа:</b> нет подходящей костяшки — берите с <b>Базара</b>. Побеждает тот, кто первым выложит все свои карточки, либо при «Рыбе» тот, у кого осталось меньше костяшек.</p>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary" data-action="close-modal">Понятно, играть!</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGameOverModal() {
+    const state = UI.game;
+    if (!state) return '';
+    reportMatchToPortalIfNeeded(state);
+
+    const winners = state.winnerIndices.map((idx) => state.players[idx].name);
+    const titleText =
+      state.finishReason === 'domino'
+        ? `🏆 Домино! Победил(а): ${winners.join(', ')}`
+        : winners.length > 1
+        ? `🐟 «Рыба»! Ничья между: ${winners.join(', ')}`
+        : `🐟 «Рыба»! Победа по минимуму карточек: ${winners[0]}`;
+
+    const humanPlayer = state.players[0];
+    const totalAttempts = humanPlayer.stats.correctMatches + humanPlayer.stats.wrongAttempts;
+    const accuracy =
+      totalAttempts > 0
+        ? Math.round((humanPlayer.stats.correctMatches / totalAttempts) * 100)
+        : 100;
+
+    return `
+      <div class="modal-backdrop" data-action="backdrop-close">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>${escapeHTML(titleText)}</h2>
+            <button class="btn btn-icon" data-action="close-modal">✕</button>
+          </div>
+          <div class="modal-body">
+            ${
+              UI.portalSyncNote
+                ? `<div style="margin-bottom:12px; padding:10px 14px; border-radius:10px; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.45); color:#6ee7b7; font-weight:700; font-size:0.9rem;">${escapeHTML(UI.portalSyncNote)}</div>`
+                : ''
+            }
+            <p style="margin-top:0; color:var(--text-secondary);">
+              Уровень: <b>${escapeHTML(state.gradeInfo.title)}</b> · Костяшек в цепочке: <b>${state.chain.length}</b> · Ваша точность: <b>${accuracy}%</b>
+            </p>
+
+            <div class="scoreboard-list">
+              ${state.players
+                .slice()
+                .sort((a, b) => a.hand.length - b.hand.length)
+                .map((p) => {
+                  const isWin = state.winnerIndices.includes(p.index);
+                  return `
+                    <div class="score-row ${isWin ? 'winner' : ''}">
+                      <div>
+                        <b>${isWin ? '🥇 ' : ''}${escapeHTML(p.name)}</b>
+                        <span style="font-size:0.8rem; color:var(--text-secondary); margin-left:8px;">
+                          Выложено: ${p.stats.movesPlayed} · Взято с базара: ${p.stats.drawnFromBazar} · Ошибок: ${p.stats.wrongAttempts}
+                        </span>
+                      </div>
+                      <div style="font-weight:800;">
+                        Осталось: ${p.hand.length} шт.
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+
+            <h3 style="margin:18px 0 6px; font-size:1rem;">📖 Вещества этой партии (повторение):</h3>
+            <div class="review-grid">
+              ${state.substancesInMatch
+                .map(
+                  (s) => `
+                <div class="review-item">
+                  <div style="display:flex; justify-content:space-between; gap:8px; align-items:baseline;">
+                    <b>${escapeHTML(s.names.join(' / '))}</b>
+                    <span>${formatFormulaHTML(s.formula)}</span>
+                  </div>
+                  <div style="font-size:0.76rem; color:var(--text-secondary); margin-top:3px;">
+                    ${escapeHTML(s.systematic)} · <i>${escapeHTML(s.category)}</i>
+                  </div>
+                </div>`
+                )
+                .join('')}
+            </div>
+          </div>
+          <div class="modal-footer">
+            ${
+              UI.portalActive
+                ? `<button class="btn" data-action="return-portal">🏠 В личный кабинет</button>`
+                : ''
+            }
+            <button class="btn" data-action="go-home">Сменить класс / Настройки</button>
+            <button class="btn btn-primary" data-action="restart-match">🎲 Сыграть ещё партию (новые вещества)</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function regeneratePrintTiles() {
+    const preset = Engine.DECK_PRESETS[UI.printPresetKey] || Engine.DECK_PRESETS.standard28;
+    const tempGame = Engine.createGame({
+      gradeKey: UI.printGradeKey,
+      presetKey: preset.key,
+      playerCount: 2,
+      handSize: 7
+    });
+    UI.printTiles = [
+      ...tempGame.players[0].hand,
+      ...tempGame.players[1].hand,
+      ...tempGame.bazar
+    ];
+  }
+
+  function downloadPrintableHTML() {
+    if (!UI.printTiles || UI.printTiles.length === 0) regeneratePrintTiles();
+    const gradeTitle = Engine.GRADE_CONFIGS[UI.printGradeKey].title;
+    const cardsHTML = UI.printTiles
+      .map(
+        (t) => `
+      <div class="card">
+        <div class="half name"><div class="lbl">Название</div><div class="val">${escapeHTML(t.sideA.text)}</div></div>
+        <div class="half form"><div class="lbl">Формула</div><div class="val">${formatFormulaHTML(t.sideB.text)}</div></div>
+      </div>`
+      )
+      .join('');
+
+    const doc = `<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Химическое домино для печати — ${escapeHTML(gradeTitle)}</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 16px; color: #111; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p { font-size: 12px; color: #555; margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .card { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px dashed #222; border-radius: 8px; min-height: 68px; page-break-inside: avoid; }
+  .half { padding: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .half:first-child { border-right: 1.5px solid #333; }
+  .lbl { font-size: 9px; text-transform: uppercase; color: #666; margin-bottom: 3px; }
+  .val { font-size: 13px; font-weight: 700; }
+  sub { font-size: 0.72em; }
+  @media print { .no-print { display: none; } }
+</style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom:12px;">
+    <button onclick="window.print()" style="padding:8px 16px; font-weight:bold; cursor:pointer;">🖨️ Отправить на принтер</button>
+  </div>
+  <h1>Настольная игра «Химическое домино» — ${escapeHTML(gradeTitle)}</h1>
+  <p>Разрежьте лист по пунктирным линиям (${UI.printTiles.length} костяшек). Сплошная линия делит половинку названия и половинку формулы.</p>
+  <div class="grid">${cardsHTML}</div>
+</body>
+</html>`;
+
+    const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `chem-domino-${UI.printGradeKey}-${UI.printTiles.length}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function renderPrintModal() {
+    if (!UI.printTiles || UI.printTiles.length === 0) {
+      regeneratePrintTiles();
+    }
+    return `
+      <div class="modal-backdrop" data-action="backdrop-close">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>🖨️ Генератор настольных карточек для печати</h2>
+            <button class="btn btn-icon" data-action="close-modal">✕</button>
+          </div>
+          <div class="modal-body">
+            <p class="no-print" style="margin-top:0; font-size:0.88rem; color:var(--text-secondary);">
+              Сгенерируйте готовый лист бумажных костяшек домино для проведения игры за партами в классе!
+            </p>
+            <div class="segmented no-print" style="margin-bottom:12px;">
+              <button class="seg-btn ${UI.printGradeKey === 'oge' ? 'active' : ''}" data-action="print-grade" data-grade="oge">8–9 класс (ОГЭ)</button>
+              <button class="seg-btn ${UI.printGradeKey === 'org10' ? 'active' : ''}" data-action="print-grade" data-grade="org10">10 класс (Органика)</button>
+              <button class="seg-btn ${UI.printGradeKey === 'ege' ? 'active' : ''}" data-action="print-grade" data-grade="ege">11 класс (ЕГЭ)</button>
+            </div>
+            <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button class="btn" data-action="regen-print">🎲 Перемешать новый набор (28 шт.)</button>
+              <button class="btn btn-primary" data-action="download-print">💾 Скачать готовый лист для печати (.html)</button>
+            </div>
+            <div class="print-preview-grid">
+              ${UI.printTiles
+                .map((t) =>
+                  renderDominoBoneHTML({
+                    firstSide: t.sideA,
+                    secondSide: t.sideB,
+                    vertical: false,
+                    isDouble: t.isDouble
+                  })
+                )
+                .join('')}
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn" data-action="close-modal">Закрыть</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderDrawConfirmModal() {
+    return `
+      <div class="modal-backdrop" data-action="backdrop-close">
+        <div class="modal-card" style="max-width:480px;">
+          <div class="modal-header">
+            <h2>🔎 Внимание: ход есть!</h2>
+            <button class="btn btn-icon" data-action="close-modal">✕</button>
+          </div>
+          <div class="modal-body" style="font-size:0.92rem;">
+            <p style="margin-top:0;">
+              Среди ваших карточек на руках <b>уже есть</b> подходящая пара к 🟢 Краю А или 🟠 Краю Б!
+            </p>
+            <p style="color:var(--text-secondary);">
+              Присмотритесь к обоим открытым концам цепочки или воспользуйтесь подсказкой.
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button class="btn" data-action="force-draw">Всё равно взять с базара</button>
+            <button class="btn btn-amber" data-action="hint-from-modal">💡 Дать подсказку</button>
+            <button class="btn btn-primary" data-action="close-modal">Поищу сам(а)</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderActiveModal() {
+    if (UI.activeModal === 'reference') return renderReferenceModal();
+    if (UI.activeModal === 'rules') return renderRulesModal();
+    if (UI.activeModal === 'gameover') return renderGameOverModal();
+    if (UI.activeModal === 'print') return renderPrintModal();
+    if (UI.activeModal === 'drawConfirm') return renderDrawConfirmModal();
+    return '';
+  }
+
+  function renderApp() {
+    const root = document.getElementById('app');
+    if (!root) return;
+
+    const hadRefFocus = document.activeElement && document.activeElement.id === 'ref-search-input';
+    const selStart = hadRefFocus ? document.activeElement.selectionStart : 0;
+
+    root.innerHTML = `
+      <div class="app-shell">
+        ${renderTopbar()}
+        ${UI.game ? renderGameScreen() : renderSetupScreen()}
+        ${renderActiveModal()}
+      </div>
+    `;
+
+    if (hadRefFocus) {
+      const inp = document.getElementById('ref-search-input');
+      if (inp) {
+        inp.focus();
+        try {
+          inp.setSelectionRange(selStart, selStart);
+        } catch (_) {}
+      }
+    }
+  }
+
+  // ==================== ОБРАБОТЧИКИ СОБЫТИЙ ====================
+  window.__chemDragStart = function (ev, uid) {
+    UI.selectedTileUid = uid;
+    if (ev.dataTransfer) {
+      ev.dataTransfer.setData('text/plain', uid);
+    }
+  };
+
+  window.__chemDropEnd = function (ev, targetEnd) {
+    ev.preventDefault();
+    const uid =
+      (ev.dataTransfer && ev.dataTransfer.getData('text/plain')) || UI.selectedTileUid;
+    if (uid) {
+      attemptHumanPlay(uid, targetEnd);
+    }
+  };
+
+  function actionSignature(el) {
+    return (
+      (el.getAttribute('data-action') || '') + '|' +
+      (el.getAttribute('data-uid') || '') + '|' +
+      (el.getAttribute('data-end') || '') + '|' +
+      (el.getAttribute('data-grade') || '') + '|' +
+      (el.getAttribute('data-layout') || '') + '|' +
+      (el.getAttribute('data-key') || '') + '|' +
+      (el.getAttribute('data-val') || '')
+    );
+  }
+
+  let ghostGuard = { sig: '', time: 0 };
+
+  function dispatchAction(el, ev) {
+    const action = el.getAttribute('data-action');
+
+    switch (action) {
+      case 'go-home':
+        returnToSetup();
+        break;
+
+      case 'toggle-theme':
+        UI.theme = UI.theme === 'light' ? 'dark' : 'light';
+        applyTheme();
+        renderApp();
+        break;
+
+      case 'toggle-sound':
+        Sound.enabled = !Sound.enabled;
+        safeSet('chem_domino_sound', Sound.enabled ? '1' : '0');
+        if (Sound.enabled) Sound.clack();
+        renderApp();
+        break;
+
+      case 'set-layout': {
+        const layout = el.getAttribute('data-layout');
+        if (layout === 'snake' || layout === 'vertical') {
+          UI.boardLayoutPref = layout;
+          safeSet('chem_domino_layout', layout);
+          renderApp();
+        }
+        break;
+      }
+
+      case 'select-grade': {
+        const g = el.getAttribute('data-grade');
+        if (Engine.GRADE_CONFIGS[g]) {
+          UI.setup.gradeKey = g;
+          UI.setup.categoryFilter = 'all';
+          renderApp();
+        }
+        break;
+      }
+
+      case 'set-opt': {
+        const key = el.getAttribute('data-key');
+        let val = el.getAttribute('data-val');
+        if (key === 'playerCount' || key === 'handSize') val = Number(val);
+        UI.setup[key] = val;
+        renderApp();
+        break;
+      }
+
+      case 'set-bool': {
+        const key = el.getAttribute('data-key');
+        UI.setup[key] = el.getAttribute('data-val') === 'true';
+        renderApp();
+        break;
+      }
+
+      case 'start-game':
+        Sound.clack();
+        startNewMatch();
+        break;
+
+      case 'restart-match':
+        Sound.clack();
+        startNewMatch();
+        break;
+
+      case 'select-tile': {
+        const uid = el.getAttribute('data-uid');
+        handleSelectHandTile(uid);
+        break;
+      }
+
+      case 'quick-place': {
+        ev.stopPropagation();
+        const uid = el.getAttribute('data-uid');
+        const end = el.getAttribute('data-end');
+        attemptHumanPlay(uid, end);
+        break;
+      }
+
+      case 'place-on-end': {
+        const end = el.getAttribute('data-end');
+        if (UI.selectedTileUid) {
+          attemptHumanPlay(UI.selectedTileUid, end);
+        }
+        break;
+      }
+
+      case 'inspect-board-tile': {
+        if (!UI.game) break;
+        const idx = Number(el.getAttribute('data-chain-idx'));
+        const item = UI.game.chain[idx];
+        if (item) {
+          const s1 = Engine.getSubstanceById(item.entrySide.substanceId);
+          const s2 = Engine.getSubstanceById(item.exitSide.substanceId);
+          const info1 = s1 ? `<b>${escapeHTML(s1.names[0])}</b> = ${formatFormulaHTML(s1.formula)} (${escapeHTML(s1.systematic)})` : '';
+          const info2 =
+            s2 && (!s1 || s2.id !== s1.id)
+              ? ` · <b>${escapeHTML(s2.names[0])}</b> = ${formatFormulaHTML(s2.formula)} (${escapeHTML(s2.systematic)})`
+              : '';
+          UI.feedback = {
+            kind: 'info',
+            html: `🔍 Костяшка #${idx + 1}: ${info1}${info2}`
+          };
+          renderApp();
+        }
+        break;
+      }
+
+      case 'draw-bazar':
+        handleHumanDraw(false);
+        break;
+
+      case 'force-draw':
+        UI.activeModal = null;
+        handleHumanDraw(true);
+        break;
+
+      case 'hint-from-modal':
+        UI.activeModal = null;
+        handleRequestHint();
+        break;
+
+      case 'pass-turn':
+        handleHumanPass();
+        break;
+
+      case 'request-hint':
+        handleRequestHint();
+        break;
+
+      case 'reveal-hand':
+        UI.awaitingPrivacyReveal = false;
+        renderApp();
+        break;
+
+      case 'return-portal':
+        try {
+          window.location.href = '../../index.html';
+        } catch (_) {}
+        break;
+
+      case 'open-reference':
+        UI.refFilterGrade = UI.game ? UI.game.gradeKey : UI.setup.gradeKey;
+        UI.refFilterCategory = 'all';
+        UI.activeModal = 'reference';
+        renderApp();
+        break;
+
+      case 'open-reference-for-selected':
+        UI.refFilterGrade = UI.setup.gradeKey;
+        UI.refFilterCategory = 'all';
+        UI.activeModal = 'reference';
+        renderApp();
+        break;
+
+      case 'ref-grade':
+        UI.refFilterGrade = el.getAttribute('data-grade');
+        UI.refFilterCategory = 'all';
+        renderApp();
+        break;
+
+      case 'open-rules':
+        UI.activeModal = 'rules';
+        renderApp();
+        break;
+
+      case 'open-gameover':
+        UI.activeModal = 'gameover';
+        renderApp();
+        break;
+
+      case 'open-print':
+        UI.printGradeKey = UI.game ? UI.game.gradeKey : UI.setup.gradeKey;
+        regeneratePrintTiles();
+        UI.activeModal = 'print';
+        renderApp();
+        break;
+
+      case 'print-grade':
+        UI.printGradeKey = el.getAttribute('data-grade');
+        regeneratePrintTiles();
+        renderApp();
+        break;
+
+      case 'regen-print':
+        regeneratePrintTiles();
+        renderApp();
+        break;
+
+      case 'download-print':
+        downloadPrintableHTML();
+        break;
+
+      case 'close-modal':
+        UI.activeModal = null;
+        renderApp();
+        break;
+
+      case 'backdrop-close':
+        if (ev && ev.target === el) {
+          UI.activeModal = null;
+          renderApp();
+        }
+        break;
+    }
+  }
+
+  function wasJustActivated(el) {
+    return actionSignature(el) === ghostGuard.sig && Date.now() - ghostGuard.time < 750;
+  }
+
+  function activateTouchTarget(el, ev, target) {
+    // SELECT и чекбоксы должны сохранять нативное поведение и событие change.
+    if (el.matches('input, select, textarea, label, a')) return;
+    if (el.getAttribute('data-action') === 'backdrop-close' && target !== el) return;
+    // Отменяем синтетический click даже при повторном событии pointerup/touchend.
+    if (ev.cancelable) ev.preventDefault();
+    if (wasJustActivated(el)) return;
+    ghostGuard = { sig: actionSignature(el), time: Date.now() };
+    dispatchAction(el, { target, stopPropagation() {}, preventDefault() {} });
+  }
+
+  document.addEventListener('click', (ev) => {
+    const t = ev.target;
+    if (!t || typeof t.closest !== 'function') return;
+    const el = t.closest('[data-action]');
+    if (!el || wasJustActivated(el)) return;
+    dispatchAction(el, ev);
+  });
+
+  // Реагируем прямо на завершение касания, в том числе на НАТИВНЫХ кнопках:
+  // во встроенных браузерах и iframe синтетический click может не приходить.
+  let tapInfo = null;
+  let pointerTap = null;
+  document.addEventListener('pointerdown', (ev) => {
+    if (ev.pointerType !== 'touch' && ev.pointerType !== 'pen') return;
+    pointerTap = { x: ev.clientX, y: ev.clientY, time: Date.now(), target: ev.target };
+  }, { passive: true });
+  document.addEventListener('pointercancel', () => { pointerTap = null; }, { passive: true });
+  document.addEventListener('pointerup', (ev) => {
+    if (!pointerTap || (ev.pointerType !== 'touch' && ev.pointerType !== 'pen')) return;
+    const info = pointerTap;
+    pointerTap = null;
+    if (Math.abs(ev.clientX - info.x) > 18 || Math.abs(ev.clientY - info.y) > 18) return;
+    if (Date.now() - info.time > 900) return;
+    const el = info.target && info.target.closest && info.target.closest('[data-action]');
+    if (el) activateTouchTarget(el, ev, info.target);
+  }, { passive: false });
+
+  document.addEventListener(
+    'touchstart',
+    (ev) => {
+      if (ev.touches && ev.touches.length === 1) {
+        const t = ev.touches[0];
+        tapInfo = { x: t.clientX, y: t.clientY, time: Date.now(), target: ev.target };
+      } else {
+        tapInfo = null;
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    'touchend',
+    (ev) => {
+      if (!tapInfo) return;
+      const info = tapInfo;
+      tapInfo = null;
+      const t = ev.changedTouches && ev.changedTouches[0];
+      if (!t) return;
+      if (Math.abs(t.clientX - info.x) > 12 || Math.abs(t.clientY - info.y) > 12) return;
+      if (Date.now() - info.time > 600) return;
+      const target = info.target;
+      if (!target || typeof target.closest !== 'function') return;
+      const el = target.closest('[data-action]');
+      if (!el) return;
+      activateTouchTarget(el, ev, target);
+    },
+    { passive: false }
+  );
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter' && ev.key !== ' ' && ev.key !== 'Spacebar') return;
+    const t = ev.target;
+    if (!t || typeof t.closest !== 'function') return;
+    const tag = t.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    const el = t.closest('[data-action]');
+    if (!el) return;
+    const elTag = el.tagName;
+    if (elTag === 'BUTTON' || elTag === 'A' || elTag === 'INPUT' || elTag === 'SELECT') return;
+    ev.preventDefault();
+    dispatchAction(el, { target: t, stopPropagation() {}, preventDefault() {} });
+  });
+
+  document.addEventListener('change', (ev) => {
+    const el = ev.target;
+    const action = el.getAttribute('data-action');
+    if (action === 'toggle-check') {
+      const key = el.getAttribute('data-key');
+      UI.setup[key] = el.checked;
+      renderApp();
+    } else if (action === 'change-category-filter') {
+      UI.setup.categoryFilter = el.value;
+      renderApp();
+    } else if (action === 'ref-category') {
+      UI.refFilterCategory = el.value;
+      renderApp();
+    }
+  });
+
+  document.addEventListener('input', (ev) => {
+    if (ev.target && ev.target.id === 'ref-search-input') {
+      UI.refSearchQuery = ev.target.value;
+      renderApp();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (UI.game && UI.game.chain.length > 0) {
+      renderApp();
+    }
+  });
+
+  detectPortalContext();
+  applyTheme();
+  renderApp();
+})();
+
+  </script>
+</body>
+</html>
