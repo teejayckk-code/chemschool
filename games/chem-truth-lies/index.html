@@ -7,6 +7,7 @@
   <meta name="description" content="Правда или ложь? Интерактивный тренажёр по химии с отдельными уровнями ОГЭ и ЕГЭ, объяснениями и повторением ошибок." />
   <title>Правда / Ложь · Химия ОГЭ и ЕГЭ</title>
   <script src="../../supabase-config.js"></script>
+  <script src="../../achievements-data.js"></script>
   <script src="../../truth-lies-data.js"></script>
   <style>
 @charset "UTF-8";
@@ -370,7 +371,9 @@ main { padding-top: 34px; }
     sessionXp: 0,
     lastEarnedXp: 0,
     roundSaved: false,
-    syncMessage: ''
+    roundId: '',
+    syncMessage: '',
+    studentSnapshot: null
   };
 
   function storagePrefix() {
@@ -412,8 +415,18 @@ main { padding-top: 34px; }
   function localApiPath(suffix) {
     return String(window.location.pathname || '').indexOf('/games/') !== -1 ? '../../api/' + suffix : './api/' + suffix;
   }
+  function newClientEventId(prefix) {
+    return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+  }
+  function achievementText(before, after) {
+    const api = window.CHEM_ACHIEVEMENT_API;
+    if (!api) return '';
+    const items = api.newlyUnlocked(before, after);
+    return items.length ? ' 🏆 Новая ачивка: ' + items.map((item) => item.icon + ' ' + item.title).join(', ') + '!' : '';
+  }
   function applyCloudStudent(student) {
     if (!student) return;
+    State.studentSnapshot = student;
     State.cloudConnected = true;
     State.playerName = student.firstName || State.playerName;
     const history = student.gameHistory || student.recentResults || [];
@@ -508,6 +521,7 @@ main { padding-top: 34px; }
     State.streak = 0;
     State.bestStreak = 0;
     State.roundSaved = false;
+    State.roundId = newClientEventId('chem-truth-lies');
     State.lastEarnedXp = 0;
     State.syncMessage = '';
     State.screen = 'round';
@@ -615,16 +629,19 @@ main { padding-top: 34px; }
       won: accuracy >= 80,
       finishReason: State.reviewMode ? 'mistakes-review' : 'round-complete',
       movesPlayed: State.answers.length,
+      correctAnswers: State.answers.filter((answer) => answer.correct).length,
       accuracy: accuracy,
+      clientEventId: State.roundId,
       substanceIds: []
     };
     const onSaved = (res) => {
       if (res && res.ok) {
+        const unlocked = res.student ? achievementText(State.studentSnapshot, res.student) : '';
         State.cloudConnected = true;
         State.lastEarnedXp = Number(res.earnedXp) || 0;
         State.sessionXp += State.lastEarnedXp;
         if (res.student) applyCloudStudent(res.student);
-        State.syncMessage = '✓ Результат сохранён в личном кабинете' + (State.lastEarnedXp ? ' · +' + State.lastEarnedXp + ' XP' : '') + '.';
+        State.syncMessage = '✓ Результат сохранён в личном кабинете' + (State.lastEarnedXp ? ' · +' + State.lastEarnedXp + ' XP' : '') + '.' + unlocked;
       } else {
         State.syncMessage = 'Результат сохранён на устройстве. Облачная синхронизация временно недоступна.';
       }
@@ -639,7 +656,7 @@ main { padding-top: 34px; }
       const sbPayload = {
         p_token: State.token, p_game_slug: payload.gameSlug, p_game_title: payload.gameTitle,
         p_grade_key: payload.gradeKey, p_won: payload.won, p_finish_reason: payload.finishReason,
-        p_moves_played: payload.movesPlayed, p_accuracy: payload.accuracy, p_substance_ids: []
+        p_moves_played: payload.movesPlayed, p_correct_answers: payload.correctAnswers, p_accuracy: payload.accuracy, p_substance_ids: [], p_client_event_id: payload.clientEventId
       };
       window.fetch(sb.url + '/rest/v1/rpc/portal_record_game_result', {
         method: 'POST', headers: sbHeaders(sb.key), body: JSON.stringify(sbPayload)

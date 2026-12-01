@@ -1850,6 +1850,7 @@ div[data-action]:active:not(.modal-backdrop) {
 
   </style>
   <script src="../../supabase-config.js"></script>
+  <script src="../../achievements-data.js"></script>
 </head>
 <body>
   <div id="app"></div>
@@ -4127,6 +4128,7 @@ if (typeof module !== 'undefined' && module.exports) {
     portalActive: false,
     portalStudentName: null,
     portalSyncNote: null,
+    portalStudentSnapshot: null,
     reportedMatchIds: {}
   };
 
@@ -4152,6 +4154,13 @@ if (typeof module !== 'undefined' && module.exports) {
         }
       }
     } catch (_) {}
+  }
+
+  function achievementText(before, after) {
+    const api = window.CHEM_ACHIEVEMENT_API;
+    if (!api) return '';
+    const items = api.newlyUnlocked(before, after);
+    return items.length ? ' 🏆 Новая ачивка: ' + items.map((item) => item.icon + ' ' + item.title).join(', ') + '!' : '';
   }
 
   function reportMatchToPortalIfNeeded(state) {
@@ -4191,14 +4200,18 @@ if (typeof module !== 'undefined' && module.exports) {
             p_won: won,
             p_finish_reason: state.finishReason,
             p_moves_played: humanPlayer.stats.movesPlayed,
+            p_correct_answers: humanPlayer.stats.correctMatches,
             p_accuracy: accuracy,
-            p_substance_ids: substanceIds
+            p_substance_ids: substanceIds,
+            p_client_event_id: 'chemical-domino:' + state.id
           })
         })
         .then((r) => r.json())
         .then((data) => {
           if (data && data.ok) {
-            UI.portalSyncNote = `✓ Результат сохранён в вашем облачном кабинете (+${data.earnedXp} XP)!`;
+            const unlocked = data.student ? achievementText(UI.portalStudentSnapshot, data.student) : '';
+            UI.portalStudentSnapshot = data.student || UI.portalStudentSnapshot;
+            UI.portalSyncNote = `✓ Результат сохранён в вашем облачном кабинете (+${data.earnedXp} XP)!` + unlocked;
             renderApp();
           }
         })
@@ -4222,14 +4235,18 @@ if (typeof module !== 'undefined' && module.exports) {
           won,
           finishReason: state.finishReason,
           movesPlayed: humanPlayer.stats.movesPlayed,
+          correctAnswers: humanPlayer.stats.correctMatches,
           accuracy,
+          clientEventId: 'chemical-domino:' + state.id,
           substanceIds
         })
       })
       .then((r) => r.json())
       .then((data) => {
         if (data && data.ok) {
-          UI.portalSyncNote = `✓ Результат сохранён в вашем личном кабинете (+${data.earnedXp} XP)!`;
+          const unlocked = data.student ? achievementText(UI.portalStudentSnapshot, data.student) : '';
+          UI.portalStudentSnapshot = data.student || UI.portalStudentSnapshot;
+          UI.portalSyncNote = `✓ Результат сохранён в вашем личном кабинете (+${data.earnedXp} XP)!` + unlocked;
           renderApp();
         }
       })

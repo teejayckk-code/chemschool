@@ -8,6 +8,21 @@
   const WORDLE_LIST = Array.isArray(window.CHEM_WORDLE_DATA) ? window.CHEM_WORDLE_DATA : [];
   const SYNTHESIS_LIST = Array.isArray(window.CHEM_SYNTHESIS_DATA) ? window.CHEM_SYNTHESIS_DATA : [];
   const CRAFT_LIST = Array.isArray(window.CHEM_CRAFT_DATA) ? window.CHEM_CRAFT_DATA : [];
+  const ACHIEVEMENTS = Array.isArray(window.CHEM_ACHIEVEMENTS) ? window.CHEM_ACHIEVEMENTS : [];
+  const ACHIEVEMENT_API = window.CHEM_ACHIEVEMENT_API || null;
+
+  function getAchievementProgress(student) {
+    if (!ACHIEVEMENT_API) return { list: [], unlocked: [], unlockedSet: new Set(), stats: {}, level: getStudentRank(student && student.stats ? student.stats.xp : 0) };
+    const list = ACHIEVEMENTS.slice();
+    const unlocked = ACHIEVEMENT_API.unlocked(student);
+    return {
+      list,
+      unlocked,
+      unlockedSet: new Set(unlocked.map((item) => item.id)),
+      stats: ACHIEVEMENT_API.statsOf(student),
+      level: ACHIEVEMENT_API.levelFromXp(student && student.stats ? student.stats.xp : 0)
+    };
+  }
 
   function getGameStats(student, slug, counts) {
     const history = (student && (student.gameHistory || student.recentResults)) || [];
@@ -278,7 +293,7 @@
     showPassword: false,
     authAlert: null, // { kind: 'error'|'success', text: '' }
 
-    studentTab: 'dashboard', // 'dashboard' | 'games' | 'materials' | 'directory'
+    studentTab: 'dashboard', // 'dashboard' | 'games' | 'materials' | 'directory' | 'achievements'
     matFilterGrade: 'mine', // 'mine' | 'all' | 'oge' | 'org10' | 'ege'
     matSearch: '',
     dirFilterGrade: 'mine', // 'mine' | 'all' | 'oge' | 'org10' | 'ege'
@@ -337,12 +352,26 @@
   }
 
   function getStudentRank(xp) {
-    const v = Number(xp) || 0;
-    if (v >= 600) return { title: '🏆 Стобалльник ЕГЭ', next: 1000, prev: 600 };
-    if (v >= 300) return { title: '⚗️ Мастер синтеза', next: 600, prev: 300 };
-    if (v >= 150) return { title: '🔬 Исследователь', next: 300, prev: 150 };
-    if (v >= 50) return { title: '🧪 Практик лаборатории', next: 150, prev: 50 };
-    return { title: '🌱 Юный химик', next: 50, prev: 0 };
+    const v = Math.max(0, Number(xp) || 0);
+    const level = Math.floor(v / 100) + 1;
+    const levelStart = (level - 1) * 100;
+    const levelNext = level * 100;
+    const titles = [
+      '🌱 Юный химик',
+      '🧪 Практик лаборатории',
+      '🔬 Исследователь',
+      '⚗️ Мастер синтеза',
+      '🏆 Стобалльник ЕГЭ'
+    ];
+    const title = titles[Math.min(titles.length - 1, level - 1)] || '🌟 Легенда лаборатории';
+    const rank = { title, next: levelNext, prev: levelStart };
+    return Object.assign(rank, {
+      level,
+      levelStart,
+      levelNext,
+      levelCurrent: v - levelStart,
+      levelProgress: Math.min(100, Math.round(((v - levelStart) / 100) * 100))
+    });
   }
 
   function getSubstancesForGrade(gradeKey) {
@@ -665,12 +694,13 @@
         (st.firstName ? st.firstName[0] : 'У').toUpperCase() +
         (st.lastName ? st.lastName[0] : '').toUpperCase();
       const gMeta = GRADE_META[st.gradeKey] || GRADE_META.oge;
+      const rankMeta = getStudentRank(st.stats.xp || 0);
       rightUserHTML = `
         <div class="user-chip">
           <div class="user-avatar">${escapeHTML(initials)}</div>
           <div>
             <div class="user-chip-name">${escapeHTML(st.firstName)} ${escapeHTML(st.lastName)}</div>
-            <div class="user-chip-sub">${escapeHTML(gMeta.short)} · ${st.stats.xp || 0} XP</div>
+            <div class="user-chip-sub">Ур. ${rankMeta.level} · ${st.stats.xp || 0} XP · ${escapeHTML(gMeta.short)}</div>
           </div>
         </div>
         <button type="button" class="btn btn-sm" data-action="logout">Выйти</button>
@@ -888,9 +918,11 @@
     const wordleStats = getGameStats(st, 'chem-wordle', { oge: WORDLE_LIST.filter((x) => x.level === 'oge').length || 50, ege: WORDLE_LIST.filter((x) => x.level === 'ege').length || 60 });
     const synthesisStats = getGameStats(st, 'chem-synthesis', { oge: SYNTHESIS_LIST.filter((x) => x.level === 'oge').length || 24, ege: SYNTHESIS_LIST.filter((x) => x.level === 'ege').length || 30 });
     const craftStats = getGameStats(st, 'chem-craft', { oge: CRAFT_LIST.filter((x) => x.level === 'oge').length || 16, ege: CRAFT_LIST.filter((x) => x.level === 'ege').length || 24 });
+    const achievementProgress = getAchievementProgress(st);
+    const levelMeta = ACHIEVEMENT_API ? ACHIEVEMENT_API.levelFromXp(st.stats.xp || 0) : { level: rank.level, current: rank.levelCurrent, next: rank.levelNext, progress: rank.levelProgress };
     const masteredInGrade = gradePool.filter((item) => masteredSet.has(item.id)).length;
     const masteredPct = gradePool.length > 0 ? Math.min(100, Math.round((masteredInGrade / gradePool.length) * 100)) : 0;
-    const xpPct = Math.min(100, Math.round((((st.stats.xp || 0) - rank.prev) / Math.max(1, rank.next - rank.prev)) * 100));
+    const xpPct = levelMeta.progress;
 
     const navHTML = `
       <nav class="cabinet-nav">
@@ -906,6 +938,9 @@
         <button type="button" class="nav-tab ${State.studentTab === 'directory' ? 'active' : ''}" data-action="switch-student-tab" data-tab="directory">
           🧪 База 126 веществ
         </button>
+        <button type="button" class="nav-tab ${State.studentTab === 'achievements' ? 'active' : ''}" data-action="switch-student-tab" data-tab="achievements">
+          🏆 Достижения (${achievementProgress.unlocked.length}/${achievementProgress.list.length})
+        </button>
       </nav>
     `;
 
@@ -918,6 +953,7 @@
           <div>
             <div style="margin-bottom:6px;">
               <span class="badge ${gMeta.badgeClass}">${escapeHTML(gMeta.badge)}</span>
+              <span class="badge badge-all" style="margin-left:6px;">Уровень ${levelMeta.level}</span>
               <span class="badge badge-all" style="margin-left:6px;">${escapeHTML(rank.title)}</span>
             </div>
             <h1 class="welcome-title">Привет, ${escapeHTML(st.firstName)}! 👋</h1>
@@ -956,9 +992,23 @@
             <div class="progress-track"><div class="progress-fill" style="width:${masteredPct}%;"></div></div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Опыт ученика</div>
-            <div class="kpi-value">${st.stats.xp || 0} XP</div>
+            <div class="kpi-label">Уровень ученика</div>
+            <div class="kpi-value">${levelMeta.level} <span style="font-size:1rem; color:var(--text-secondary);">ур.</span></div>
+            <div class="kpi-sub">${levelMeta.current} / 100 XP до следующего уровня</div>
             <div class="progress-track"><div class="progress-fill" style="width:${xpPct}%;"></div></div>
+          </div>
+        </div>
+
+        <div class="section-card" style="border-color:rgba(245,158,11,0.34);">
+          <div class="section-header" style="margin-bottom:12px;">
+            <div>
+              <h2 class="section-title">🏆 Достижения (${achievementProgress.unlocked.length} из ${achievementProgress.list.length})</h2>
+              <div style="font-size:0.84rem; color:var(--text-secondary);">Новые ачивки открываются прямо во время игр за правильные ответы и личный прогресс.</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-action="switch-student-tab" data-tab="achievements">Открыть все →</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${(achievementProgress.unlocked.length ? achievementProgress.unlocked.slice(-4) : achievementProgress.list.slice(0, 4)).map((item) => `<span class="badge ${achievementProgress.unlockedSet.has(item.id) ? 'badge-oge' : 'badge-all'}" title="${escapeHTML(item.description)}">${item.icon} ${escapeHTML(item.title)}</span>`).join('')}
           </div>
         </div>
 
@@ -1310,6 +1360,48 @@
                 </button>
               </article>
             `;
+          }).join('')}
+        </div>
+      `;
+    } else if (State.studentTab === 'achievements') {
+      const achievementStats = achievementProgress.stats || {};
+      const unlockedSet = achievementProgress.unlockedSet;
+      bodyHTML = `
+        <div class="section-header">
+          <div>
+            <h1 style="margin:0 0 4px; font-size:1.45rem;">🏆 Достижения ученика</h1>
+            <div style="color:var(--text-secondary); font-size:0.9rem;">Получайте ачивки за правильные ответы, новые игры, рекорды и накопленный опыт.</div>
+          </div>
+          <div class="badge badge-oge">${achievementProgress.unlocked.length} / ${achievementProgress.list.length} получено</div>
+        </div>
+
+        <div class="section-card" style="border-color:rgba(132,204,22,0.36);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:18px; flex-wrap:wrap;">
+            <div>
+              <div class="kpi-label">Текущий уровень</div>
+              <div style="font-size:2.2rem; font-weight:900; line-height:1.05; margin-top:4px;">Уровень ${levelMeta.level}</div>
+              <div style="color:var(--text-secondary); margin-top:7px;">${st.stats.xp || 0} XP всего · ${levelMeta.current} / 100 XP до уровня ${levelMeta.level + 1}</div>
+            </div>
+            <div style="font-size:2.5rem;">${escapeHTML(rank.title.split(' ')[0] || '🧪')}</div>
+          </div>
+          <div class="progress-track" style="height:10px; margin-top:18px;"><div class="progress-fill" style="width:${xpPct}%; background:linear-gradient(90deg,#84cc16,#facc15);"></div></div>
+          <div style="display:flex; justify-content:space-between; gap:10px; color:var(--text-secondary); font-size:0.78rem; margin-top:7px;"><span>Уровень ${levelMeta.level}</span><span>${xpPct}%</span><span>Уровень ${levelMeta.level + 1}</span></div>
+        </div>
+
+        <div class="achievement-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px;">
+          ${achievementProgress.list.map((item) => {
+            const done = unlockedSet.has(item.id);
+            let hint = item.hint;
+            if (item.id === 'problem_solver') hint = `Решено задач: ${achievementStats.problemCount || 0} из 5`;
+            if (item.id === 'substance_hunter') hint = `Освоено веществ: ${achievementStats.compoundCount || 0} из 20`;
+            if (item.id === 'xp_100') hint = `Опыт: ${st.stats.xp || 0} из 100 XP`;
+            if (item.id === 'xp_500') hint = `Опыт: ${st.stats.xp || 0} из 500 XP`;
+            return `<article style="padding:16px; border-radius:14px; border:1px solid ${done ? 'rgba(132,204,22,0.42)' : 'var(--border-strong)'}; background:${done ? 'linear-gradient(145deg,rgba(132,204,22,0.12),var(--bg-elevated))' : 'var(--bg-elevated)'}; opacity:${done ? '1' : '0.7'};">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;"><div style="font-size:2rem; filter:${done ? 'none' : 'grayscale(1)'};">${item.icon}</div><span class="badge ${done ? 'badge-oge' : 'badge-all'}">${done ? '✓ Получено' : '🔒 Не получено'}</span></div>
+              <h3 style="margin:10px 0 4px; font-size:1rem;">${escapeHTML(item.title)}</h3>
+              <p style="font-size:0.82rem; color:var(--text-secondary); min-height:38px;">${escapeHTML(item.description)}</p>
+              <div style="font-size:0.74rem; color:${done ? '#bef264' : 'var(--text-secondary)'}; margin-top:10px;">${escapeHTML(done ? 'Достижение открыто!' : hint)}</div>
+            </article>`;
           }).join('')}
         </div>
       `;

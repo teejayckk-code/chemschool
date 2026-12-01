@@ -191,6 +191,7 @@ main { padding-top:34px; }
 <body>
   <div id="new-game-app"></div>
   <script src="../../supabase-config.js"></script>
+  <script src="../../achievements-data.js"></script>
   <script src="../../chem-wordle-data.js"></script>
   <script>
 (function () {
@@ -218,13 +219,14 @@ main { padding-top:34px; }
   function cfg() { const c = window.SUPABASE_CONFIG; return c && c.url && c.key ? { url: String(c.url).replace(/\/+$/,''), key: String(c.key) } : null; }
   function headers(key) { const h = {'Content-Type':'application/json', apikey:key}; if (key.indexOf('eyJ') === 0) h.Authorization = 'Bearer ' + key; return h; }
   function localApi(suffix) { return String(location.pathname).indexOf('/games/') !== -1 ? '../../api/' + suffix : './api/' + suffix; }
+  function newClientEventId(prefix) { return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10); }
 
   const State = {
     screen: 'levels', level: null, queue: [], index: 0, clueIndex: 1, answered: false,
     lastResult: null, score: 0, answers: [], mistakes: { oge:new Set(), ege:new Set() },
     recent: { oge:[], ege:[] }, best: { oge:0, ege:0 }, rounds: { oge:0, ege:0 },
     playerName: param('player') || 'Гость', token: param('token') || safeGet('chem_portal_token',''),
-    loadingSync: false, cloudConnected: false, syncMessage: '', note: '', sessionXp: 0, roundSaved: false
+    loadingSync: false, cloudConnected: false, syncMessage: '', note: '', sessionXp: 0, roundSaved: false, roundId: newClientEventId('chem-wordle'), studentSnapshot: null
   };
 
   function prefix() { return 'chem_wordle_' + String(State.playerName || 'Гость').trim().toLowerCase().replace(/\s+/g,'_'); }
@@ -244,8 +246,15 @@ main { padding-top:34px; }
     ['oge','ege'].forEach((level) => { payload.mistakes[level] = Array.from(State.mistakes[level]); });
     safeSet(prefix() + '_progress', JSON.stringify(payload));
   }
+  function achievementText(before, after) {
+    const api = window.CHEM_ACHIEVEMENT_API;
+    if (!api) return '';
+    const items = api.newlyUnlocked(before, after);
+    return items.length ? ' 🏆 Новая ачивка: ' + items.map((item) => item.icon + ' ' + item.title).join(', ') + '!' : '';
+  }
   function applyCloud(student) {
     if (!student) return;
+    State.studentSnapshot = student;
     State.cloudConnected = true;
     if (student.firstName) State.playerName = student.firstName;
     (student.gameHistory || student.recentResults || []).forEach((game) => {
@@ -279,7 +288,7 @@ main { padding-top:34px; }
     State.queue = fresh.concat(old).slice(0, Math.min(ROUND_SIZE, source.length));
     State.recent[level] = Array.from(new Set(State.queue.map((item) => item.id).concat(State.recent[level]))).slice(0, 24);
     State.level = level; State.index = 0; State.clueIndex = 1; State.answered = false; State.lastResult = null;
-    State.score = 0; State.answers = []; State.note = ''; State.syncMessage = ''; State.roundSaved = false; State.screen = 'round'; saveLocal(); render();
+    State.score = 0; State.answers = []; State.note = ''; State.syncMessage = ''; State.roundSaved = false; State.roundId = newClientEventId('chem-wordle'); State.screen = 'round'; saveLocal(); render();
   }
   function candidateFor(value) {
     const query = norm(value); if (!query) return null;
@@ -325,11 +334,12 @@ main { padding-top:34px; }
     if (State.roundSaved || !State.token || typeof fetch !== 'function') return;
     State.roundSaved = true;
     const exam = State.level === 'ege' ? 'ЕГЭ' : 'ОГЭ';
-    const payload = { gameSlug:'chem-wordle', gameTitle:'ХимВордл · ' + exam, gradeKey:State.level, won:accuracy >= 60, finishReason:'round-complete', movesPlayed:State.answers.length, accuracy, substanceIds:[] };
-    const saved = (data) => { if (data && data.ok) { State.cloudConnected = true; State.sessionXp += Number(data.earnedXp) || 0; if (data.student) applyCloud(data.student); State.syncMessage = '✓ Результат сохранён в личном кабинете' + (data.earnedXp ? ' · +' + data.earnedXp + ' XP' : '') + '.'; } else State.syncMessage = 'Результат сохранён локально. Облачная синхронизация временно недоступна.'; render(); };
+    const correctAnswers = State.answers.filter((answer) => answer.correct).length;
+    const payload = { gameSlug:'chem-wordle', gameTitle:'ХимВордл · ' + exam, gradeKey:State.level, won:accuracy >= 60, finishReason:'round-complete', movesPlayed:State.answers.length, correctAnswers, accuracy, clientEventId:State.roundId, substanceIds:[] };
+    const saved = (data) => { if (data && data.ok) { const unlocked = data.student ? achievementText(State.studentSnapshot, data.student) : ''; State.cloudConnected = true; State.sessionXp += Number(data.earnedXp) || 0; if (data.student) applyCloud(data.student); State.syncMessage = '✓ Результат сохранён в личном кабинете' + (data.earnedXp ? ' · +' + data.earnedXp + ' XP' : '') + '.' + unlocked; } else State.syncMessage = 'Результат сохранён локально. Облачная синхронизация временно недоступна.'; render(); };
     const failed = () => { State.syncMessage = 'Результат сохранён локально. Облачная синхронизация временно недоступна.'; render(); };
     const supa = cfg();
-    if (supa) fetch(supa.url + '/rest/v1/rpc/portal_record_game_result', { method:'POST', headers:headers(supa.key), body:JSON.stringify({p_token:State.token,p_game_slug:payload.gameSlug,p_game_title:payload.gameTitle,p_grade_key:payload.gradeKey,p_won:payload.won,p_finish_reason:payload.finishReason,p_moves_played:payload.movesPlayed,p_accuracy:payload.accuracy,p_substance_ids:[]}) }).then((r) => r.json()).then(saved).catch(failed);
+    if (supa) fetch(supa.url + '/rest/v1/rpc/portal_record_game_result', { method:'POST', headers:headers(supa.key), body:JSON.stringify({p_token:State.token,p_game_slug:payload.gameSlug,p_game_title:payload.gameTitle,p_grade_key:payload.gradeKey,p_won:payload.won,p_finish_reason:payload.finishReason,p_moves_played:payload.movesPlayed,p_correct_answers:payload.correctAnswers,p_accuracy:payload.accuracy,p_substance_ids:[],p_client_event_id:payload.clientEventId}) }).then((r) => r.json()).then(saved).catch(failed);
     else fetch(localApi('games/result'), { method:'POST', headers:{'Content-Type':'application/json',Authorization:'Bearer ' + State.token}, body:JSON.stringify(payload) }).then((r) => r.json()).then(saved).catch(failed);
   }
   function exam(level) { return level === 'ege' ? 'ЕГЭ' : 'ОГЭ'; }

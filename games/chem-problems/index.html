@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Расчётные задачи по химии · Тренажёр</title>
   <script src="../../supabase-config.js"></script>
+  <script src="../../achievements-data.js"></script>
   <script src="../../problems-data.js"></script>
   <style>
 :root {
@@ -533,7 +534,8 @@ main.app-main {
     fieldResults: {}, // key -> 'ok' | 'err'
     currentSolvedJustNow: false,
     lastEarnedXp: 0,
-    syncMessage: ''
+    syncMessage: '',
+    studentSnapshot: null
   };
 
   function localSolvedStorageKey() {
@@ -592,6 +594,13 @@ main.app-main {
   }
 
   // ==================== СИНХРОНИЗАЦИЯ С КАБИНЕТОМ (SUPABASE / СЕРВЕР) ====================
+  function achievementText(before, after) {
+    const api = window.CHEM_ACHIEVEMENT_API;
+    if (!api) return '';
+    const items = api.newlyUnlocked(before, after);
+    return items.length ? ' 🏆 Новая ачивка: ' + items.map((item) => item.icon + ' ' + item.title).join(', ') + '!' : '';
+  }
+
   function getSupabaseCfg() {
     const sb = window.SUPABASE_CONFIG;
     if (sb && sb.url && sb.key) {
@@ -628,6 +637,7 @@ main.app-main {
         });
         const data = await res.json();
         if (data && data.ok && data.student) {
+          State.studentSnapshot = data.student;
           State.cloudConnected = true;
           State.playerName = data.student.firstName || State.playerName;
           const mastered = (data.student.stats && data.student.stats.masteredSubstances) || data.student.masteredSubstances || [];
@@ -645,6 +655,7 @@ main.app-main {
         });
         const data = await res.json();
         if (data && data.ok && data.student) {
+          State.studentSnapshot = data.student;
           State.cloudConnected = true;
           State.playerName = data.student.firstName || State.playerName;
           const mastered = (data.student.stats && data.student.stats.masteredSubstances) || data.student.masteredSubstances || [];
@@ -689,15 +700,19 @@ main.app-main {
             p_won: true,
             p_finish_reason: 'solved',
             p_moves_played: 1,
+            p_correct_answers: 1,
             p_accuracy: accuracy,
-            p_substance_ids: [problem.id]
+            p_substance_ids: [problem.id],
+            p_client_event_id: 'chem-problems:' + problem.id
           })
         })
         .then((r) => r.json())
         .then((res) => {
           if (res && res.ok) {
+            const unlocked = res.student ? achievementText(State.studentSnapshot, res.student) : '';
             State.lastEarnedXp = res.earnedXp || State.lastEarnedXp;
-            State.syncMessage = `✓ Задача отмечена решённой в вашем кабинете (+${res.earnedXp} XP) и больше не попадётся повторно!`;
+            if (res.student) State.studentSnapshot = res.student;
+            State.syncMessage = `✓ Задача отмечена решённой в вашем кабинете (+${res.earnedXp} XP) и больше не попадётся повторно!` + unlocked;
             render();
           }
         })
@@ -719,15 +734,19 @@ main.app-main {
           won: true,
           finishReason: 'solved',
           movesPlayed: 1,
+          correctAnswers: 1,
           accuracy,
+          clientEventId: 'chem-problems:' + problem.id,
           substanceIds: [problem.id]
         })
       })
       .then((r) => r.json())
       .then((res) => {
         if (res && res.ok) {
+          const unlocked = res.student ? achievementText(State.studentSnapshot, res.student) : '';
           State.lastEarnedXp = res.earnedXp || State.lastEarnedXp;
-          State.syncMessage = `✓ Задача сохранена в вашем личном кабинете (+${res.earnedXp} XP) и больше не повторится!`;
+          if (res.student) State.studentSnapshot = res.student;
+          State.syncMessage = `✓ Задача сохранена в вашем личном кабинете (+${res.earnedXp} XP) и больше не повторится!` + unlocked;
           render();
         }
       })
