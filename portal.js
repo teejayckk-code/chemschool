@@ -882,8 +882,8 @@
 
             <div class="hero-features">
               <div class="hero-feat">
-                <div class="hero-feat-title">🎮 4 игры и тренажёра</div>
-                <div class="hero-feat-desc">«Правда / Ложь» (ОГЭ и ЕГЭ), «Расчётные задачи», «Классификатор веществ» и «Химическое домино» с автосохранением опыта.</div>
+                <div class="hero-feat-title">🎮 9 игр и тренажёров</div>
+                <div class="hero-feat-desc">«Правда / Ложь», расчётные задачи, классификатор, домино, «ХимВордл», «Слепой синтез», «Алхимик-технолог», «Изомерный детектив» и «Органический светофор» — с автосохранением XP.</div>
               </div>
               <div class="hero-feat">
                 <div class="hero-feat-title">📐 Задачи без повторов</div>
