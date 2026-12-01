@@ -186,6 +186,23 @@ main { padding-top:34px; }
 }
 @media (max-width:450px) { .choice-grid { grid-template-columns:1fr; } .round-top { align-items:flex-start; } .metric b { font-size:17px; } .brand-text b { font-size:11px; } }
 
+/* New organic games */
+.iso-pair, .traffic-meta { margin:18px 0; padding:14px; border:1px solid var(--line); border-radius:13px; background:#0b1817; color:var(--mint); text-align:center; }
+.iso-pair { display:flex; align-items:center; justify-content:center; gap:18px; font-size:clamp(17px,2.4vw,24px); font-weight:850; }
+.iso-pair b { color:var(--violet); }
+.iso-choice-grid { margin-top:22px; }
+.iso-choice .choice-title { display:block; font-size:14px; line-height:1.35; }
+.traffic-card { overflow:hidden; }
+.traffic-choices { display:grid; grid-template-columns:repeat(3,1fr); gap:11px; margin-top:23px; }
+.traffic-choice { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; min-height:120px; text-align:center; font-size:13px; }
+.traffic-choice.green:hover, .traffic-choice.green.correct { border-color:#35d399; background:rgba(16,185,129,.14); }
+.traffic-choice.yellow:hover, .traffic-choice.yellow.correct { border-color:#facc15; background:rgba(250,204,21,.12); }
+.traffic-choice.red:hover, .traffic-choice.red.correct { border-color:#fb7185; background:rgba(244,63,94,.12); }
+.traffic-choice.wrong { border-color:var(--coral); background:rgba(255,131,119,.1); }
+.traffic-light { font-size:34px; line-height:1; }
+.traffic-meta { margin-bottom:0; color:var(--muted); font-size:13px; text-align:left; }
+@media (max-width:560px) { .traffic-choices { grid-template-columns:1fr; } .traffic-choice { min-height:72px; flex-direction:row; justify-content:flex-start; padding-left:20px; } .traffic-light { font-size:26px; } .iso-pair { flex-direction:column; gap:5px; } }
+
   </style>
 </head>
 <body>
