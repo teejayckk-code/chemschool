@@ -1,6 +1,9 @@
 (function () {
   'use strict';
 
+// portal.js собирается из src/portal/*.js скриптом build_portal.py — не правьте этот файл вручную.
+
+  // ==================== ДАННЫЕ И СПРАВОЧНИКИ ====================
   const SUBSTANCES_LIST = Array.isArray(window.SUBSTANCES) ? window.SUBSTANCES : [];
   const SUBSTANCES_IDS_SET = new Set(SUBSTANCES_LIST.map((s) => s.id));
   const PROBLEMS_LIST = Array.isArray(window.CHEM_PROBLEMS) ? window.CHEM_PROBLEMS : [];
@@ -8,6 +11,7 @@
   const WORDLE_LIST = Array.isArray(window.CHEM_WORDLE_DATA) ? window.CHEM_WORDLE_DATA : [];
   const SYNTHESIS_LIST = Array.isArray(window.CHEM_SYNTHESIS_DATA) ? window.CHEM_SYNTHESIS_DATA : [];
   const CRAFT_LIST = Array.isArray(window.CHEM_CRAFT_DATA) ? window.CHEM_CRAFT_DATA : [];
+  const LIFE_LIST = Array.isArray(window.CHEM_ORGANIC_LIFE_DATA) ? window.CHEM_ORGANIC_LIFE_DATA : [];
   const ACHIEVEMENTS = Array.isArray(window.CHEM_ACHIEVEMENTS) ? window.CHEM_ACHIEVEMENTS : [];
   const ACHIEVEMENT_API = window.CHEM_ACHIEVEMENT_API || null;
 
@@ -44,6 +48,38 @@
     });
     result.totalRounds = result.oge.rounds + result.ege.rounds;
     result.best = Math.max(result.oge.best, result.ege.best);
+    return result;
+  }
+
+  // Ошибки, которые игры сохраняют в этом браузере (ХимВордл, Синтез, Крафт)
+  function getLocalMistakes() {
+    const result = [];
+    const sources = [
+      { re: /^chem_wordle_.*_progress$/, slug: 'chem-wordle', title: 'ХимВордл', get list() { return window.CHEM_WORDLE_DATA || []; } },
+      { re: /^chem_synthesis_.*_progress$/, slug: 'chem-synthesis', title: 'Слепой синтез', get list() { return window.CHEM_SYNTHESIS_DATA || []; } },
+      { re: /^chem_craft_.*_progress$/, slug: 'chem-craft', title: 'Алхимик-технолог', get list() { return window.CHEM_CRAFT_DATA || []; } }
+    ];
+    sources.forEach((src) => {
+      const ids = new Set();
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i);
+        if (!key || !src.re.test(key)) continue;
+        try {
+          const raw = JSON.parse(localStorage.getItem(key) || '{}');
+          const mistakes = raw && raw.mistakes;
+          if (!mistakes || typeof mistakes !== 'object') continue;
+          Object.keys(mistakes).forEach((level) => {
+            if (Array.isArray(mistakes[level])) mistakes[level].forEach((id) => ids.add(id));
+          });
+        } catch (_) {}
+      }
+      if (!ids.size) return;
+      const items = Array.from(ids).map((id) => {
+        const found = src.list.find((item) => item && item.id === id);
+        return found ? (found.name || found.title || found.formula || found.prompt || id) : null;
+      }).filter(Boolean);
+      if (items.length) result.push({ slug: src.slug, title: src.title, items });
+    });
     return result;
   }
 
@@ -107,7 +143,7 @@
     result.totalCount = result.oge.total + result.ege.total;
     return result;
   }
-
+  // ==================== КЛАССЫ И КАТАЛОГ ТРЕНАЖЁРОВ ====================
   const GRADE_META = {
     oge: {
       key: 'oge',
@@ -157,7 +193,7 @@
       icon: '📐',
       status: 'active',
       url: './games/chem-problems/index.html',
-      badges: ['Лёгкий уровень (14)', 'Среднетяжёлый (6)', 'Без повторов'],
+      badges: ['Лёгкий уровень (22)', 'Среднетяжёлый (6)', 'Без повторов'],
       description:
         'Решайте расчётные задачи по уравнениям реакций двух уровней сложности и вводите ответ в числовое окошко. Решённые задачи сохраняются в ваш кабинет и больше не попадаются повторно!'
     },
@@ -221,13 +257,13 @@
       description: 'Ищите изомеры, определяйте тип изомерии и проверяйте структурные формулы. Объяснение появляется после ответа.'
     },
     {
-      slug: 'chem-organic-traffic',
-      title: 'Органический светофор',
-      icon: '●',
+      slug: 'chem-organic-life',
+      title: 'Органика в жизни',
+      icon: '🌿',
       status: 'active',
-      url: './games/chem-organic-traffic/index.html',
-      badges: ['10 класс', 'ЕГЭ', 'Реакции и условия'],
-      description: 'Решайте, какая реакция зелёная, какая требует условий, а какая невозможна в предложенном виде.'
+      url: './games/chem-organic-life/index.html',
+      badges: ['10 класс', 'ЕГЭ', 'Топливо · лекарства · пластмассы'],
+      description: 'Сценарии из повседневной жизни: топливо, лекарства, косметика, пищевые добавки и пластмассы. Определяйте класс вещества, находите вещество по применению и выбирайте верное свойство.'
     },
     {
       slug: 'redox-trainer',
@@ -257,8 +293,66 @@
         'Пошаговая сборка реагентов и условий для неорганических и органических цепочек превращений. Слот зарезервирован.'
     }
   ];
-
   // ==================== БЕЗОПАСНОЕ ХРАНИЛИЩЕ ====================
+  // Иконки игр: инлайн-SVG, чтобы не зависеть от эмодзи-шрифтов
+  const GAME_ICONS = {
+    'chem-truth-lies': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z"/></svg>',
+    'chem-problems': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.5h8M8 12h5M8 15.5h3"/></svg>',
+    'chem-classifier': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5.2L5.4 17a2.6 2.6 0 0 0 2.3 3.9h8.6A2.6 2.6 0 0 0 18.6 17L14 8.2V3"/><path d="M7.4 14.5h9.2"/></svg>',
+    'chemical-domino': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M12 6v12"/><circle cx="7.8" cy="10" r="1"/><circle cx="16.2" cy="14" r="1"/></svg>',
+    'chem-wordle': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
+    'chem-synthesis': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13"/><path d="M14 4l3 3-3 3"/><path d="M20 17H7"/><path d="M10 14l-3 3 3 3"/></svg>',
+    'chem-craft': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4"/><path d="M12 3v5"/><path d="M8.5 8h7l3.2 8.2A2.6 2.6 0 0 1 16.2 20H7.8a2.6 2.6 0 0 1-2.5-3.8z"/><path d="M6.8 15.5h10.4"/></svg>',
+    'chem-isomer-detective': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19 7.2v9.6L12 20.8 5 16.8V7.2z"/><path d="M12 7.6 15.4 9.6v4L12 15.6 8.6 13.6v-4z"/></svg>',
+    'chem-organic-life': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4.5c0 8-5 12-11 12H5.5c0-7.5 5-12 11-12z"/><path d="M4 20c3-6 7-9 12-11"/></svg>'
+  };
+  function gameIcon(slug) {
+    return GAME_ICONS[slug] || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="7"/></svg>';
+  }
+
+  const ICONS = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12z"/></svg>',
+    medal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14.5" r="5.5"/><path d="M9 3.5 7 9M15 3.5 17 9M9 8.5h6"/></svg>',
+    flask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5.2L5.4 17a2.6 2.6 0 0 0 2.3 3.9h8.6A2.6 2.6 0 0 0 18.6 17L14 8.2V3"/><path d="M7.4 14.5h9.2"/></svg>',
+    stairs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h4v-4h4v-4h4V7h4"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 15l3.5-4 3 2.5L20 7"/></svg>',
+    leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4.5c0 8-5 12-11 12H5.5c0-7.5 5-12 11-12z"/><path d="M4 20c3-6 7-9 12-11"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 13.7 9l5.5 1.7-5.5 1.7L12 18l-1.7-5.6L4.8 10.7 10.3 9z"/></svg>',
+    calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+    game: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="10.5" rx="3.5"/><path d="M8 11v3.5M6.2 12.7h3.6"/><circle cx="16" cy="12.2" r="1.1"/><circle cx="17.8" cy="14.6" r="1.1"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.5 1.5M17.3 17.3l1.5 1.5M18.8 5.2l-1.5 1.5M6.7 17.3l-1.5 1.5"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+    eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16"/><path d="M9.5 5.9A9.8 9.8 0 0 1 12 5.6c6 0 9.5 6.2 9.5 6.2a17 17 0 0 1-2.7 3.4"/><path d="M6.4 7.7A17.6 17.6 0 0 0 2.5 11.8S6 18 12 18a9.6 9.6 0 0 0 3.6-.7"/><path d="M10.2 10.2a2.8 2.8 0 0 0 3.7 3.7"/></svg>',
+    rocket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5c3.6 1 5.9 3.4 7 7l-4.6 4.6-7-7z"/><path d="M9 11 5.5 14.5l4 4L13 15"/><path d="M6 18.5 4 21"/></svg>',
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="15.5" r="3.8"/><path d="M11.2 12.8 20 4M16.5 7.5 19 10M14.5 9.5 17 12"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
+    teacher: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/><path d="M17.5 4.5 21 6l-3.5 1.5"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4.5V11h-6"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4.5M7.5 9 12 4.5 16.5 9"/><path d="M4.5 15.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.5"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5V16M7.5 11.5 12 16l4.5-4.5"/><path d="M4.5 15.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.5"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/></svg>',
+    file: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/></svg>',
+    save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h10.5L19.5 8.5V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V6A1.5 1.5 0 0 1 6 4.5z"/><path d="M8 4.5v5h7v-5M8 20v-5h8v5"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H5.5V7a3 3 0 0 0 3 3M16 5.5h2.5V7a3 3 0 0 1-3 3"/><path d="M12 13v3.5M9 20h6"/></svg>',
+    fish: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12c3-4.5 6.5-6 10-4.5 2.5 1 4.3 3 5.5 4.5-1.2 1.5-3 3.5-5.5 4.5-3.5 1.5-7 0-10-4.5z"/><path d="M19 12l2.5-2.5v5z"/><circle cx="9" cy="11" r=".9"/></svg>',
+    dna: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c0 5 10 6 10 11s-10 6-10 7"/><path d="M17 3c0 5-10 6-10 11s10 6 10 7"/><path d="M8.5 8.5h7M8.5 15.5h7"/></svg>',
+    ruler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8.5" width="19" height="7" rx="1.8" transform="rotate(-8 12 12)"/><path d="M7 9.5v2M10.5 9v2M14 8.5v2M17.5 8v2"/></svg>',
+    dice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="8.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="8.5" cy="15.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2 2 0 0 1 6 3.5h5v16H6a2 2 0 0 0-2 1.5z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5v16h5a2 2 0 0 1 2 1.5z"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M17.5 14.5a5.5 5.5 0 0 1 3 5"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 12H2M22 12h-2.2M5.6 5.6 7.2 7.2M16.8 16.8l1.6 1.6M18.4 5.6 16.8 7.2M7.2 16.8 5.6 18.4"/></svg>',
+    inbox: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.5 6 5h12l2.5 7.5v5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 12.5H9l1 2.5h4l1-2.5h5.5"/></svg>',
+    arrowRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13.5 6.5 20 12l-6.5 5.5"/></svg>',
+    arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M10.5 6.5 4 12l6.5 5.5"/></svg>',
+    flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V21"/><path d="M6 4.5h11l-2 4 2 4H6z"/></svg>',
+    bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5h6M10 20.5h4"/><path d="M12 3.5a6 6 0 0 1 3.6 10.8V17h-7.2v-2.7A6 6 0 0 1 12 3.5z"/></svg>'
+  };
+
   const memStore = {};
   function safeGet(key, fallback) {
     try {
@@ -284,7 +378,6 @@
       delete memStore[key];
     }
   }
-
   // ==================== СОСТОЯНИЕ ПРИЛОЖЕНИЯ ====================
   const State = {
     loading: true,
@@ -335,7 +428,6 @@
     }
     safeSet('chem_portal_theme', State.theme);
   }
-
   // ==================== УТИЛИТЫ ФОРМАТИРОВАНИЯ ====================
   function escapeHTML(str) {
     return String(str == null ? '' : str)
@@ -375,13 +467,20 @@
     const levelStart = (level - 1) * 100;
     const levelNext = level * 100;
     const titles = [
-      '🌱 Юный химик',
-      '🧪 Практик лаборатории',
-      '🔬 Исследователь',
-      '⚗️ Мастер синтеза',
-      '🏆 Стобалльник ЕГЭ'
+      'Первый опыт',
+      'Практикант',
+      'Лаборант',
+      'Исследователь',
+      'Аналитик',
+      'Синтетик',
+      'Экспериментатор',
+      'Технолог',
+      'Инженер реакций',
+      'Магистр химии',
+      'Хранитель лаборатории',
+      'Легенда лаборатории'
     ];
-    const title = titles[Math.min(titles.length - 1, level - 1)] || '🌟 Легенда лаборатории';
+    const title = titles[Math.min(titles.length - 1, Math.floor((level - 1) / 2))] || 'Легенда лаборатории';
     const rank = { title, next: levelNext, prev: levelStart };
     return Object.assign(rank, {
       level,
@@ -449,7 +548,6 @@
     if (inList) html.push('</ul>');
     return html.join('\n');
   }
-
   // ==================== ОБЛАЧНЫЙ АДАПТЕР SUPABASE + СЕРВЕРНЫЙ / ОФЛАЙН API ====================
   function getSupabaseCfg() {
     const cfg = window.SUPABASE_CONFIG;
@@ -700,7 +798,6 @@
     document.title = State.settings.siteTitle || 'Школа химии · ОГЭ и ЕГЭ';
     render();
   }
-
   // ==================== РЕНДЕР ШАПКИ ====================
   function renderHeader() {
     const s = State.settings;
@@ -739,7 +836,7 @@
     return `
       <header class="portal-header">
         <div class="brand-wrap" data-action="brand-home" role="button" tabindex="0">
-          <div class="brand-mark">⚗️</div>
+          <div class="brand-mark">${ICONS.flask}</div>
           <div>
             <div class="brand-name">${escapeHTML(s.siteTitle)}</div>
             <div class="brand-tutor">${escapeHTML(s.tutorName)}</div>
@@ -748,13 +845,12 @@
         <div class="header-right">
           ${rightUserHTML}
           <button type="button" class="btn btn-icon" data-action="toggle-theme" title="Переключить тему оформления">
-            ${State.theme === 'light' ? '🌙' : '☀️'}
+            ${State.theme === 'light' ? ICONS.moon : ICONS.sun}
           </button>
         </div>
       </header>
     `;
   }
-
   // ==================== ЭКРАН ВХОДА И РЕГИСТРАЦИИ ====================
   function renderAuthGate() {
     const s = State.settings;
@@ -806,13 +902,13 @@
             <div style="display:flex; gap:8px;">
               <input class="form-input" id="reg-password" type="${State.showPassword ? 'text' : 'password'}" placeholder="Личный пароль для входа с любого устройства" required />
               <button type="button" class="btn btn-icon" data-action="toggle-show-pass" title="Показать / скрыть пароль">
-                ${State.showPassword ? '🙈' : '👁'}
+                ${State.showPassword ? ICONS.eyeOff : ICONS.eye}
               </button>
             </div>
           </div>
 
           <button type="button" class="btn btn-primary btn-lg btn-block" data-action="submit-register">
-            🚀 Зарегистрироваться и войти в кабинет
+            ${ICONS.rocket}<span>Зарегистрироваться и войти в кабинет</span>
           </button>
         </form>
       `;
@@ -839,18 +935,18 @@
             <div style="display:flex; gap:8px;">
               <input class="form-input" id="login-password" type="${State.showPassword ? 'text' : 'password'}" placeholder="Ваш пароль" required />
               <button type="button" class="btn btn-icon" data-action="toggle-show-pass" title="Показать / скрыть пароль">
-                ${State.showPassword ? '🙈' : '👁'}
+                ${State.showPassword ? ICONS.eyeOff : ICONS.eye}
               </button>
             </div>
           </div>
           <button type="button" class="btn btn-primary btn-lg btn-block" data-action="submit-login">
-            🔑 Войти в личный кабинет
+            ${ICONS.key}<span>Войти в личный кабинет</span>
           </button>
         </form>
       `;
     } else {
       formHTML = `
-        <h2 style="margin:0 0 6px; font-size:1.3rem;">🔒 Вход для преподавателя</h2>
+        <h2 style="margin:0 0 6px; font-size:1.3rem;">${ICONS.lock}<span>Вход для преподавателя</span></h2>
         <p style="margin:0 0 16px; font-size:0.86rem; color:var(--text-secondary);">
           Закрытая панель управления: статистика учеников, загрузка файлов/конспектов и настройка сайта.
         </p>
@@ -861,7 +957,7 @@
             <div style="display:flex; gap:8px;">
               <input class="form-input" id="teacher-password" type="${State.showPassword ? 'text' : 'password'}" placeholder="Введите пароль администратора" required />
               <button type="button" class="btn btn-icon" data-action="toggle-show-pass" title="Показать / скрыть пароль">
-                ${State.showPassword ? '🙈' : '👁'}
+                ${State.showPassword ? ICONS.eyeOff : ICONS.eye}
               </button>
             </div>
           </div>
@@ -876,31 +972,31 @@
       <main class="portal-container">
         <div class="auth-layout">
           <section class="hero-panel">
-            <div class="hero-eyebrow">✨ Подготовка к ОГЭ, 10 классу и ЕГЭ по химии</div>
+            <div class="hero-eyebrow">${ICONS.spark}<span>Подготовка к ОГЭ, 10 классу и ЕГЭ по химии</span></div>
             <h1 class="hero-title">${escapeHTML(s.siteTitle)}</h1>
             <p class="hero-subtitle">${escapeHTML(s.subtitle)}</p>
 
             <div class="hero-features">
               <div class="hero-feat">
-                <div class="hero-feat-title">🎮 9 игр и тренажёров</div>
-                <div class="hero-feat-desc">«Правда / Ложь», расчётные задачи, классификатор, домино, «ХимВордл», «Слепой синтез», «Алхимик-технолог», «Изомерный детектив» и «Органический светофор» — с автосохранением XP.</div>
+                <div class="hero-feat-title">${ICONS.game}<span>9 игр и тренажёров</span></div>
+                <div class="hero-feat-desc">«Правда / Ложь», расчётные задачи, классификатор, домино, «ХимВордл», «Слепой синтез», «Алхимик-технолог» и «Изомерный детектив» — с автосохранением XP.</div>
               </div>
               <div class="hero-feat">
-                <div class="hero-feat-title">📐 Задачи без повторов</div>
+                <div class="hero-feat-title">${ICONS.ruler}<span>Задачи без повторов</span></div>
                 <div class="hero-feat-desc">Решённые расчётные задачи сохраняются в личный кабинет ученика и больше не попадаются второй раз.</div>
               </div>
               <div class="hero-feat">
-                <div class="hero-feat-title">📚 Конспекты и 126 веществ</div>
+                <div class="hero-feat-title">${ICONS.book}<span>Конспекты и справочник веществ</span></div>
                 <div class="hero-feat-desc">Методички и файлы от преподавателя плюс интерактивный справочник тривиальных названий для ОГЭ и ЕГЭ.</div>
               </div>
               <div class="hero-feat">
-                <div class="hero-feat-title">📈 Личный кабинет</div>
+                <div class="hero-feat-title">${ICONS.chart}<span>Личный кабинет</span></div>
                 <div class="hero-feat-desc">Вход по Имени и Фамилии: прогресс по уровням задач, точность ответов, история игр и ранг ученика.</div>
               </div>
             </div>
 
             <div class="tutor-contact-bar">
-              <span>👨‍🏫 <b>${escapeHTML(s.tutorName)}</b></span>
+              <span>${ICONS.teacher} <b>${escapeHTML(s.tutorName)}</b></span>
               <span>${escapeHTML(s.contactText)}</span>
             </div>
           </section>
@@ -914,7 +1010,7 @@
                 Вход ученика
               </button>
               <button type="button" class="auth-tab ${State.authTab === 'teacher' ? 'active' : ''}" data-action="switch-auth-tab" data-tab="teacher" title="Панель репетитора">
-                🔒 Учитель
+                ${ICONS.lock}<span>Учитель</span>
               </button>
             </div>
             ${formHTML}
@@ -923,7 +1019,6 @@
       </main>
     `;
   }
-
   // ==================== ЛИЧНЫЙ КАБИНЕТ УЧЕНИКА ====================
   function renderStudentCabinet() {
     const st = State.student;
@@ -939,70 +1034,174 @@
     const xpPct = levelMeta.progress;
 
     const navHTML = `
-      <nav class="cabinet-nav">
-        <button type="button" class="nav-tab ${State.studentTab === 'dashboard' ? 'active' : ''}" data-action="switch-student-tab" data-tab="dashboard">
-          🏠 Мой кабинет
+      <nav class="cabinet-nav" role="tablist" aria-label="Разделы кабинета">
+        <button type="button" role="tab" aria-selected="${State.studentTab === 'dashboard'}" class="nav-tab ${State.studentTab === 'dashboard' ? 'active' : ''}" data-action="switch-student-tab" data-tab="dashboard">
+          Мой кабинет
         </button>
-        <button type="button" class="nav-tab ${State.studentTab === 'games' ? 'active' : ''}" data-action="switch-student-tab" data-tab="games">
-          🎮 Игры и тренажёры
+        <button type="button" role="tab" aria-selected="${State.studentTab === 'games'}" class="nav-tab ${State.studentTab === 'games' ? 'active' : ''}" data-action="switch-student-tab" data-tab="games">
+          Тренажёры
         </button>
-        <button type="button" class="nav-tab ${State.studentTab === 'materials' ? 'active' : ''}" data-action="switch-student-tab" data-tab="materials">
-          📚 Справочные материалы (${State.materials.length})
+        <button type="button" role="tab" aria-selected="${State.studentTab === 'mistakes'}" class="nav-tab ${State.studentTab === 'mistakes' ? 'active' : ''}" data-action="switch-student-tab" data-tab="mistakes">
+          Мои ошибки
         </button>
-        <button type="button" class="nav-tab ${State.studentTab === 'directory' ? 'active' : ''}" data-action="switch-student-tab" data-tab="directory">
-          🧪 База 126 веществ
+        <button type="button" role="tab" aria-selected="${State.studentTab === 'materials'}" class="nav-tab ${State.studentTab === 'materials' ? 'active' : ''}" data-action="switch-student-tab" data-tab="materials">
+          Материалы (${State.materials.length})
         </button>
-        <button type="button" class="nav-tab ${State.studentTab === 'achievements' ? 'active' : ''}" data-action="switch-student-tab" data-tab="achievements">
-          🏆 Достижения (${achievementProgress.unlocked.length}/${achievementProgress.list.length})
+        <button type="button" role="tab" aria-selected="${State.studentTab === 'directory'}" class="nav-tab ${State.studentTab === 'directory' ? 'active' : ''}" data-action="switch-student-tab" data-tab="directory">
+          Справочник (${SUBSTANCES_LIST.length})
+        </button>
+        <button type="button" role="tab" aria-selected="${State.studentTab === 'achievements'}" class="nav-tab ${State.studentTab === 'achievements' ? 'active' : ''}" data-action="switch-student-tab" data-tab="achievements">
+          Достижения (${achievementProgress.unlocked.length}/${achievementProgress.list.length})
         </button>
       </nav>
+
+      <nav class="mobile-tabbar" aria-label="Быстрая навигация">
+        <button type="button" class="${State.studentTab === 'dashboard' ? 'on' : ''}" data-action="switch-student-tab" data-tab="dashboard"><span>${ICONS.chart}</span>Кабинет</button>
+        <button type="button" class="${State.studentTab === 'games' ? 'on' : ''}" data-action="switch-student-tab" data-tab="games"><span>${ICONS.game}</span>Игры</button>
+        <button type="button" class="${State.studentTab === 'mistakes' ? 'on' : ''}" data-action="switch-student-tab" data-tab="mistakes"><span>${ICONS.flag}</span>Ошибки</button>
+        <button type="button" class="${State.studentTab === 'achievements' ? 'on' : ''}" data-action="switch-student-tab" data-tab="achievements"><span>${ICONS.medal}</span>Награды</button>
+      </nav>
     `;
+
+    const achIcon = (item) => {
+      if (item.done) return ICONS.check;
+      const map = {
+        'Старт': ICONS.bolt,
+        'Результаты': ICONS.medal,
+        'Исследование': ICONS.flask,
+        'Уровни': ICONS.stairs,
+        'Прогресс': ICONS.chart,
+        'Органика': ICONS.leaf,
+        'Опыт': ICONS.spark,
+        'Активность': ICONS.calendar,
+        'Игры': ICONS.game
+      };
+      return map[item.category] || ICONS.spark;
+    };
+    const actionBySlug = {
+      'chem-truth-lies': 'launch-truth-lies',
+      'chem-problems': 'launch-problems',
+      'chem-classifier': 'launch-classifier',
+      'chemical-domino': 'launch-domino',
+      'chem-wordle': 'launch-wordle',
+      'chem-synthesis': 'launch-synthesis',
+      'chem-craft': 'launch-craft',
+      'chem-isomer-detective': 'launch-isomer',
+      'chem-organic-life': 'launch-life'
+    };
+    const levelFor = (slug) => {
+      if (slug === 'chem-truth-lies') return st.gradeKey === 'ege' ? 'ege' : 'oge';
+      if (slug === 'chemical-domino') return st.gradeKey;
+      if (slug === 'chem-isomer-detective' || slug === 'chem-organic-life') return st.gradeKey === 'ege' ? 'ege' : 'org10';
+      return st.gradeKey === 'ege' ? 'ege' : 'oge';
+    };
+    const activeGames = GAMES_CATALOG.filter((game) => game.status === 'active');
+    const LEVEL_MAP = {
+      'chem-truth-lies': ['oge', 'ege'],
+      'chem-problems': ['oge', 'ege'],
+      'chem-classifier': ['oge', 'org10', 'ege'],
+      'chemical-domino': ['oge', 'org10', 'ege'],
+      'chem-wordle': ['oge', 'ege'],
+      'chem-synthesis': ['oge', 'ege'],
+      'chem-craft': ['oge', 'ege'],
+      'chem-isomer-detective': ['org10', 'ege'],
+      'chem-organic-life': ['org10', 'ege']
+    };
+    const countFor = (key) => activeGames.filter((game) => (LEVEL_MAP[game.slug] || []).includes(key)).length;
+    const gameState = (game) => {
+      if (game.slug === 'chem-problems') return probProg.totalSolved + ' / ' + probProg.totalCount;
+      const gs = getGameStats(st, game.slug, {});
+      return gs.best ? gs.best + '%' : 'новая';
+    };
+    const gameRow = (game, opts) => {
+      const o = opts || {};
+      const sub = o.sub || game.badges.slice(0, 2).join(' · ');
+      return `<button type="button" class="qp-row${o.done ? ' done' : ''}" data-action="${actionBySlug[game.slug]}" data-level="${escapeHTML(levelFor(game.slug))}">
+        <span class="i">${gameIcon(game.slug)}</span>
+        <span class="t">${escapeHTML(game.title)}<small>${escapeHTML(sub)}</small></span>
+        <span class="tag">${escapeHTML(game.badges[0] || '')}</span>
+        <span class="st">${gameState(game)}</span>
+      </button>`;
+    };
 
     let bodyHTML = '';
 
     if (State.studentTab === 'dashboard') {
       const history = st.gameHistory || [];
-      const recent = history.slice(0, 4);
-      bodyHTML = `
-        <section class="student-home-hero">
+      const recent = history.slice(0, 3);
+      const unlockedAch = achievementProgress.unlocked.slice(0, 3);
+      const dotFilled = Math.round(probProg.totalPct / 10);
+      const dots = Array.from({ length: 10 }, (_, i) => `<i class="${i < dotFilled ? 'f' : ''}"></i>`).join('');
+      const isNewbie = history.length === 0 && !(Number(st.stats.xp) > 0);
+      const lastGame = history.find((item) => item && actionBySlug[item.gameSlug]);
+      const contSlug = lastGame ? lastGame.gameSlug : 'chem-problems';
+      const contGame = activeGames.find((game) => game.slug === contSlug) || activeGames[0];
+      const contIsProblems = contGame.slug === 'chem-problems';
+      const contAction = actionBySlug[contGame.slug] || 'launch-problems';
+      const contLevel = levelFor(contGame.slug);
+      const contNote = contIsProblems
+        ? `${probProg.totalSolved} из ${probProg.totalCount} решено · ${probProg.totalPct}%`
+        : lastGame
+          ? `${lastGame.accuracy || 0}% точности в прошлый раз · ${formatDateShort(lastGame.playedAt)}`
+          : 'первый запуск';
+      const restGames = activeGames.filter((game) => game.slug !== contGame.slug).slice(0, 5);
+
+      const startCard = `
+        <section class="qp-continue qp-start">
           <div>
-            <div class="student-home-kicker">${escapeHTML(gMeta.short)} · уровень ${levelMeta.level}</div>
-            <h1 class="welcome-title">Привет, ${escapeHTML(st.firstName)}!</h1>
-            <p class="welcome-note">Выберите одно действие — сайт сохранит ваш прогресс автоматически.</p>
+            <div class="k">С чего начать</div>
+            <h2>Первая задача — за две минуты</h2>
+            <p>28 задач с проверкой и разбором: одна решённая задача открывает первое достижение, а прогресс сохраняется само.</p>
           </div>
-          <div class="student-level-box">
-            <div class="student-level-number">${levelMeta.level}</div>
-            <div><b>${escapeHTML(rank.title)}</b><span>${st.stats.xp || 0} XP · ${levelMeta.current}/100 до следующего уровня</span></div>
+          <div class="qp-go qp-go-row">
+            <button type="button" class="btn btn-primary" data-action="launch-problems">Решать задачу →</button>
+            <button type="button" class="btn" data-action="switch-student-tab" data-tab="games">Выбрать игру</button>
           </div>
-          <div class="student-xp-bar"><div style="width:${xpPct}%;"></div></div>
+        </section>`;
+
+      const continueCard = `
+        <section class="qp-continue">
+          <div>
+            <div class="k">Продолжить</div>
+            <h2>${escapeHTML(contGame.title)}</h2>
+            <p>${escapeHTML(contNote)}</p>
+            ${contIsProblems ? `<div class="qp-dots">${dots}</div>` : ''}
+          </div>
+          <div class="qp-go"><button type="button" class="btn btn-primary" data-action="${contAction}" data-level="${escapeHTML(contLevel)}">${contIsProblems ? 'Решать →' : 'Продолжить →'}</button></div>
+        </section>`;
+
+      bodyHTML = `
+        <section class="qp-hi">
+          <div class="kicker">${escapeHTML(gMeta.short)} · уровень ${levelMeta.level} · ${escapeHTML(rank.title)}</div>
+          <h1>${escapeHTML(st.firstName)}, продолжим?</h1>
+          <p>Решено ${probProg.totalSolved} из ${probProg.totalCount} задач, открыто ${achievementProgress.unlocked.length} из ${achievementProgress.list.length} достижений. Ниже — то, что стоит открыть первым.</p>
         </section>
 
-        <section class="quick-actions" aria-label="Быстрые действия">
-          <button type="button" class="quick-action quick-action-primary" data-action="switch-student-tab" data-tab="games"><span class="quick-action-icon">🎮</span><span><b>Начать игру</b><small>Тренажёры и новые лаборатории</small></span><strong>→</strong></button>
-          <button type="button" class="quick-action" data-action="switch-student-tab" data-tab="achievements"><span class="quick-action-icon">🏆</span><span><b>Мой прогресс</b><small>${achievementProgress.unlocked.length} из ${achievementProgress.list.length} достижений · уровень ${levelMeta.level}</small></span><strong>→</strong></button>
-          <button type="button" class="quick-action" data-action="switch-student-tab" data-tab="materials"><span class="quick-action-icon">📚</span><span><b>Материалы</b><small>${State.materials.length} конспектов и файлов</small></span><strong>→</strong></button>
+        ${isNewbie ? startCard : continueCard}
+
+        <section class="qp-levels">
+          <button type="button" class="qp-lv ${st.gradeKey === 'oge' ? 'current' : ''}" data-action="change-student-grade" data-grade="oge">
+            <span class="n">8–9 класс</span><span class="c">${countFor('oge')} игр · ОГЭ</span><span class="g">Открыть игры →</span>
+          </button>
+          <button type="button" class="qp-lv ${st.gradeKey === 'org10' ? 'current' : ''}" data-action="change-student-grade" data-grade="org10">
+            <span class="n">10 класс</span><span class="c">${countFor('org10')} игры · органика</span><span class="g">Изомеры, органика →</span>
+          </button>
+          <button type="button" class="qp-lv ${st.gradeKey === 'ege' ? 'current' : ''}" data-action="change-student-grade" data-grade="ege">
+            <span class="n">11 класс</span><span class="c">${countFor('ege')} игр · ЕГЭ</span><span class="g">ЕГЭ-уровни →</span>
+          </button>
         </section>
 
-        <section class="compact-progress-grid">
-          <div class="compact-stat"><span>🎮 Игр сыграно</span><b>${st.stats.gamesPlayed || 0}</b><small>Побед: ${st.stats.wins || 0}</small></div>
-          <div class="compact-stat"><span>📐 Задач решено</span><b>${probProg.totalSolved}<em>/${probProg.totalCount}</em></b><div class="progress-track"><div class="progress-fill" style="width:${probProg.totalPct}%;"></div></div></div>
-          <div class="compact-stat"><span>🔬 Веществ освоено</span><b>${masteredInGrade}<em>/${gradePool.length}</em></b><div class="progress-track"><div class="progress-fill" style="width:${masteredPct}%;"></div></div></div>
-          <div class="compact-stat"><span>🏆 Достижения</span><b>${achievementProgress.unlocked.length}<em>/${achievementProgress.list.length}</em></b><div class="progress-track"><div class="progress-fill" style="width:${achievementProgress.list.length ? Math.round(achievementProgress.unlocked.length / achievementProgress.list.length * 100) : 0}%;"></div></div></div>
+        <div class="qp-sec"><h2>Ещё игры</h2><button type="button" data-action="switch-student-tab" data-tab="games">Все ${activeGames.length} →</button></div>
+        <section class="qp-list">${restGames.map((game) => gameRow(game)).join('')}</section>
+
+        <section class="qp-strip">
+          ${unlockedAch.length ? unlockedAch.map((a) => `<span class="s"><i>${ICONS.check}</i>${escapeHTML(a.title)}</span>`).join('') : '<span class="s">Пока нет достижений — откройте любую игру</span>'}
+          <span class="more">${achievementProgress.unlocked.length} из ${achievementProgress.list.length} · <button type="button" data-action="switch-student-tab" data-tab="achievements">все</button></span>
         </section>
 
-        <section class="section-card compact-next-step">
-          <div><h2 class="section-title">Что потренировать сейчас?</h2><p>Для быстрого старта выберите игру. ОГЭ/ЕГЭ и органические режимы находятся внутри каталога.</p></div>
-          <div class="compact-game-buttons"><button type="button" class="btn btn-primary" data-action="launch-truth-lies" data-level="${st.gradeKey === 'ege' ? 'ege' : 'oge'}">⚡ Правда / Ложь</button><button type="button" class="btn" data-action="launch-problems">📐 Расчётные задачи</button><button type="button" class="btn" data-action="launch-isomer" data-level="${st.gradeKey === 'ege' ? 'ege' : 'org10'}">⌘ Изомерный детектив</button></div>
-        </section>
-
-        <section class="section-card compact-history">
-          <div class="section-header compact-section-header"><div><h2 class="section-title">Последняя активность</h2><p class="section-help">Последние результаты и начисленный XP.</p></div><button type="button" class="btn btn-sm" data-action="switch-student-tab" data-tab="games">Все игры →</button></div>
-          ${recent.length ? `<div class="compact-history-list">${recent.map((item) => `<div class="compact-history-row"><span class="compact-history-icon">${item.won ? '✓' : '•'}</span><div><b>${escapeHTML(item.gameTitle)}</b><small>${formatDateShort(item.playedAt)} · ${item.accuracy}% точности</small></div><strong>+${item.earnedXp || 0} XP</strong></div>`).join('')}</div>` : '<div class="empty-state">Пока нет завершённых игр. Начните с любого тренажёра.</div>'}
-        </section>
-
-        <section class="student-grade-switch section-card">
-          <div><b>Мой курс</b><span>Меняйте уровень подготовки, когда нужно.</span></div>
-          <div class="filter-pills">${['oge', 'org10', 'ege'].map((gk) => { const m = GRADE_META[gk]; return `<button type="button" class="pill-btn ${st.gradeKey === gk ? 'active' : ''}" data-action="change-student-grade" data-grade="${gk}">${escapeHTML(m.short)}</button>`; }).join('')}</div>
+        <div class="qp-sec"><h2>Последняя активность</h2><button type="button" data-action="switch-student-tab" data-tab="mistakes">Мои ошибки →</button></div>
+        <section class="qp-hist">
+          ${recent.length ? recent.map((item) => `<div class="row"><span class="ok">${item.won ? '✓' : '·'}</span><div><b>${escapeHTML(item.gameTitle)}</b><small>${formatDateShort(item.playedAt)} · ${item.accuracy}% точности</small></div><strong>+${item.earnedXp || 0} XP</strong></div>`).join('') : '<div class="empty-state">Пока нет завершённых игр. Начните с любого тренажёра.</div>'}
         </section>
       `;
     } else if (State.studentTab === 'games') {
@@ -1016,68 +1215,170 @@
         'chem-synthesis': 'launch-synthesis',
         'chem-craft': 'launch-craft',
         'chem-isomer-detective': 'launch-isomer',
-        'chem-organic-traffic': 'launch-traffic'
+        'chem-organic-life': 'launch-life'
       };
       const levelFor = (slug) => {
         if (slug === 'chem-truth-lies') return st.gradeKey === 'ege' ? 'ege' : 'oge';
         if (slug === 'chemical-domino') return st.gradeKey;
-        if (slug === 'chem-isomer-detective' || slug === 'chem-organic-traffic') return st.gradeKey === 'ege' ? 'ege' : 'org10';
+        if (slug === 'chem-isomer-detective' || slug === 'chem-organic-life') return st.gradeKey === 'ege' ? 'ege' : 'org10';
         return st.gradeKey === 'ege' ? 'ege' : 'oge';
       };
       bodyHTML = `
-        <div class="simple-section-intro"><div><div class="student-home-kicker">Каталог</div><h1>Выберите тренировку</h1><p>Короткие описания, один понятный вход в каждую игру. Результаты сохраняются в XP.</p></div><div class="catalog-count">${activeGames.length}<span>активных игр</span></div></div>
-        <div class="game-filter-note"><span>Ваш курс: <b>${escapeHTML(gMeta.short)}</b></span><span>Для новых органических игр доступны блоки 10 класса и ЕГЭ.</span></div>
-        <div class="games-grid simple-games-grid">
-          ${activeGames.map((game) => {
-            const action = actionBySlug[game.slug];
-            const level = levelFor(game.slug);
-            const label = game.slug === 'chem-problems' ? 'Открыть задачи' : game.slug === 'chem-classifier' ? 'Открыть классификатор' : game.slug === 'chemical-domino' ? 'Открыть домино' : 'Начать игру';
-            return `<article class="game-card simple-game-card"><div class="simple-game-top"><div class="game-icon">${game.icon}</div><span class="badge badge-all">${game.slug === 'chem-isomer-detective' || game.slug === 'chem-organic-traffic' ? 'Органика' : 'Сохранение XP'}</span></div><h2 class="game-title">${escapeHTML(game.title)}</h2><p class="game-desc">${escapeHTML(game.description)}</p><div class="simple-game-badges">${game.badges.slice(0, 3).map((badge) => `<span class="badge badge-all">${escapeHTML(badge)}</span>`).join('')}</div><button type="button" class="btn btn-primary btn-block" data-action="${action}" data-level="${escapeHTML(level)}" ${game.slug === 'chem-classifier' || game.slug === 'chem-problems' ? '' : ''}>${label} <span>→</span></button></article>`;
-          }).join('')}
+        <div class="qp-cat-head">
+          <div>
+            <div class="student-home-kicker">Каталог</div>
+            <h1>Все тренажёры</h1>
+            <p>${activeGames.length} игр: правила показываются до старта, разбор — после ответа. Результаты сохраняются в XP.</p>
+          </div>
         </div>
-        <div class="simple-upcoming-note"><b>Другие тренажёры появятся здесь позже.</b><span>Сейчас доступны только готовые игры — без лишних карточек и пустых разделов.</span></div>
+        <div class="qp-chips">
+          ${['oge', 'org10', 'ege'].map((gk) => `<button type="button" class="pill-btn ${st.gradeKey === gk ? 'active' : ''}" data-action="change-student-grade" data-grade="${gk}">${escapeHTML(GRADE_META[gk].short)}</button>`).join('')}
+        </div>
+        <section class="qp-list">${activeGames.map((game) => gameRow(game)).join('')}</section>
       `;
     } else if (State.studentTab === 'achievements') {
-      const achievementStats = achievementProgress.stats || {};
+      const astats = achievementProgress.stats || {};
       const unlockedSet = achievementProgress.unlockedSet;
+      const ctx = {
+        games: (astats.gameSlugs && astats.gameSlugs.size) || 0,
+        xp: Number(st.stats.xp) || 0,
+        solved: probProg.totalSolved,
+        mastered: masteredInGrade,
+        rounds: Number(st.stats.gamesPlayed) || (astats.history || []).length,
+        wins: Number(st.stats.wins) || 0
+      };
+      const goalOf = (id) => {
+        if (id === 'collector_3') return { have: ctx.games, need: 3 };
+        if (id === 'collector_4') return { have: ctx.games, need: 4 };
+        if (id === 'collector_7') return { have: ctx.games, need: 7 };
+        if (id === 'collector_8') return { have: ctx.games, need: 8 };
+        if (id === 'collector_9') return { have: ctx.games, need: 9 };
+        if (id === 'xp_100') return { have: ctx.xp, need: 100 };
+        if (id === 'xp_500') return { have: ctx.xp, need: 500 };
+        if (id === 'xp_1000') return { have: ctx.xp, need: 1000 };
+        if (id === 'problem_solver') return { have: ctx.solved, need: 5 };
+        if (id === 'problem_solver_10') return { have: ctx.solved, need: 10 };
+        if (id === 'substance_hunter') return { have: ctx.mastered, need: 20 };
+        if (id === 'substance_hunter_50') return { have: ctx.mastered, need: 50 };
+        if (id === 'three_rounds') return { have: ctx.rounds, need: 3 };
+        if (id === 'ten_rounds') return { have: ctx.rounds, need: 10 };
+        if (id === 'five_wins') return { have: ctx.wins, need: 5 };
+        if (id === 'ten_wins') return { have: ctx.wins, need: 10 };
+        return null;
+      };
+      const withGoal = achievementProgress.list.map((item) => {
+        const goal = goalOf(item.id);
+        const done = unlockedSet.has(item.id);
+        const pct = goal ? Math.min(100, Math.round((Math.min(goal.have, goal.need) / goal.need) * 100)) : (done ? 100 : 0);
+        return Object.assign({}, item, { done, goal, pct });
+      });
+      const nearest = withGoal
+        .filter((item) => !item.done && item.goal && item.goal.have > 0)
+        .sort((a, b) => b.pct - a.pct)
+        .slice(0, 3);
+      const categories = [];
+      withGoal.forEach((item) => {
+        const cat = item.category || 'Общее';
+        let bucket = categories.find((c) => c.name === cat);
+        if (!bucket) { bucket = { name: cat, items: [] }; categories.push(bucket); }
+        bucket.items.push(item);
+      });
+
       bodyHTML = `
-        <div class="section-header">
+        <div class="qp-cat-head">
           <div>
-            <h1 style="margin:0 0 4px; font-size:1.45rem;">🏆 Достижения ученика</h1>
-            <div style="color:var(--text-secondary); font-size:0.9rem;">Получайте ачивки за правильные ответы, новые игры, рекорды и накопленный опыт.</div>
+            <div class="student-home-kicker">Прогресс</div>
+            <h1>Достижения</h1>
+            <p>Открыто ${achievementProgress.unlocked.length} из ${achievementProgress.list.length}. Уровень ${levelMeta.level} · ${escapeHTML(rank.title)} · ${ctx.xp} XP.</p>
           </div>
-          <div class="badge badge-oge">${achievementProgress.unlocked.length} / ${achievementProgress.list.length} получено</div>
         </div>
+        <div class="bar"><i style="width:${xpPct}%"></i></div>
+        <div class="barcap"><span>${levelMeta.current} / 100 XP до уровня ${levelMeta.level + 1}</span><span>${xpPct}%</span></div>
 
-        <div class="section-card" style="border-color:rgba(132,204,22,0.36);">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:18px; flex-wrap:wrap;">
-            <div>
-              <div class="kpi-label">Текущий уровень</div>
-              <div style="font-size:2.2rem; font-weight:900; line-height:1.05; margin-top:4px;">Уровень ${levelMeta.level}</div>
-              <div style="color:var(--text-secondary); margin-top:7px;">${st.stats.xp || 0} XP всего · ${levelMeta.current} / 100 XP до уровня ${levelMeta.level + 1}</div>
+        ${nearest.length ? `<div class="qp-sec"><h2>Ближайшие цели</h2></div>
+        <section class="qp-near">
+          ${nearest.map((item) => `<div class="qp-near-item">
+            <div class="qp-near-top"><b>${escapeHTML(item.title)}</b><span>${item.goal.have} из ${item.goal.need}</span></div>
+            <div class="bar"><i style="width:${item.pct}%"></i></div>
+          </div>`).join('')}
+        </section>` : ''}
+
+        <div class="qp-sec"><h2>Все достижения</h2><span class="muted" style="font-size:.78rem">${achievementProgress.unlocked.length} / ${achievementProgress.list.length}</span></div>
+        ${categories.map((cat) => `
+          <div class="qp-ach-group">
+            <h3>${escapeHTML(cat.name)} <span>${cat.items.filter((i) => i.done).length}/${cat.items.length}</span></h3>
+            <div class="qp-ach-grid">
+              ${cat.items.map((item) => `<div class="qp-ach${item.done ? ' done' : ''}">
+                <div class="qp-ach-ic">${achIcon(item)}</div>
+                <div class="qp-ach-body">
+                  <b>${escapeHTML(item.title)}</b>
+                  <span>${escapeHTML(item.done ? 'Получено' : (item.goal ? item.goal.have + ' из ' + item.goal.need : item.hint))}</span>
+                  ${item.done ? '' : `<div class="bar"><i style="width:${item.pct}%"></i></div>`}
+                </div>
+              </div>`).join('')}
             </div>
-            <div style="font-size:2.5rem;">${escapeHTML(rank.title.split(' ')[0] || '🧪')}</div>
+          </div>`).join('')}
+      `;
+    } else if (State.studentTab === 'mistakes') {
+      const history = st.gameHistory || [];
+      const byGame = {};
+      history.forEach((item) => {
+        if (!item || !item.gameSlug) return;
+        const slug = item.gameSlug;
+        if (!byGame[slug]) byGame[slug] = { slug, rounds: 0, accSum: 0, best: 0, last: item.playedAt };
+        byGame[slug].rounds += 1;
+        byGame[slug].accSum += Number(item.accuracy) || 0;
+        byGame[slug].best = Math.max(byGame[slug].best, Number(item.accuracy) || 0);
+      });
+      const weakGames = Object.keys(byGame)
+        .map((slug) => {
+          const g = byGame[slug];
+          const game = activeGames.find((item) => item.slug === slug);
+          return Object.assign({}, g, {
+            title: game ? game.title : slug,
+            avg: Math.round(g.accSum / Math.max(1, g.rounds))
+          });
+        })
+        .sort((a, b) => a.avg - b.avg)
+        .filter((g) => g.avg < 80)
+        .slice(0, 4);
+
+      const solvedSet = new Set(st.stats.masteredSubstances || []);
+      const unsolvedProblems = PROBLEMS_LIST.filter((p) => !solvedSet.has(p.id));
+      const localMistakes = getLocalMistakes();
+
+      bodyHTML = `
+        <div class="qp-cat-head">
+          <div>
+            <div class="student-home-kicker">Разбор полётов</div>
+            <h1>Мои ошибки</h1>
+            <p>Что стоит повторить: слабые игры по точности, нерешённые задачи и вещества, на которых вы спотыкались в тренажёрах.</p>
           </div>
-          <div class="progress-track" style="height:10px; margin-top:18px;"><div class="progress-fill" style="width:${xpPct}%; background:linear-gradient(90deg,#84cc16,#facc15);"></div></div>
-          <div style="display:flex; justify-content:space-between; gap:10px; color:var(--text-secondary); font-size:0.78rem; margin-top:7px;"><span>Уровень ${levelMeta.level}</span><span>${xpPct}%</span><span>Уровень ${levelMeta.level + 1}</span></div>
         </div>
 
-        <div class="achievement-grid" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px;">
-          ${achievementProgress.list.map((item) => {
-            const done = unlockedSet.has(item.id);
-            let hint = item.hint;
-            if (item.id === 'problem_solver') hint = `Решено задач: ${achievementStats.problemCount || 0} из 5`;
-            if (item.id === 'substance_hunter') hint = `Освоено веществ: ${achievementStats.compoundCount || 0} из 20`;
-            if (item.id === 'xp_100') hint = `Опыт: ${st.stats.xp || 0} из 100 XP`;
-            if (item.id === 'xp_500') hint = `Опыт: ${st.stats.xp || 0} из 500 XP`;
-            return `<article style="padding:16px; border-radius:14px; border:1px solid ${done ? 'rgba(132,204,22,0.42)' : 'var(--border-strong)'}; background:${done ? 'linear-gradient(145deg,rgba(132,204,22,0.12),var(--bg-elevated))' : 'var(--bg-elevated)'}; opacity:${done ? '1' : '0.7'};">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;"><div style="font-size:2rem; filter:${done ? 'none' : 'grayscale(1)'};">${item.icon}</div><span class="badge ${done ? 'badge-oge' : 'badge-all'}">${done ? '✓ Получено' : '🔒 Не получено'}</span></div>
-              <h3 style="margin:10px 0 4px; font-size:1rem;">${escapeHTML(item.title)}</h3>
-              <p style="font-size:0.82rem; color:var(--text-secondary); min-height:38px;">${escapeHTML(item.description)}</p>
-              <div style="font-size:0.74rem; color:${done ? '#bef264' : 'var(--text-secondary)'}; margin-top:10px;">${escapeHTML(done ? 'Достижение открыто!' : hint)}</div>
-            </article>`;
-          }).join('')}
-        </div>
+        <div class="qp-sec"><h2>Слабые места по играм</h2></div>
+        ${weakGames.length ? `<section class="qp-weak">
+          ${weakGames.map((g) => `<div class="qp-weak-item">
+            <div class="qp-weak-top"><b>${escapeHTML(g.title)}</b><span>${g.avg}% · ${g.rounds} ${g.rounds === 1 ? 'раунд' : 'раундов'}</span></div>
+            <div class="bar"><i style="width:${g.avg}%"></i></div>
+          </div>`).join('')}
+        </section>` : `<div class="empty-state">${Object.keys(byGame).length ? 'Все игры проходят с точностью 80% и выше — так держать.' : 'Пока нет сыгранных раундов — точность появится после первой игры.'}</div>`}
+
+        <div class="qp-sec"><h2>Нерешённые задачи</h2><span class="muted" style="font-size:.78rem">${unsolvedProblems.length} из ${PROBLEMS_LIST.length}</span></div>
+        ${unsolvedProblems.length ? `<section class="qp-list">
+          ${unsolvedProblems.slice(0, 6).map((p) => `<button type="button" class="qp-row" data-action="launch-problems">
+            <span class="i">№${p.num}</span>
+            <span class="t">${escapeHTML(p.text.slice(0, 80))}${p.text.length > 80 ? '…' : ''}<small>${p.level === 'easy' ? 'лёгкая' : 'среднетяжёлая'} · ${p.fields.length} ${p.fields.length === 1 ? 'поле' : 'поля'}</small></span>
+            <span class="tag">${p.level === 'easy' ? 'лёгкий' : 'средний'}</span>
+            <span class="st">решать →</span>
+          </button>`).join('')}
+        </section>` : '<div class="empty-state">Все задачи решены — отличная работа.</div>'}
+
+        <div class="qp-sec"><h2>Вещества для повторения</h2></div>
+        ${localMistakes.length ? localMistakes.map((group) => `<div class="qp-mist-group">
+          <h3>${escapeHTML(group.title)} <span>${group.items.length}</span></h3>
+          <div class="qp-chips">${group.items.slice(0, 12).map((name) => `<span class="tag">${escapeHTML(name)}</span>`).join('')}</div>
+        </div>`).join('') : '<div class="empty-state">Ошибок из ХимВордла, Синтеза и Крафта пока нет. Они появятся здесь автоматически.</div>'}
       `;
     } else if (State.studentTab === 'materials') {
       const targetGrade = State.matFilterGrade === 'mine' ? st.gradeKey : State.matFilterGrade;
@@ -1094,7 +1395,7 @@
       bodyHTML = `
         <div class="section-header">
           <div>
-            <h1 style="margin:0 0 4px; font-size:1.45rem;">📚 Справочные материалы и конспекты</h1>
+            <h1 style="margin:0 0 4px; font-size:1.45rem;">${ICONS.book}<span>Справочные материалы и конспекты</span></h1>
             <div style="color:var(--text-secondary); font-size:0.9rem;">Памятки, таблицы и файлы для скачивания, опубликованные вашим преподавателем.</div>
           </div>
         </div>
@@ -1109,7 +1410,7 @@
             <button type="button" class="pill-btn ${State.matFilterGrade === 'org10' ? 'active' : ''}" data-action="set-mat-grade" data-grade="org10">10 Органика</button>
             <button type="button" class="pill-btn ${State.matFilterGrade === 'ege' ? 'active' : ''}" data-action="set-mat-grade" data-grade="ege">11 ЕГЭ</button>
           </div>
-          <input class="form-input" id="mat-search-input" type="search" value="${escapeHTML(State.matSearch)}" placeholder="🔍 Поиск по конспектам..." style="max-width:280px;" />
+          <input class="form-input" id="mat-search-input" type="search" value="${escapeHTML(State.matSearch)}" placeholder="Поиск по конспектам..." style="max-width:280px;" />
         </div>
 
         ${
@@ -1133,7 +1434,7 @@
                           ${
                             m.attachment
                               ? `<div style="margin-top:10px;">
-                                  <span class="file-attachment-chip">📎 ${escapeHTML(m.attachment.originalName)} (${formatBytes(
+                                  <span class="file-attachment-chip">${ICONS.file} ${escapeHTML(m.attachment.originalName)} (${formatBytes(
                                   m.attachment.sizeBytes
                                 )})</span>
                                 </div>`
@@ -1142,13 +1443,13 @@
                         </div>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
                           <button type="button" class="btn btn-primary btn-sm" data-action="open-material" data-id="${escapeHTML(m.id)}">
-                            📖 Открыть материал
+                            ${ICONS.book}<span>Открыть материал</span>
                           </button>
                           ${
                             m.attachment
                               ? `<a class="btn btn-sm" href="${escapeHTML(m.attachment.url)}" download="${escapeHTML(
                                   m.attachment.originalName
-                                )}" target="_blank" rel="noopener">📥 Скачать файл</a>`
+                                )}" target="_blank" rel="noopener">${ICONS.download}<span>Скачать файл</span></a>`
                               : ''
                           }
                         </div>
@@ -1176,7 +1477,7 @@
       bodyHTML = `
         <div class="section-header">
           <div>
-            <h1 style="margin:0 0 4px; font-size:1.45rem;">🧪 Интерактивный справочник (126 тривиальных названий)</h1>
+            <h1 style="margin:0 0 4px; font-size:1.45rem;">${ICONS.flask}<span>Интерактивный справочник: 126 тривиальных названий</span></h1>
             <div style="color:var(--text-secondary); font-size:0.9rem;">Зелёной рамкой отмечены вещества, которые вы уже отработали в партиях «Химического домино».</div>
           </div>
         </div>
@@ -1193,7 +1494,7 @@
             <button type="button" class="pill-btn ${State.dirFilterStatus === 'mastered' ? 'active' : ''}" data-action="set-dir-status" data-status="mastered">✓ Изучено (${masteredSet.size})</button>
             <button type="button" class="pill-btn ${State.dirFilterStatus === 'unseen' ? 'active' : ''}" data-action="set-dir-status" data-status="unseen">Новые</button>
           </div>
-          <input class="form-input" id="dir-search-input" type="search" value="${escapeHTML(State.dirSearch)}" placeholder="🔍 Название или формула..." style="max-width:250px;" />
+          <input class="form-input" id="dir-search-input" type="search" value="${escapeHTML(State.dirSearch)}" placeholder="Название или формула..." style="max-width:250px;" />
         </div>
 
         <div class="substances-grid">
@@ -1212,7 +1513,7 @@
                   <div style="margin-top:6px; font-size:0.74rem; font-weight:700; color:${
                     isM ? 'var(--accent-emerald)' : 'var(--text-muted)'
                   };">
-                    ${isM ? '✓ Отработано в игре' : '○ Ещё не встречалось в партиях'}
+                    ${isM ? 'Отработано в игре' : '○ Ещё не встречалось в партиях'}
                   </div>
                 </div>
               `;
@@ -1229,7 +1530,6 @@
       </main>
     `;
   }
-
   // ==================== ПАНЕЛЬ РЕПЕТИТОРА ====================
   function renderTeacherPanel() {
     const ov = State.teacherOverview || { students: [], materials: State.materials, settings: State.settings };
@@ -1251,13 +1551,13 @@
     const navHTML = `
       <nav class="cabinet-nav">
         <button type="button" class="nav-tab ${State.teacherTab === 'students' ? 'active' : ''}" data-action="switch-teacher-tab" data-tab="students">
-          👩‍🎓 Ученики и результаты (${students.length})
+          ${ICONS.users}<span>Ученики и результаты (${students.length})</span>
         </button>
         <button type="button" class="nav-tab ${State.teacherTab === 'materials' ? 'active' : ''}" data-action="switch-teacher-tab" data-tab="materials">
-          📂 Справочные материалы и загрузка (${materials.length})
+          ${ICONS.inbox}<span>Справочные материалы и загрузка (${materials.length})</span>
         </button>
         <button type="button" class="nav-tab ${State.teacherTab === 'settings' ? 'active' : ''}" data-action="switch-teacher-tab" data-tab="settings">
-          ⚙️ Настройки сайта и пароля
+          ${ICONS.settings}<span>Настройки сайта и пароля</span>
         </button>
       </nav>
     `;
@@ -1299,76 +1599,49 @@
 
         <div class="section-card">
           <div class="section-header">
-            <h2 class="section-title">👩‍🎓 Список учеников и статистика подготовки</h2>
+            <h2 class="section-title">${ICONS.users}<span>Список учеников и статистика подготовки</span></h2>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <input class="form-input" id="teacher-student-search" type="search" value="${escapeHTML(
                 State.teacherStudentSearch
-              )}" placeholder="🔍 Имя или фамилия..." style="max-width:240px;" />
-              <button type="button" class="btn btn-sm" data-action="refresh-teacher">🔄 Обновить</button>
+              )}" placeholder="Имя или фамилия..." style="max-width:240px;" />
+              <button type="button" class="btn btn-sm" data-action="refresh-teacher">${ICONS.refresh}<span>Обновить</span></button>
             </div>
           </div>
 
           ${
             filteredStudents.length === 0
-              ? `<div style="padding:22px; text-align:center; color:var(--text-secondary);">
-                  Пока ни один ученик не зарегистрировался (или не найден по запросу). Как только ученик введёт Имя и Фамилию на главной странице, он сразу появится в этой таблице.
+              ? `<div class="empty-state">
+                  Пока ни один ученик не зарегистрировался (или не найден по запросу). Как только ученик введёт Имя и Фамилию на главной странице, он сразу появится в этом списке.
                 </div>`
-              : `<div class="table-wrap">
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th>Ученик (Имя Фамилия)</th>
-                        <th>Класс</th>
-                        <th>Партий / Побед</th>
-                        <th>Задачи</th>
-                        <th>Правда / Ложь</th>
-                        <th>Новые игры</th>
-                        <th>Точность</th>
-                        <th>Изучено веществ</th>
-                        <th>Опыт</th>
-                        <th>Последний визит</th>
-                        <th>Действия</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${filteredStudents
-                        .map((st) => {
-                          const gm = GRADE_META[st.gradeKey] || GRADE_META.oge;
-                          const compSet = getMasteredCompoundsSet(st.stats.masteredSubstances);
-                          const pp = getProblemsProgress(st.stats.masteredSubstances);
-                          const tp = getTruthLiesStats(st);
-                          const advancedRounds = (st.gameHistory || []).filter((game) => ['chem-wordle', 'chem-synthesis', 'chem-craft'].includes(game.gameSlug)).length;
-                          return `
-                            <tr>
-                              <td><b>${escapeHTML(st.firstName)} ${escapeHTML(st.lastName)}</b></td>
-                              <td><span class="badge ${gm.badgeClass}">${escapeHTML(gm.short)}</span></td>
-                              <td>${st.stats.gamesPlayed || 0} / <b>${st.stats.wins || 0}</b></td>
-                              <td><b>${pp.totalSolved} из ${pp.totalCount}</b> <span style="font-size:0.76rem; color:var(--text-secondary);">(Л:${pp.easySolved}/${pp.easyTotal} · С:${pp.medSolved}/${pp.medTotal})</span></td>
-                              <td><b>${tp.totalRounds}</b> раундов <span style="font-size:0.76rem; color:var(--text-secondary);">(ОГЭ: ${tp.oge.best || '—'}${tp.oge.best ? '%' : ''} · ЕГЭ: ${tp.ege.best || '—'}${tp.ege.best ? '%' : ''})</span></td>
-                              <td><b>${advancedRounds}</b> раундов <span style="font-size:0.76rem; color:var(--text-secondary);">ХимВордл · Синтез · Крафт</span></td>
-                              <td>${st.stats.gamesPlayed ? st.stats.avgAccuracy + '%' : '—'}</td>
-                              <td>${compSet.size} из 126</td>
-                              <td>${st.stats.xp || 0} XP</td>
-                              <td>${escapeHTML(formatDateShort(st.lastSeenAt))}</td>
-                              <td>
-                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                                  <button type="button" class="btn btn-sm" data-action="view-student-detail" data-id="${escapeHTML(st.id)}">
-                                    📊 Игры
-                                  </button>
-                                  <button type="button" class="btn btn-sm" data-action="open-reset-pass" data-id="${escapeHTML(st.id)}">
-                                    🔑 Пароль
-                                  </button>
-                                  <button type="button" class="btn btn-sm btn-danger" data-action="open-delete-student" data-id="${escapeHTML(st.id)}">
-                                    🗑
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          `;
-                        })
-                        .join('')}
-                    </tbody>
-                  </table>
+              : `<div class="qp-students">
+                  ${filteredStudents
+                    .map((st) => {
+                      const gm = GRADE_META[st.gradeKey] || GRADE_META.oge;
+                      const compSet = getMasteredCompoundsSet(st.stats.masteredSubstances);
+                      const pp = getProblemsProgress(st.stats.masteredSubstances);
+                      const stRounds = (st.gameHistory || []).length;
+                      return `
+                        <div class="qp-student">
+                          <div class="qp-student-main">
+                            <div class="qp-student-name">${escapeHTML(st.firstName)} ${escapeHTML(st.lastName)} <span class="badge ${gm.badgeClass}">${escapeHTML(gm.short)}</span></div>
+                            <div class="qp-student-sub">${st.stats.xp || 0} XP · ${stRounds} результатов · визит ${escapeHTML(formatDateShort(st.lastSeenAt))}</div>
+                          </div>
+                          <div class="qp-student-kpis">
+                            <div><b>${st.stats.gamesPlayed || 0}</b><span>партий</span></div>
+                            <div><b>${st.stats.wins || 0}</b><span>побед</span></div>
+                            <div><b>${st.stats.gamesPlayed ? (st.stats.avgAccuracy || 0) + '%' : '—'}</b><span>точность</span></div>
+                            <div><b>${pp.totalSolved}<em>/${pp.totalCount}</em></b><span>задачи</span></div>
+                            <div><b>${compSet.size}</b><span>веществ</span></div>
+                          </div>
+                          <div class="qp-student-actions">
+                            <button type="button" class="btn btn-sm" data-action="view-student-detail" data-id="${escapeHTML(st.id)}">Игры</button>
+                            <button type="button" class="btn btn-sm" data-action="open-reset-pass" data-id="${escapeHTML(st.id)}">Пароль</button>
+                            <button type="button" class="btn btn-sm btn-danger" data-action="open-delete-student" data-id="${escapeHTML(st.id)}">Удалить</button>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
                 </div>`
           }
         </div>
@@ -1377,7 +1650,7 @@
       bodyHTML = `
         ${alertHTML}
         <div class="section-card">
-          <h2 class="section-title" style="margin-bottom:6px;">➕ Добавить новый конспект или загрузить файл</h2>
+          <h2 class="section-title" style="margin-bottom:6px;">${ICONS.plus}<span>Добавить новый конспект или загрузить файл</span></h2>
           <p style="margin:0 0 18px; font-size:0.86rem; color:var(--text-secondary);">
             Вы можете написать текстовую заметку, прикрепить файл (<b>PDF, DOCX, PPTX, XLSX, изображение</b> до 20 МБ) или совместить оба варианта. Материал сразу появится в личных кабинетах учеников выбранного класса.
           </p>
@@ -1421,25 +1694,25 @@
                 <input id="mat-file-input" type="file" style="display:none;" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,.txt,.csv,.zip" />
                 ${
                   State.pendingUpload
-                    ? `<b>📎 Выбран файл: ${escapeHTML(State.pendingUpload.name)}</b> (${formatBytes(State.pendingUpload.size)})`
+                    ? `<b>${ICONS.file} Выбран файл: ${escapeHTML(State.pendingUpload.name)}</b> (${formatBytes(State.pendingUpload.size)})`
                     : `<span>Нажмите здесь, чтобы выбрать файл на компьютере или телефоне</span>`
                 }
               </label>
               ${
                 State.pendingUpload
-                  ? `<div style="margin-top:6px;"><button type="button" class="btn btn-sm" data-action="clear-upload">✕ Убрать прикреплённый файл</button></div>`
+                  ? `<div style="margin-top:6px;"><button type="button" class="btn btn-sm" data-action="clear-upload">${ICONS.close} Убрать прикреплённый файл</button></div>`
                   : ''
               }
             </div>
 
             <button type="button" class="btn btn-primary btn-lg" data-action="submit-material">
-              📤 Опубликовать материал для учеников
+              ${ICONS.upload}<span>Опубликовать материал для учеников</span>
             </button>
           </form>
         </div>
 
         <div class="section-card">
-          <h2 class="section-title" style="margin-bottom:14px;">📚 Опубликованные материалы (${materials.length})</h2>
+          <h2 class="section-title" style="margin-bottom:14px;">${ICONS.book}<span>Опубликованные материалы (${materials.length})</h2>
           <div class="materials-grid">
             ${materials
               .map((m) => {
@@ -1455,15 +1728,15 @@
                       <p class="material-summary">${escapeHTML(m.summary || '')}</p>
                       ${
                         m.attachment
-                          ? `<div style="margin-top:8px;"><span class="file-attachment-chip">📎 ${escapeHTML(
+                          ? `<div style="margin-top:8px;"><span class="file-attachment-chip">${ICONS.file} ${escapeHTML(
                               m.attachment.originalName
                             )} (${formatBytes(m.attachment.sizeBytes)})</span></div>`
                           : ''
                       }
                     </div>
                     <div style="display:flex; justify-content:space-between; gap:8px;">
-                      <button type="button" class="btn btn-sm" data-action="open-material" data-id="${escapeHTML(m.id)}">👁 Просмотр</button>
-                      <button type="button" class="btn btn-sm btn-danger" data-action="delete-material" data-id="${escapeHTML(m.id)}">🗑 Удалить</button>
+                      <button type="button" class="btn btn-sm" data-action="open-material" data-id="${escapeHTML(m.id)}">${ICONS.eye}<span>Просмотр</span></button>
+                      <button type="button" class="btn btn-sm btn-danger" data-action="delete-material" data-id="${escapeHTML(m.id)}">${ICONS.trash}<span>Удалить</span></button>
                     </div>
                   </article>
                 `;
@@ -1477,7 +1750,7 @@
       bodyHTML = `
         ${alertHTML}
         <div class="section-card" style="max-width:760px;">
-          <h2 class="section-title" style="margin-bottom:6px;">⚙️ Настройка названия школы, контактов и пароля</h2>
+          <h2 class="section-title" style="margin-bottom:6px;">${ICONS.settings}<span>Настройка названия школы, контактов и пароля</span></h2>
           <p style="margin:0 0 18px; font-size:0.86rem; color:var(--text-secondary);">
             Укажите ваше имя, название курса, объявление для учеников и при необходимости смените пароль преподавателя.
           </p>
@@ -1515,7 +1788,7 @@
             </div>
 
             <button type="button" class="btn btn-primary btn-lg" data-action="save-settings">
-              💾 Сохранить настройки портала
+              ${ICONS.save}<span>Сохранить настройки портала</span>
             </button>
           </form>
         </div>
@@ -1529,7 +1802,6 @@
       </main>
     `;
   }
-
   // ==================== МОДАЛЬНЫЕ ОКНА ====================
   function renderModal() {
     if (!State.modal) return '';
@@ -1546,19 +1818,19 @@
                 <span class="badge ${gm.badgeClass}">${escapeHTML(gm.short)}</span>
                 <h2 style="margin:6px 0 0; font-size:1.2rem;">${escapeHTML(m.title)}</h2>
               </div>
-              <button type="button" class="btn btn-icon" data-action="close-modal">✕</button>
+              <button type="button" class="btn btn-icon" data-action="close-modal" aria-label="Закрыть">${ICONS.close}</button>
             </div>
             <div class="modal-body">
               ${
                 m.attachment
                   ? `<div style="margin-bottom:16px; padding:14px; border-radius:12px; background:var(--bg-elevated); border:1px solid var(--border-strong); display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
                       <div>
-                        <div style="font-weight:700;">📎 Прикреплённый файл: ${escapeHTML(m.attachment.originalName)}</div>
+                        <div style="font-weight:700;">${ICONS.file} Прикреплённый файл: ${escapeHTML(m.attachment.originalName)}</div>
                         <div style="font-size:0.8rem; color:var(--text-secondary);">Размер: ${formatBytes(m.attachment.sizeBytes)}</div>
                       </div>
                       <a class="btn btn-primary btn-sm" href="${escapeHTML(m.attachment.url)}" download="${escapeHTML(
                       m.attachment.originalName
-                    )}" target="_blank" rel="noopener">📥 Скачать / Открыть</a>
+                    )}" target="_blank" rel="noopener">${ICONS.download}<span>Скачать / Открыть</span></a>
                     </div>`
                   : ''
               }
@@ -1583,12 +1855,13 @@
       const ws = getGameStats(st, 'chem-wordle', { oge: WORDLE_LIST.filter((x) => x.level === 'oge').length || 50, ege: WORDLE_LIST.filter((x) => x.level === 'ege').length || 60 });
       const ss = getGameStats(st, 'chem-synthesis', { oge: SYNTHESIS_LIST.filter((x) => x.level === 'oge').length || 24, ege: SYNTHESIS_LIST.filter((x) => x.level === 'ege').length || 30 });
       const cs = getGameStats(st, 'chem-craft', { oge: CRAFT_LIST.filter((x) => x.level === 'oge').length || 16, ege: CRAFT_LIST.filter((x) => x.level === 'ege').length || 24 });
+      const ls = getGameStats(st, 'chem-organic-life', { org10: LIFE_LIST.filter((x) => x.level === 'org10').length || 14, ege: LIFE_LIST.filter((x) => x.level === 'ege').length || 14 });
       return `
         <div class="modal-backdrop" data-action="backdrop-close">
           <div class="modal-window">
             <div class="modal-head">
-              <h2 style="margin:0; font-size:1.2rem;">📊 История игр: ${escapeHTML(st.firstName)} ${escapeHTML(st.lastName)}</h2>
-              <button type="button" class="btn btn-icon" data-action="close-modal">✕</button>
+              <h2 style="margin:0; font-size:1.2rem;">${ICONS.chart} История игр: ${escapeHTML(st.firstName)} ${escapeHTML(st.lastName)}</h2>
+              <button type="button" class="btn btn-icon" data-action="close-modal" aria-label="Закрыть">${ICONS.close}</button>
             </div>
             <div class="modal-body">
               <p style="margin-top:0; color:var(--text-secondary);">
@@ -1597,15 +1870,15 @@
       }%</b> · Изучено веществ: <b>${compSet.size} из 126</b>
               </p>
               <div style="margin-bottom:10px; padding:12px 14px; border-radius:10px; background:var(--bg-elevated); border:1px solid var(--border-strong); font-size:0.86rem;">
-                <b>📐 Расчётные задачи:</b> решено <b>${pp.totalSolved} из ${pp.totalCount}</b>
-                (🟢 Лёгкий: <b>${pp.easySolved}/${pp.easyTotal}</b> · 🟠 Среднетяжёлый: <b>${pp.medSolved}/${pp.medTotal}</b>)
+                <b>${ICONS.ruler} Расчётные задачи:</b> решено <b>${pp.totalSolved} из ${pp.totalCount}</b>
+                (лёгкий: <b>${pp.easySolved}/${pp.easyTotal}</b> · среднетяжёлый: <b>${pp.medSolved}/${pp.medTotal}</b>)
               </div>
               <div style="margin-bottom:10px; padding:12px 14px; border-radius:10px; background:var(--bg-elevated); border:1px solid var(--border-strong); font-size:0.86rem;">
-                <b>⚡ Правда / Ложь:</b> в последней истории <b>${tp.totalRounds}</b> раундов
+                <b>${ICONS.bolt} Правда / Ложь:</b> в последней истории <b>${tp.totalRounds}</b> раундов
                 (ОГЭ: лучший результат <b>${tp.oge.best ? tp.oge.best + '%' : '—'}</b> · ЕГЭ: <b>${tp.ege.best ? tp.ege.best + '%' : '—'}</b>)
               </div>
               <div style="margin-bottom:14px; padding:12px 14px; border-radius:10px; background:var(--bg-elevated); border:1px solid var(--border-strong); font-size:0.86rem;">
-                <b>🧬 Новые лаборатории:</b> ХимВордл <b>${ws.totalRounds}</b> · Слепой синтез <b>${ss.totalRounds}</b> · Крафт <b>${cs.totalRounds}</b> раундов
+                <b>${ICONS.dna} Новые лаборатории:</b> ХимВордл <b>${ws.totalRounds}</b> · Слепой синтез <b>${ss.totalRounds}</b> · Крафт <b>${cs.totalRounds}</b> · Органика в жизни <b>${ls.totalRounds}</b> раундов
                 <span style="color:var(--text-secondary);">(лучшие результаты по ОГЭ/ЕГЭ отображаются внутри карточек игр)</span>
               </div>
               ${
@@ -1632,7 +1905,7 @@
                                   <td>${escapeHTML(formatDateShort(h.playedAt))}</td>
                                   <td>${escapeHTML(h.gameTitle)}</td>
                                   <td>${escapeHTML(gm.short)}</td>
-                                  <td>${h.won ? '🏆 Победа' : '🐟 Рыба'}</td>
+                                  <td>${h.won ? ICONS.trophy + ' Победа' : ICONS.fish + ' Рыба'}</td>
                                   <td>${h.movesPlayed}</td>
                                   <td><b>${h.accuracy}%</b></td>
                                 </tr>
@@ -1658,8 +1931,8 @@
         <div class="modal-backdrop" data-action="backdrop-close">
           <div class="modal-window" style="max-width:440px;">
             <div class="modal-head">
-              <h2 style="margin:0; font-size:1.15rem;">🔑 Новый пароль для ученика</h2>
-              <button type="button" class="btn btn-icon" data-action="close-modal">✕</button>
+              <h2 style="margin:0; font-size:1.15rem;">${ICONS.key}<span>Новый пароль для ученика</span></h2>
+              <button type="button" class="btn btn-icon" data-action="close-modal" aria-label="Закрыть">${ICONS.close}</button>
             </div>
             <div class="modal-body">
               <p style="margin-top:0;">Ученик: <b>${escapeHTML(st.firstName)} ${escapeHTML(st.lastName)}</b></p>
@@ -1683,8 +1956,8 @@
         <div class="modal-backdrop" data-action="backdrop-close">
           <div class="modal-window" style="max-width:440px;">
             <div class="modal-head">
-              <h2 style="margin:0; font-size:1.15rem;">🗑 Удалить профиль ученика?</h2>
-              <button type="button" class="btn btn-icon" data-action="close-modal">✕</button>
+              <h2 style="margin:0; font-size:1.15rem;">${ICONS.trash}<span>Удалить</span> профиль ученика?</h2>
+              <button type="button" class="btn btn-icon" data-action="close-modal" aria-label="Закрыть">${ICONS.close}</button>
             </div>
             <div class="modal-body">
               <p style="margin:0;">Вы действительно хотите удалить кабинет <b>${escapeHTML(st.firstName)} ${escapeHTML(
@@ -1702,7 +1975,6 @@
 
     return '';
   }
-
   // ==================== ГЛАВНЫЙ РЕНДЕР ====================
   function render(opts) {
     const root = document.getElementById('portal-root');
@@ -1739,7 +2011,7 @@
 
     const cloudHintHTML = State.offlineDemoMode
       ? `<div style="background:var(--accent-indigo-soft); border-bottom:1px solid var(--border-subtle); padding:9px 18px; text-align:center; font-size:0.82rem; color:var(--text-primary);">
-          ☁️ <b>Остался 1 шаг для подключения облачной базы:</b> вставьте ваши <code>url</code> и <code>key</code> из Supabase в файл <code>supabase-config.js</code> (сейчас сайт открыт в локальном демо-режиме).
+          ${ICONS.cloud} <b>Остался 1 шаг для подключения облачной базы:</b> вставьте ваши <code>url</code> и <code>key</code> из Supabase в файл <code>supabase-config.js</code> (сейчас сайт открыт в локальном демо-режиме).
         </div>`
       : '';
 
@@ -1754,7 +2026,6 @@
       }
     }
   }
-
   // ==================== ОБРАБОТЧИКИ ДЕЙСТВИЙ ====================
   async function handleRegister() {
     const fnEl = document.getElementById('reg-first-name');
@@ -1938,7 +2209,7 @@
       'chem-synthesis': './games/chem-synthesis/index.html',
       'chem-craft': './games/chem-craft/index.html',
       'chem-isomer-detective': './games/chem-isomer-detective/index.html',
-      'chem-organic-traffic': './games/chem-organic-traffic/index.html'
+      'chem-organic-life': './games/chem-organic-life/index.html'
     };
     if (paths[slug]) window.location.href = paths[slug] + qs;
   }
@@ -2027,7 +2298,6 @@
       render();
     }
   }
-
   // ==================== ДИСПЕТЧЕР СОБЫТИЙ (OPTION 1 MOBILE + DESKTOP) ====================
   function dispatchAction(el, ev) {
     const action = el.getAttribute('data-action');
@@ -2119,9 +2389,10 @@
         launchAdvancedGame('chem-isomer-detective', el.getAttribute('data-level') || 'org10');
         break;
 
-      case 'launch-traffic':
-        launchAdvancedGame('chem-organic-traffic', el.getAttribute('data-level') || 'org10');
+      case 'launch-life':
+        launchAdvancedGame('chem-organic-life', el.getAttribute('data-level') || 'org10');
         break;
+
 
       case 'set-mat-grade':
         State.matFilterGrade = el.getAttribute('data-grade') || 'mine';

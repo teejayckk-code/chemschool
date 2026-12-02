@@ -18,7 +18,30 @@
     { id: 'organic_lab', icon: '🧬', title: 'Органическая лаборатория', description: 'Завершить органический раунд ЕГЭ', hint: 'Сыграйте ЕГЭ-раунд в любой органической лаборатории', category: 'Органика' },
     { id: 'truth_master', icon: '⚡', title: 'Ловушки обезврежены', description: 'Набрать не менее 80% в «Правда / Ложь»', hint: 'Завершите раунд с точностью 80% или выше', category: 'Результаты' },
     { id: 'xp_100', icon: '⭐', title: 'Первые 100 XP', description: 'Набрать 100 XP', hint: 'Опыт: 0 из 100 XP', category: 'Опыт' },
-    { id: 'xp_500', icon: '🌟', title: 'Опытный химик', description: 'Набрать 500 XP', hint: 'Опыт: 0 из 500 XP', category: 'Опыт' }
+    { id: 'xp_500', icon: '🌟', title: 'Опытный химик', description: 'Набрать 500 XP', hint: 'Опыт: 0 из 500 XP', category: 'Опыт' },
+    { id: 'ten_rounds', icon: '🗓️', title: 'Десять тренировок', description: 'Завершить 10 игровых раундов', hint: 'Завершите ещё несколько раундов', category: 'Выносливость' },
+    { id: 'ten_wins', icon: '🥇', title: 'Десять побед', description: 'Получить 10 успешных результатов', hint: 'Победные результаты: 0 из 10', category: 'Результаты' },
+    { id: 'collector_4', icon: '🧭', title: 'Четыре направления', description: 'Попробовать 4 разные игры', hint: 'Откройте четыре тренажёра', category: 'Исследование' },
+    { id: 'collector_8', icon: '🏛️', title: 'Вся школьная лаборатория', description: 'Попробовать 8 разных игр', hint: 'Откройте восемь игр каталога', category: 'Исследование' },
+    { id: 'collector_9', icon: '🌍', title: 'Полная коллекция', description: 'Попробовать все 9 активных игр', hint: 'Откройте все игры каталога', category: 'Исследование' },
+    { id: 'org10_start', icon: '🧬', title: 'Органика: старт', description: 'Завершить игру в режиме 10 класса', hint: 'Сыграйте органический раунд 10 класса', category: 'Уровни' },
+    { id: 'isomer_start', icon: '⌘', title: 'Следователь формул', description: 'Завершить раунд «Изомерного детектива»', hint: 'Найдите первый изомер', category: 'Органика' },
+    { id: 'wordle_start', icon: '⌕', title: 'Химический нюх', description: 'Завершить раунд «ХимВордла»', hint: 'Угадайте вещества по уликам', category: 'Игры' },
+    { id: 'synthesis_start', icon: 'X', title: 'Синтетик', description: 'Завершить раунд «Слепого синтеза»', hint: 'Соберите цепочку превращений', category: 'Игры' },
+    { id: 'craft_start', icon: '⚗', title: 'Технолог', description: 'Завершить раунд «Алхимика-технолога»', hint: 'Соберите технологическую цепочку', category: 'Игры' },
+    { id: 'domino_start', icon: '🎲', title: 'Первое домино', description: 'Завершить партию «Химического домино»', hint: 'Сыграйте партию до конца', category: 'Игры' },
+    { id: 'classifier_start', icon: '🧪', title: 'Классификатор включён', description: 'Завершить раунд классификатора веществ', hint: 'Определите классы и подклассы', category: 'Игры' },
+    { id: 'problems_start', icon: '📐', title: 'Расчётный практик', description: 'Решить хотя бы одну расчётную задачу', hint: 'Решите первую задачу без подсказки', category: 'Игры' },
+    { id: 'truth_ege', icon: '⚡', title: 'ЕГЭ без ловушек', description: 'Завершить раунд «Правда / Ложь» в ЕГЭ', hint: 'Пройдите раунд ЕГЭ', category: 'Уровни' },
+    { id: 'organic_three', icon: '🌿', title: 'Три лица органики', description: 'Завершить 3 разные органические игры', hint: 'Попробуйте три органических тренажёра', category: 'Органика' },
+    { id: 'accuracy_90', icon: '🎯', title: 'Точный прицел', description: 'Получить точность не менее 90% в раунде', hint: 'Завершите раунд с точностью 90% или выше', category: 'Результаты' },
+    { id: 'xp_1000', icon: '💫', title: 'Тысяча опыта', description: 'Набрать 1000 XP', hint: 'Опыт: 0 из 1000 XP', category: 'Опыт' },
+    { id: 'problem_solver_10', icon: '🧮', title: 'Десять расчётов', description: 'Решить 10 расчётных задач', hint: 'Решено задач: 0 из 10', category: 'Прогресс' },
+    { id: 'substance_hunter_50', icon: '🧪', title: 'Коллекционер формул', description: 'Освоить 50 веществ', hint: 'Освоено веществ: 0 из 50', category: 'Прогресс' },
+    { id: 'long_runner', icon: '🏃', title: 'Длинная дистанция', description: 'Завершить 20 игровых раундов', hint: 'Раундов завершено: 0 из 20', category: 'Выносливость' },
+    { id: 'perfect_isomer', icon: '💎', title: 'Изомер раскрыт идеально', description: 'Получить 100% в «Изомерном детективе»', hint: 'Пройдите раунд без ошибок', category: 'Органика' },
+    { id: 'life_start', icon: '🌿', title: 'Органика в жизни', description: 'Завершить раунд «Органики в жизни»', hint: 'Пройдите первую экскурсию по органике', category: 'Органика' },
+    { id: 'life_perfect', icon: '🏙️', title: 'Жизнь без ошибок', description: 'Получить 100% в «Органике в жизни»', hint: 'Пройдите раунд без ошибок', category: 'Органика' }
   ];
 
   function historyOf(student) {
@@ -35,10 +58,12 @@
     const storedAchievements = Array.isArray(student && student.achievements)
       ? student.achievements.filter((id) => typeof id === 'string')
       : [];
-    const gameSlugs = new Set(history.map((item) => item && item.gameSlug).filter(Boolean));
+    const activeSlugs = ['chem-truth-lies', 'chem-problems', 'chem-classifier', 'chemical-domino', 'chem-wordle', 'chem-synthesis', 'chem-craft', 'chem-isomer-detective', 'chem-organic-life'];
+    const gameSlugs = new Set(history.map((item) => item && item.gameSlug).filter((slug) => activeSlugs.includes(slug)));
+    const organicSlugs = new Set(history.filter((item) => item && ['chem-wordle', 'chem-synthesis', 'chem-craft', 'chem-isomer-detective', 'chem-organic-life'].includes(item.gameSlug)).map((item) => item.gameSlug));
     const problemCount = mastered.filter((id) => String(id).indexOf('prob_') === 0).length;
     const compoundCount = mastered.filter((id) => String(id).indexOf('prob_') !== 0).length;
-    return { history, gamesPlayed, wins, xp, storedAchievements, gameSlugs, mastered, problemCount, compoundCount };
+    return { history, gamesPlayed, wins, xp, storedAchievements, gameSlugs, organicSlugs, mastered, problemCount, compoundCount };
   }
 
   function isUnlocked(id, student) {
@@ -54,10 +79,33 @@
     if (id === 'ege_start') return s.history.some((item) => item && item.gradeKey === 'ege');
     if (id === 'problem_solver') return s.problemCount >= 5;
     if (id === 'substance_hunter') return s.compoundCount >= 20;
-    if (id === 'organic_lab') return s.history.some((item) => item && item.gradeKey === 'ege' && ['chem-wordle', 'chem-synthesis', 'chem-craft', 'chem-isomer-detective', 'chem-organic-traffic'].includes(item.gameSlug));
+    if (id === 'organic_lab') return s.history.some((item) => item && item.gradeKey === 'ege' && ['chem-wordle', 'chem-synthesis', 'chem-craft', 'chem-isomer-detective', 'chem-organic-life'].includes(item.gameSlug));
     if (id === 'truth_master') return s.history.some((item) => item && item.gameSlug === 'chem-truth-lies' && Number(item.accuracy) >= 80);
     if (id === 'xp_100') return s.xp >= 100;
     if (id === 'xp_500') return s.xp >= 500;
+    if (id === 'ten_rounds') return s.gamesPlayed >= 10;
+    if (id === 'ten_wins') return s.wins >= 10;
+    if (id === 'collector_4') return s.gameSlugs.size >= 4;
+    if (id === 'collector_8') return s.gameSlugs.size >= 8;
+    if (id === 'org10_start') return s.history.some((item) => item && item.gradeKey === 'org10');
+    if (id === 'isomer_start') return s.gameSlugs.has('chem-isomer-detective');
+    if (id === 'wordle_start') return s.gameSlugs.has('chem-wordle');
+    if (id === 'synthesis_start') return s.gameSlugs.has('chem-synthesis');
+    if (id === 'craft_start') return s.gameSlugs.has('chem-craft');
+    if (id === 'domino_start') return s.gameSlugs.has('chemical-domino');
+    if (id === 'classifier_start') return s.gameSlugs.has('chem-classifier');
+    if (id === 'problems_start') return s.gameSlugs.has('chem-problems') || s.problemCount >= 1;
+    if (id === 'truth_ege') return s.history.some((item) => item && item.gameSlug === 'chem-truth-lies' && item.gradeKey === 'ege');
+    if (id === 'organic_three') return s.organicSlugs.size >= 3;
+    if (id === 'accuracy_90') return s.history.some((item) => Number(item && item.accuracy) >= 90);
+    if (id === 'xp_1000') return s.xp >= 1000;
+    if (id === 'problem_solver_10') return s.problemCount >= 10;
+    if (id === 'substance_hunter_50') return s.compoundCount >= 50;
+    if (id === 'long_runner') return s.gamesPlayed >= 20;
+    if (id === 'perfect_isomer') return s.history.some((item) => item && item.gameSlug === 'chem-isomer-detective' && Number(item.accuracy) >= 100);
+    if (id === 'collector_9') return s.gameSlugs.size >= 9;
+    if (id === 'life_start') return s.gameSlugs.has('chem-organic-life');
+    if (id === 'life_perfect') return s.history.some((item) => item && item.gameSlug === 'chem-organic-life' && Number(item.accuracy) >= 100);
     return false;
   }
 

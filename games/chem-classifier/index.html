@@ -6,30 +6,30 @@
   <title>Классификатор веществ: Классы и подклассы · Тренажёр по химии</title>
   <style>
 :root {
-  --bg-deep: #090d16;
-  --bg-page: #0f172a;
-  --bg-card: #182235;
-  --bg-card-subtle: #1e293b;
-  --bg-hover: #27354f;
+  --bg-deep: #0b0e12;
+  --bg-page: #0f1115;
+  --bg-card: #161a20;
+  --bg-card-subtle: #1b2027;
+  --bg-hover: #1f242c;
   --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-focus: rgba(99, 102, 241, 0.45);
+  --border-focus: rgba(77, 211, 163, 0.45);
 
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-primary: #e9edf2;
+  --text-secondary: #a3abb7;
+  --text-muted: #6d7683;
 
-  --accent-blue: #38bdf8;
-  --accent-indigo: #6366f1;
-  --accent-purple: #8b5cf6;
-  --accent-emerald: #10b981;
-  --accent-amber: #f59e0b;
-  --accent-rose: #f43f5e;
-  --accent-cyan: #06b6d4;
+  --accent-blue: #6fb6d9;
+  --accent-indigo: #7d9de0;
+  --accent-purple: #a79bf0;
+  --accent-emerald: #4dd3a3;
+  --accent-amber: #dfae62;
+  --accent-rose: #df8a8a;
+  --accent-cyan: #6fb6d9;
 
-  --color-oxides: #f59e0b;
-  --color-hydroxides: #06b6d4;
+  --color-oxides: #dfae62;
+  --color-hydroxides: #6fb6d9;
   --color-acids: #ec4899;
-  --color-salts: #8b5cf6;
+  --color-salts: #a79bf0;
 
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -56,9 +56,9 @@ body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background-color: var(--bg-deep);
   background-image:
-    radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 15% 15%, rgba(77, 211, 163, 0.08) 0%, transparent 40%),
     radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.08) 0%, transparent 45%),
-    linear-gradient(180deg, #090d16 0%, #0d1322 100%);
+    linear-gradient(180deg, #0b0e12 0%, #0d1322 100%);
   color: var(--text-primary);
   min-height: 100vh;
   display: flex;
@@ -155,8 +155,8 @@ header.app-header {
 }
 .stat-chip.streak {
   color: var(--accent-amber);
-  background: rgba(245, 158, 11, 0.1);
-  border-color: rgba(245, 158, 11, 0.25);
+  background: rgba(223, 174, 98, 0.1);
+  border-color: rgba(223, 174, 98, 0.25);
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .stat-chip.streak.pulse {
@@ -164,8 +164,8 @@ header.app-header {
 }
 .stat-chip.xp {
   color: var(--accent-indigo);
-  background: rgba(99, 102, 241, 0.1);
-  border-color: rgba(99, 102, 241, 0.25);
+  background: rgba(77, 211, 163, 0.1);
+  border-color: rgba(77, 211, 163, 0.25);
 }
 
 .btn-icon {
@@ -235,7 +235,7 @@ main.app-main {
 .mode-tab.active {
   background: var(--accent-indigo);
   color: #fff;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 2px 8px rgba(77, 211, 163, 0.35);
 }
 
 .progress-panel {
@@ -306,7 +306,7 @@ main.app-main {
   font-weight: 800;
   letter-spacing: 1.5px;
   color: #fff;
-  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6), 0 0 30px rgba(99, 102, 241, 0.22);
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.6), 0 0 30px rgba(77, 211, 163, 0.22);
   margin-bottom: 8px;
   line-height: 1.25;
   user-select: text;
@@ -343,8 +343,8 @@ main.app-main {
   pointer-events: none;
 }
 .step-box.success {
-  border-color: rgba(16, 185, 129, 0.4);
-  background: rgba(16, 185, 129, 0.05);
+  border-color: rgba(77, 211, 163, 0.4);
+  background: rgba(77, 211, 163, 0.05);
 }
 
 .step-head {
@@ -415,8 +415,8 @@ main.app-main {
 }
 .choice-btn.selected-correct {
   border-color: var(--accent-emerald) !important;
-  background: rgba(16, 185, 129, 0.16) !important;
-  box-shadow: 0 0 16px rgba(16, 185, 129, 0.3) !important;
+  background: rgba(77, 211, 163, 0.16) !important;
+  box-shadow: 0 0 16px rgba(77, 211, 163, 0.3) !important;
 }
 .choice-btn.fade-out {
   opacity: 0.35;
@@ -424,7 +424,7 @@ main.app-main {
 .choice-btn.wrong-shake {
   animation: shakeError 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
   border-color: var(--accent-rose) !important;
-  background: rgba(244, 63, 94, 0.18) !important;
+  background: rgba(223, 138, 138, 0.18) !important;
 }
 
 @keyframes shakeError {
@@ -480,8 +480,8 @@ main.app-main {
 }
 .subclass-btn.selected-correct {
   border-color: var(--accent-emerald) !important;
-  background: rgba(16, 185, 129, 0.16) !important;
-  box-shadow: 0 0 16px rgba(16, 185, 129, 0.3) !important;
+  background: rgba(77, 211, 163, 0.16) !important;
+  box-shadow: 0 0 16px rgba(77, 211, 163, 0.3) !important;
 }
 .subclass-btn.fade-out {
   opacity: 0.35;
@@ -489,7 +489,7 @@ main.app-main {
 .subclass-btn.wrong-shake {
   animation: shakeError 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
   border-color: var(--accent-rose) !important;
-  background: rgba(244, 63, 94, 0.18) !important;
+  background: rgba(223, 138, 138, 0.18) !important;
 }
 
 .subclass-name {
@@ -500,8 +500,8 @@ main.app-main {
 
 /* ==================== КАРТОЧКА ПОСЛЕ ПРАВИЛЬНОГО ОТВЕТА ==================== */
 .explanation-card {
-  background: rgba(16, 185, 129, 0.08);
-  border: 1.5px solid rgba(16, 185, 129, 0.35);
+  background: rgba(77, 211, 163, 0.08);
+  border: 1.5px solid rgba(77, 211, 163, 0.35);
   border-radius: var(--radius-lg);
   padding: 20px;
   display: flex;
@@ -602,7 +602,7 @@ main.app-main {
   width: 118px;
   height: 118px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(99, 102, 241, 0.25), rgba(16, 185, 129, 0.18));
+  background: radial-gradient(circle at 30% 30%, rgba(77, 211, 163, 0.25), rgba(77, 211, 163, 0.18));
   border: 3px solid var(--accent-emerald);
   display: flex;
   flex-direction: column;
@@ -668,6 +668,23 @@ main.app-main {
   }
 }
   </style>
+<style id="quiet-theme">
+  /* финальный слой оформления: та же палитра, что в портале */
+  html, body { background-image: none !important; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.3px; }
+  .primary-btn, .next-btn, .btn-primary, .answer-btn { box-shadow: none !important; }
+  .brand-mark { box-shadow: none !important; }
+</style>
+  <meta name="theme-color" content="#0f1115" />
+  <link rel="icon" type="image/svg+xml" href="../../icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../../icon-192.png" />
+  <link rel="apple-touch-icon" href="../../icon-192.png" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Школа химии" />
+  <meta property="og:image" content="../../icon-512.png" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta name="twitter:card" content="summary_large_image" />
 </head>
 <body>
   <canvas id="confetti-canvas"></canvas>
@@ -699,6 +716,16 @@ main.app-main {
   </header>
 
   <main class="app-main">
+    <section class="classifier-rules" style="padding:18px 20px;border:1px solid rgba(77,211,163,.35);border-radius:20px;background:linear-gradient(135deg,rgba(77,211,163,.12),rgba(6,182,212,.08));box-shadow:var(--shadow-card);">
+      <h2 style="font-size:1.12rem;color:#a5b4fc;margin-bottom:6px;">📖 Как играть в «Классификатор веществ»</h2>
+      <p style="color:var(--text-secondary);font-size:.86rem;">Перед первым ответом прочитайте правила. Игра показывает формулу, а вы определяете её класс и затем, если требуется, подкласс.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-top:13px;">
+        <div style="padding:11px 12px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:rgba(255,255,255,.035);color:var(--text-secondary);font-size:.8rem;"><b style="display:block;color:var(--text-primary);margin-bottom:4px;">1. Класс</b>Выберите оксид, гидроксид, кислоту или соль.</div>
+        <div style="padding:11px 12px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:rgba(255,255,255,.035);color:var(--text-secondary);font-size:.8rem;"><b style="display:block;color:var(--text-primary);margin-bottom:4px;">2. Подкласс</b>Для оксидов, гидроксидов и солей уточните тип соединения.</div>
+        <div style="padding:11px 12px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:rgba(255,255,255,.035);color:var(--text-secondary);font-size:.8rem;"><b style="display:block;color:var(--text-primary);margin-bottom:4px;">3. Разбор</b>После ответа откроется объяснение и начислится XP за правильную классификацию.</div>
+      </div>
+      <p style="margin-top:12px;color:var(--text-muted);font-size:.78rem;">Режимы: блиц на 15 формул, марафон на 30, выживание с тремя жизнями и свободная тренировка.</p>
+    </section>
     <div class="modes-bar">
       <button type="button" class="mode-tab active" data-action="pick-mode" data-mode="blitz">⚡ Блиц (15)</button>
       <button type="button" class="mode-tab" data-action="pick-mode" data-mode="marathon">🎯 Марафон (30)</button>
@@ -873,7 +900,7 @@ main.app-main {
     canvas.width = window.innerWidth || 800;
     canvas.height = window.innerHeight || 600;
 
-    const colors = ['#f59e0b', '#06b6d4', '#ec4899', '#8b5cf6', '#10b981', '#38bdf8', '#fbbf24'];
+    const colors = ['#dfae62', '#6fb6d9', '#ec4899', '#a79bf0', '#4dd3a3', '#6fb6d9', '#dfae62'];
     const particles = [];
     for (let i = 0; i < 42; i++) {
       particles.push({

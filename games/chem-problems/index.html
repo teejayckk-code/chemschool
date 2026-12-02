@@ -5,29 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Расчётные задачи по химии · Тренажёр</title>
   <script src="../../supabase-config.js"></script>
-  <script src="../../achievements-data.js"></script>
   <script src="../../problems-data.js"></script>
   <style>
 :root {
-  --bg-deep: #090d16;
-  --bg-page: #0f172a;
-  --bg-card: #162033;
-  --bg-card-subtle: #1e2b44;
-  --bg-input: #0c1424;
-  --bg-hover: #253655;
-  --border-subtle: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(148, 163, 184, 0.32);
+  --bg-deep: #0b0e12;
+  --bg-page: #0f1115;
+  --bg-card: #161a20;
+  --bg-card-subtle: #1b2027;
+  --bg-input: #12161c;
+  --bg-hover: #1f242c;
+  --border-subtle: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.32);
 
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
+  --text-primary: #e9edf2;
+  --text-secondary: #a3abb7;
+  --text-muted: #6d7683;
 
-  --accent-emerald: #10b981;
-  --accent-emerald-dark: #059669;
-  --accent-amber: #f59e0b;
-  --accent-indigo: #6366f1;
-  --accent-rose: #f43f5e;
-  --accent-cyan: #06b6d4;
+  --accent-emerald: #4dd3a3;
+  --accent-emerald-dark: #37b98c;
+  --accent-amber: #dfae62;
+  --accent-indigo: #7d9de0;
+  --accent-rose: #df8a8a;
+  --accent-cyan: #6fb6d9;
 
   --radius-sm: 10px;
   --radius-md: 14px;
@@ -52,9 +51,9 @@ body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background-color: var(--bg-deep);
   background-image:
-    radial-gradient(circle at 12% 15%, rgba(16, 185, 129, 0.08) 0%, transparent 42%),
-    radial-gradient(circle at 88% 82%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
-    linear-gradient(180deg, #090d16 0%, #0d1424 100%);
+    radial-gradient(circle at 12% 15%, rgba(77, 211, 163, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(223, 174, 98, 0.08) 0%, transparent 45%),
+    linear-gradient(180deg, #0b0e12 0%, #0d1424 100%);
   color: var(--text-primary);
   min-height: 100vh;
   display: flex;
@@ -121,23 +120,23 @@ header.app-header {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #10b981, #059669);
-  border-color: #059669;
+  background: linear-gradient(135deg, #4dd3a3, #37b98c);
+  border-color: #37b98c;
   color: #fff;
-  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+  box-shadow: 0 6px 18px rgba(77, 211, 163, 0.28);
 }
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #34d399, #059669);
+  background: linear-gradient(135deg, #4dd3a3, #37b98c);
 }
 
 .btn-amber {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  border-color: #d97706;
+  background: linear-gradient(135deg, #dfae62, #a9762f);
+  border-color: #a9762f;
   color: #fff;
-  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+  box-shadow: 0 6px 18px rgba(223, 174, 98, 0.28);
 }
 .btn-amber:hover:not(:disabled) {
-  background: linear-gradient(135deg, #fbbf24, #d97706);
+  background: linear-gradient(135deg, #dfae62, #a9762f);
 }
 
 .btn-lg {
@@ -174,8 +173,8 @@ header.app-header {
 
 .chip-xp {
   color: #a5b4fc;
-  background: rgba(99, 102, 241, 0.14);
-  border-color: rgba(99, 102, 241, 0.3);
+  background: rgba(77, 211, 163, 0.14);
+  border-color: rgba(77, 211, 163, 0.3);
 }
 
 /* ==================== КОНТЕЙНЕР ==================== */
@@ -188,6 +187,23 @@ main.app-main {
 }
 
 /* ==================== ЭКРАН ВЫБОРА УРОВНЯ ==================== */
+.rules-box {
+  margin: 0 auto 24px;
+  padding: 18px 20px;
+  border: 1px solid rgba(77, 211, 163, 0.3);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(77, 211, 163, 0.1), rgba(77, 211, 163, 0.07));
+  box-shadow: var(--shadow-card);
+  text-align: left;
+}
+.rules-box h2 { font-size: 1.1rem; margin-bottom: 6px; color: #7ddcb6; }
+.rules-box > p { color: var(--text-secondary); font-size: 0.86rem; }
+.rules-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 13px; }
+.rules-step { padding: 11px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: rgba(255,255,255,0.035); color: var(--text-secondary); font-size: 0.8rem; }
+.rules-step b { display: block; color: var(--text-primary); margin-bottom: 4px; }
+.rules-note { margin-top: 12px; color: var(--text-muted); font-size: 0.78rem; }
+@media (max-width: 700px) { .rules-grid { grid-template-columns: 1fr; } }
+
 .intro-box {
   text-align: center;
   margin-bottom: 24px;
@@ -224,12 +240,12 @@ main.app-main {
   transition: transform 0.16s ease, border-color 0.16s ease;
 }
 .level-card.easy {
-  border-color: rgba(16, 185, 129, 0.38);
-  background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.13), transparent 58%), var(--bg-card);
+  border-color: rgba(77, 211, 163, 0.38);
+  background: radial-gradient(circle at top right, rgba(77, 211, 163, 0.13), transparent 58%), var(--bg-card);
 }
 .level-card.medium {
-  border-color: rgba(245, 158, 11, 0.38);
-  background: radial-gradient(circle at top right, rgba(245, 158, 11, 0.13), transparent 58%), var(--bg-card);
+  border-color: rgba(223, 174, 98, 0.38);
+  background: radial-gradient(circle at top right, rgba(223, 174, 98, 0.13), transparent 58%), var(--bg-card);
 }
 
 .level-badge {
@@ -242,12 +258,12 @@ main.app-main {
   font-weight: 800;
 }
 .level-badge.easy {
-  background: rgba(16, 185, 129, 0.18);
-  color: #34d399;
+  background: rgba(77, 211, 163, 0.18);
+  color: #4dd3a3;
 }
 .level-badge.medium {
-  background: rgba(245, 158, 11, 0.18);
-  color: #fcd34d;
+  background: rgba(223, 174, 98, 0.18);
+  color: #e3c088;
 }
 
 .level-title {
@@ -285,10 +301,10 @@ main.app-main {
   transition: width 0.35s ease;
 }
 .progress-bar-fill.easy {
-  background: linear-gradient(90deg, #10b981, #34d399);
+  background: linear-gradient(90deg, #4dd3a3, #4dd3a3);
 }
 .progress-bar-fill.medium {
-  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+  background: linear-gradient(90deg, #dfae62, #dfae62);
 }
 
 /* ==================== КАРТОЧКА РЕШЕНИЯ ЗАДАЧИ ==================== */
@@ -346,11 +362,11 @@ main.app-main {
 }
 .field-card.field-ok {
   border-color: var(--accent-emerald);
-  background: rgba(16, 185, 129, 0.1);
+  background: rgba(77, 211, 163, 0.1);
 }
 .field-card.field-err {
   border-color: var(--accent-rose);
-  background: rgba(244, 63, 94, 0.1);
+  background: rgba(223, 138, 138, 0.1);
   animation: shake 0.38s ease;
 }
 
@@ -377,7 +393,7 @@ main.app-main {
   font-weight: 800;
   padding: 2px 9px;
   border-radius: var(--radius-pill);
-  background: rgba(99, 102, 241, 0.18);
+  background: rgba(77, 211, 163, 0.18);
   color: #c7d2fe;
 }
 
@@ -420,8 +436,8 @@ main.app-main {
 /* ==================== БЛОК ПОСЛЕ ВЕРНОГО РЕШЕНИЯ ==================== */
 .solution-box {
   margin-top: 22px;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1.5px solid rgba(16, 185, 129, 0.42);
+  background: rgba(77, 211, 163, 0.1);
+  border: 1.5px solid rgba(77, 211, 163, 0.42);
   border-radius: var(--radius-lg);
   padding: 20px 22px;
 }
@@ -448,7 +464,7 @@ main.app-main {
 
 .complete-banner {
   background: var(--bg-card);
-  border: 1.5px solid rgba(16, 185, 129, 0.42);
+  border: 1.5px solid rgba(77, 211, 163, 0.42);
   border-radius: var(--radius-lg);
   padding: 36px 24px;
   text-align: center;
@@ -464,6 +480,23 @@ main.app-main {
   }
 }
   </style>
+<style id="quiet-theme">
+  /* финальный слой оформления: та же палитра, что в портале */
+  html, body { background-image: none !important; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.3px; }
+  .primary-btn, .next-btn, .btn-primary, .answer-btn { box-shadow: none !important; }
+  .brand-mark { box-shadow: none !important; }
+</style>
+  <meta name="theme-color" content="#0f1115" />
+  <link rel="icon" type="image/svg+xml" href="../../icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../../icon-192.png" />
+  <link rel="apple-touch-icon" href="../../icon-192.png" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Школа химии" />
+  <meta property="og:image" content="../../icon-512.png" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta name="twitter:card" content="summary_large_image" />
 </head>
 <body>
   <div id="problems-app"></div>
@@ -534,8 +567,7 @@ main.app-main {
     fieldResults: {}, // key -> 'ok' | 'err'
     currentSolvedJustNow: false,
     lastEarnedXp: 0,
-    syncMessage: '',
-    studentSnapshot: null
+    syncMessage: ''
   };
 
   function localSolvedStorageKey() {
@@ -594,13 +626,6 @@ main.app-main {
   }
 
   // ==================== СИНХРОНИЗАЦИЯ С КАБИНЕТОМ (SUPABASE / СЕРВЕР) ====================
-  function achievementText(before, after) {
-    const api = window.CHEM_ACHIEVEMENT_API;
-    if (!api) return '';
-    const items = api.newlyUnlocked(before, after);
-    return items.length ? ' 🏆 Новая ачивка: ' + items.map((item) => item.icon + ' ' + item.title).join(', ') + '!' : '';
-  }
-
   function getSupabaseCfg() {
     const sb = window.SUPABASE_CONFIG;
     if (sb && sb.url && sb.key) {
@@ -637,7 +662,6 @@ main.app-main {
         });
         const data = await res.json();
         if (data && data.ok && data.student) {
-          State.studentSnapshot = data.student;
           State.cloudConnected = true;
           State.playerName = data.student.firstName || State.playerName;
           const mastered = (data.student.stats && data.student.stats.masteredSubstances) || data.student.masteredSubstances || [];
@@ -655,7 +679,6 @@ main.app-main {
         });
         const data = await res.json();
         if (data && data.ok && data.student) {
-          State.studentSnapshot = data.student;
           State.cloudConnected = true;
           State.playerName = data.student.firstName || State.playerName;
           const mastered = (data.student.stats && data.student.stats.masteredSubstances) || data.student.masteredSubstances || [];
@@ -700,19 +723,15 @@ main.app-main {
             p_won: true,
             p_finish_reason: 'solved',
             p_moves_played: 1,
-            p_correct_answers: 1,
             p_accuracy: accuracy,
-            p_substance_ids: [problem.id],
-            p_client_event_id: 'chem-problems:' + problem.id
+            p_substance_ids: [problem.id]
           })
         })
         .then((r) => r.json())
         .then((res) => {
           if (res && res.ok) {
-            const unlocked = res.student ? achievementText(State.studentSnapshot, res.student) : '';
             State.lastEarnedXp = res.earnedXp || State.lastEarnedXp;
-            if (res.student) State.studentSnapshot = res.student;
-            State.syncMessage = `✓ Задача отмечена решённой в вашем кабинете (+${res.earnedXp} XP) и больше не попадётся повторно!` + unlocked;
+            State.syncMessage = `✓ Задача отмечена решённой в вашем кабинете (+${res.earnedXp} XP) и больше не попадётся повторно!`;
             render();
           }
         })
@@ -734,19 +753,15 @@ main.app-main {
           won: true,
           finishReason: 'solved',
           movesPlayed: 1,
-          correctAnswers: 1,
           accuracy,
-          clientEventId: 'chem-problems:' + problem.id,
           substanceIds: [problem.id]
         })
       })
       .then((r) => r.json())
       .then((res) => {
         if (res && res.ok) {
-          const unlocked = res.student ? achievementText(State.studentSnapshot, res.student) : '';
           State.lastEarnedXp = res.earnedXp || State.lastEarnedXp;
-          if (res.student) State.studentSnapshot = res.student;
-          State.syncMessage = `✓ Задача сохранена в вашем личном кабинете (+${res.earnedXp} XP) и больше не повторится!` + unlocked;
+          State.syncMessage = `✓ Задача сохранена в вашем личном кабинете (+${res.earnedXp} XP) и больше не повторится!`;
           render();
         }
       })
@@ -962,6 +977,17 @@ main.app-main {
           </p>
         </div>
 
+        <section class="rules-box">
+          <h2>📖 Как играть в «Расчётные задачи»</h2>
+          <p>Выберите уровень, решите задачу на черновике и внесите каждый числовой результат в отдельное поле.</p>
+          <div class="rules-grid">
+            <div class="rules-step"><b>1. Составьте расчёт</b>Используйте уравнение реакции и данные условия. Формулы и подсказки до решения не показываются.</div>
+            <div class="rules-step"><b>2. Заполните поля</b>Введите числа отдельно, можно использовать точку или запятую в десятичной дроби.</div>
+            <div class="rules-step"><b>3. Проверьте ответ</b>После верного решения задача сохраняется и больше не повторяется. Ошибка не засчитывает задачу.</div>
+          </div>
+          <p class="rules-note">Лёгкий уровень содержит 22 задачи, среднетяжёлый — 6. За решённые задачи начисляются XP.</p>
+        </section>
+
         <div class="levels-grid">
           <section class="level-card easy">
             <div>
@@ -975,7 +1001,7 @@ main.app-main {
             <div class="progress-wrap">
               <div class="progress-top">
                 <span>Ваш прогресс:</span>
-                <span style="color:#34d399;">${easySolved} из ${easyTotal} решено</span>
+                <span style="color:#4dd3a3;">${easySolved} из ${easyTotal} решено</span>
               </div>
               <div class="progress-bar-bg">
                 <div class="progress-bar-fill easy" style="width:${easyPct}%;"></div>
@@ -1002,7 +1028,7 @@ main.app-main {
             <div class="progress-wrap">
               <div class="progress-top">
                 <span>Ваш прогресс:</span>
-                <span style="color:#fcd34d;">${medSolved} из ${medTotal} решено</span>
+                <span style="color:#e3c088;">${medSolved} из ${medTotal} решено</span>
               </div>
               <div class="progress-bar-bg">
                 <div class="progress-bar-fill medium" style="width:${medPct}%;"></div>
@@ -1072,12 +1098,12 @@ main.app-main {
       ? `
         <div class="solution-box">
           <div class="solution-head">
-            <b style="color:#34d399; font-size:1.05rem;">
+            <b style="color:#4dd3a3; font-size:1.05rem;">
               🎉 Правильно! Задача засчитана${State.lastEarnedXp ? ` (+${State.lastEarnedXp} XP)` : ''}!
             </b>
             ${
               State.syncMessage
-                ? `<span style="font-size:0.82rem; color:#6ee7b7;">${escapeHTML(State.syncMessage)}</span>`
+                ? `<span style="font-size:0.82rem; color:#7ddcb6;">${escapeHTML(State.syncMessage)}</span>`
                 : ''
             }
           </div>

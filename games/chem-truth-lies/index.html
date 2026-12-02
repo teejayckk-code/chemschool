@@ -12,20 +12,20 @@
   <style>
 @charset "UTF-8";
 :root {
-  --ink: #f4f6f0;
-  --muted: #9aa8a2;
-  --dim: #6f7e78;
-  --page: #09110f;
-  --panel: #101b18;
-  --panel-2: #15231f;
-  --line: rgba(218, 236, 226, .13);
-  --line-strong: rgba(218, 236, 226, .24);
-  --mint: #b9f65d;
-  --mint-dark: #243c13;
-  --teal: #52d9bd;
-  --coral: #ff766f;
-  --amber: #ffc96b;
-  --violet: #b5a3ff;
+  --ink: #e9edf2;
+  --muted: #a3abb7;
+  --dim: #6d7683;
+  --page: #0f1115;
+  --panel: #161a20;
+  --panel-2: #1b2027;
+  --line: rgba(255, 255, 255, .13);
+  --line-strong: rgba(255, 255, 255, .24);
+  --mint: #4dd3a3;
+  --mint-dark: #0b2b22;
+  --teal: #6fb6d9;
+  --coral: #df8a8a;
+  --amber: #dfae62;
+  --violet: #a79bf0;
   --shadow: 0 26px 80px rgba(0, 0, 0, .35);
   --radius: 24px;
 }
@@ -149,7 +149,7 @@ main { padding-top: 34px; }
   font-size: 13px; font-weight: 850; display: inline-flex; justify-content: center; align-items: center; gap: 9px;
   transition: transform .16s ease, filter .16s ease, opacity .16s ease;
 }
-.primary-btn { color: #10170b; background: var(--mint); box-shadow: 0 10px 24px rgba(185,246,93,.1); }
+.primary-btn { color: #07231b; background: var(--mint); box-shadow: 0 10px 24px rgba(185,246,93,.1); }
 .level-card.ege .primary-btn { background: var(--violet); color: #171226; box-shadow: 0 10px 24px rgba(181,163,255,.1); }
 .primary-btn:hover, .next-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
 .primary-btn:active, .next-btn:active { transform: translateY(1px); }
@@ -157,6 +157,14 @@ main { padding-top: 34px; }
 .review-btn:disabled { opacity: .36; cursor: default; }
 .review-btn:not(:disabled):hover { background: rgba(255,201,107,.1); }
 .rule-note { margin-top: 18px; color: var(--dim); text-align: center; font-size: 11px; }
+.rules-box { margin: 18px 0 20px; padding: 18px 20px; border: 1px solid rgba(111,182,217,.26); border-radius: 16px; background: linear-gradient(135deg, rgba(111,182,217,.09), rgba(77,211,163,.045)); }
+.rules-box h3 { margin: 0; color: var(--mint); font-size: 16px; }
+.rules-box p { margin: 7px 0 0; color: #d5dae1; font-size: 13px; }
+.rules-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; margin-top: 14px; }
+.rules-step { padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.035); color: #dee2e7; font-size: 12px; }
+.rules-step b { display: block; color: var(--teal); margin-bottom: 4px; }
+.rules-note { color: var(--muted) !important; font-size: 12px !important; }
+@media (max-width: 760px) { .rules-grid { grid-template-columns: 1fr; } }
 /* ---------- Раунд ---------- */
 .game-wrap { max-width: 860px; margin: 0 auto; }
 .round-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
@@ -298,7 +306,28 @@ main { padding-top: 34px; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
+/* ===== Оформление «Тихий портал»: типографика ===== */
+h1, h2, .hero h1, .results-hero h1, .level-card h2, .wordle-panel h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.4px; }
+html, body { background-image: none; }
+@media (prefers-reduced-motion: no-preference) { .primary-btn, .ghost-btn { transition: filter .16s ease, transform .16s ease; } }
+
   </style>
+<style id="quiet-theme">
+  /* финальный слой оформления: та же палитра, что в портале */
+  html, body { background-image: none !important; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.3px; }
+  .primary-btn, .next-btn, .btn-primary, .answer-btn { box-shadow: none !important; }
+  .brand-mark { box-shadow: none !important; }
+</style>
+  <link rel="icon" type="image/svg+xml" href="../../icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../../icon-192.png" />
+  <link rel="apple-touch-icon" href="../../icon-192.png" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Школа химии" />
+  <meta property="og:image" content="../../icon-512.png" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta name="twitter:card" content="summary_large_image" />
 </head>
 <body>
   <div id="truth-lies-app"></div>
@@ -718,6 +747,7 @@ main { padding-top: 34px; }
           </div>
           <div class="hero-stamp"><span>утверждений в базе</span></div>
         </section>
+        <section class="rules-box"><h3>📖 Как играть в «Правда / Ложь»</h3><p>Перед началом выберите уровень ОГЭ или ЕГЭ и темп игры. В раунде нужно проверить 10 химических утверждений.</p><div class="rules-grid"><div class="rules-step"><b>1. Прочитайте утверждение</b>Выберите «Правда» или «Ложь» без подсказок. В блице на ответ даётся 20 секунд.</div><div class="rules-step"><b>2. Изучите объяснение</b>После ответа откроются правильный вердикт и подробный разбор.</div><div class="rules-step"><b>3. Повторите ловушки</b>Ошибки сохраняются отдельно и доступны кнопкой «Мои ловушки».</div></div><p class="rules-note">Точность 80% и выше считается успешным раундом. Результат и XP сохраняются в кабинете.</p></section>
         <div class="mode-row">
           <div class="mode-label">⏱ Темп игры<small>${State.mode === 'timed' ? '20 секунд на утверждение + бонус за скорость' : 'Спокойный режим — без таймера и бонуса за скорость'}</small></div>
           <div class="segmented" role="group" aria-label="Темп игры">

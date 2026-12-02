@@ -2,7 +2,7 @@
   'use strict';
 
   // База расчётных задач по химии (без подсказок в полях ввода и подписях):
-  // Уровень 'easy' — Лёгкий уровень (14 задач)
+  // Уровень 'easy' — Лёгкий уровень (22 задачи)
   // Уровень 'medium' — Среднетяжёлый уровень (6 уникальных задач)
   const CHEM_PROBLEMS = [
     // ==================== 1. ЛЁГКИЙ УРОВЕНЬ (14 ЗАДАЧ) ====================
@@ -163,6 +163,96 @@
       ],
       equationHtml: 'H<sub>2</sub>SO<sub>4</sub> + Ba(NO<sub>3</sub>)<sub>2</sub> &rarr; BaSO<sub>4</sub>&darr; + 2HNO<sub>3</sub>',
       solutionNote: 'n(H₂SO₄) = 686 / 98 = 7 моль. m(BaSO₄) = 7 · 233 = 1631 г; m(Ba(NO₃)₂) = 7 · 261 = 1827 г.'
+    },
+    {
+      id: 'prob_easy_15',
+      level: 'easy',
+      num: 15,
+      text: 'Какой объём водорода (н. у.) потребуется для получения 2500 мл воды? Какая масса кислорода при этом израсходуется?',
+      fields: [
+        { key: 'v_h2', label: 'Объём водорода (н. у.)', unit: 'л', answer: 3111, min: 3065, max: 3157, placeholder: 'Введите число...' },
+        { key: 'm_o2', label: 'Масса кислорода', unit: 'г', answer: 2222, min: 2189, max: 2255, placeholder: 'Введите число...' }
+      ],
+      equationHtml: '2H<sub>2</sub> + O<sub>2</sub> &rarr; 2H<sub>2</sub>O',
+      solutionNote: '2500 мл воды = 2500 г. n(H₂O) = 2500 / 18 ≈ 138,89 моль. По уравнению n(H₂) = n(H₂O) ≈ 138,89 моль, V(H₂) = 138,89 · 22,4 ≈ 3111 л; n(O₂) = n(H₂O) / 2 ≈ 69,44 моль, m(O₂) = 69,44 · 32 ≈ 2222 г.'
+    },
+    {
+      id: 'prob_easy_16',
+      level: 'easy',
+      num: 16,
+      text: 'Рассчитайте массу воды, которую потребуется разложить для получения 174 г кислорода.',
+      fields: [
+        { key: 'm_h2o', label: 'Масса воды', unit: 'г', answer: 195.75, min: 192.8, max: 198.7, placeholder: 'Введите число...' }
+      ],
+      equationHtml: '2H<sub>2</sub>O &rarr; 2H<sub>2</sub> + O<sub>2</sub>',
+      solutionNote: 'n(O₂) = 174 / 32 = 5,4375 моль. По уравнению n(H₂O) = 2 · n(O₂) = 10,875 моль, m(H₂O) = 10,875 · 18 = 195,75 г.'
+    },
+    {
+      id: 'prob_easy_17',
+      level: 'easy',
+      num: 17,
+      text: 'Какую массу каждого из двух реагентов следует взять для получения 254 г хлорида серебра? Реагенты являются простыми веществами.',
+      fields: [
+        { key: 'm_ag', label: 'Масса серебра', unit: 'г', answer: 191.2, min: 188.3, max: 194.0, placeholder: 'Введите число...' },
+        { key: 'm_cl2', label: 'Масса хлора', unit: 'г', answer: 62.8, min: 61.9, max: 63.7, placeholder: 'Введите число...' }
+      ],
+      equationHtml: '2Ag + Cl<sub>2</sub> &rarr; 2AgCl',
+      solutionNote: 'M(AgCl) = 108 + 35,5 = 143,5 г/моль. n(AgCl) = 254 / 143,5 ≈ 1,77 моль. n(Ag) = n(AgCl) ≈ 1,77 моль, m(Ag) = 1,77 · 108 ≈ 191,2 г; n(Cl₂) = n(AgCl) / 2 ≈ 0,885 моль, m(Cl₂) = 0,885 · 71 ≈ 62,8 г.'
+    },
+    {
+      id: 'prob_easy_18',
+      level: 'easy',
+      num: 18,
+      text: 'При взаимодействии 30 г водорода с натрием образуется гидрид натрия. Найдите его массу.',
+      fields: [
+        { key: 'm_nah', label: 'Масса гидрида натрия', unit: 'г', answer: 720, min: 709, max: 731, placeholder: 'Введите число...' }
+      ],
+      equationHtml: '2Na + H<sub>2</sub> &rarr; 2NaH',
+      solutionNote: 'n(H₂) = 30 / 2 = 15 моль. По уравнению n(NaH) = 2 · n(H₂) = 30 моль. M(NaH) = 23 + 1 = 24 г/моль, m(NaH) = 30 · 24 = 720 г.'
+    },
+    {
+      id: 'prob_easy_19',
+      level: 'easy',
+      num: 19,
+      text: 'Какая масса меди потребуется для получения 58 г её двухвалентного оксида?',
+      fields: [
+        { key: 'm_cu', label: 'Масса меди', unit: 'г', answer: 46.4, min: 45.7, max: 47.1, placeholder: 'Введите число...' }
+      ],
+      equationHtml: '2Cu + O<sub>2</sub> &rarr; 2CuO',
+      solutionNote: 'M(CuO) = 64 + 16 = 80 г/моль. n(CuO) = 58 / 80 = 0,725 моль. По уравнению n(Cu) = n(CuO) = 0,725 моль, m(Cu) = 0,725 · 64 = 46,4 г.'
+    },
+    {
+      id: 'prob_easy_20',
+      level: 'easy',
+      num: 20,
+      text: 'Вычислите, какую массу хлора следует взять, чтобы получить 121 г хлороводорода.',
+      fields: [
+        { key: 'm_cl2', label: 'Масса хлора', unit: 'г', answer: 117.7, min: 115.9, max: 119.5, placeholder: 'Введите число...' }
+      ],
+      equationHtml: 'H<sub>2</sub> + Cl<sub>2</sub> &rarr; 2HCl',
+      solutionNote: 'M(HCl) = 1 + 35,5 = 36,5 г/моль. n(HCl) = 121 / 36,5 ≈ 3,315 моль. По уравнению n(Cl₂) = n(HCl) / 2 ≈ 1,658 моль, m(Cl₂) = 1,658 · 71 ≈ 117,7 г.'
+    },
+    {
+      id: 'prob_easy_21',
+      level: 'easy',
+      num: 21,
+      text: 'При взаимодействии 14 г лития с кислородом образуется его оксид. Вычислите его массу.',
+      fields: [
+        { key: 'm_li2o', label: 'Масса оксида лития', unit: 'г', answer: 30, min: 29.6, max: 30.4, placeholder: 'Введите число...' }
+      ],
+      equationHtml: '4Li + O<sub>2</sub> &rarr; 2Li<sub>2</sub>O',
+      solutionNote: 'n(Li) = 14 / 7 = 2 моль. По уравнению n(Li₂O) = n(Li) / 2 = 1 моль. M(Li₂O) = 2 · 7 + 16 = 30 г/моль, m(Li₂O) = 1 · 30 = 30 г.'
+    },
+    {
+      id: 'prob_easy_22',
+      level: 'easy',
+      num: 22,
+      text: 'Рассчитайте массу воды, которую потребуется разложить для получения 448 л водорода (н. у.).',
+      fields: [
+        { key: 'm_h2o', label: 'Масса воды', unit: 'г', answer: 360, min: 354.6, max: 365.4, placeholder: 'Введите число...' }
+      ],
+      equationHtml: '2H<sub>2</sub>O &rarr; 2H<sub>2</sub> + O<sub>2</sub>',
+      solutionNote: 'n(H₂) = 448 / 22,4 = 20 моль. По уравнению n(H₂O) = n(H₂) = 20 моль, m(H₂O) = 20 · 18 = 360 г.'
     },
 
     // ==================== 2. СРЕДНЕТЯЖЁЛЫЙ УРОВЕНЬ (6 ЗАДАЧ) ====================

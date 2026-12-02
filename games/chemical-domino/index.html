@@ -23,7 +23,7 @@
   --border-subtle: rgba(255, 255, 255, 0.11);
   --border-strong: rgba(255, 255, 255, 0.24);
 
-  --text-primary: #f8fafc;
+  --text-primary: #e9edf2;
   --text-secondary: #b6c6d9;
   --text-muted: #7f93ab;
 
@@ -44,18 +44,18 @@
   --tag-formula-fg: #3730a3;
 
   /* Цветовое кодирование двух открытых концов цепочки: Край А (изумрудный) и Край Б (янтарный) */
-  --end-a: #10b981;
-  --end-a-bright: #34d399;
-  --end-a-soft: rgba(16, 185, 129, 0.18);
+  --end-a: #4dd3a3;
+  --end-a-bright: #4dd3a3;
+  --end-a-soft: rgba(77, 211, 163, 0.18);
   --end-a-tile: #d1fae5;
 
-  --end-b: #f59e0b;
-  --end-b-bright: #fbbf24;
-  --end-b-soft: rgba(245, 158, 11, 0.18);
+  --end-b: #dfae62;
+  --end-b-bright: #dfae62;
+  --end-b-soft: rgba(223, 174, 98, 0.18);
   --end-b-tile: #fef3c7;
 
-  --accent-indigo: #6366f1;
-  --danger: #ef4444;
+  --accent-indigo: #7d9de0;
+  --danger: #df8a8a;
   --danger-soft: rgba(239, 68, 68, 0.18);
 
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
@@ -252,10 +252,10 @@ div[data-action]:active:not(.modal-backdrop) {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: linear-gradient(135deg, #4dd3a3, #37b98c);
   border-color: #047857;
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 4px 14px rgba(77, 211, 163, 0.3);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -263,7 +263,7 @@ div[data-action]:active:not(.modal-backdrop) {
 }
 
 .btn-amber {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+  background: linear-gradient(135deg, #dfae62, #d97706);
   border-color: #b45309;
   color: #ffffff;
 }
@@ -378,21 +378,21 @@ div[data-action]:active:not(.modal-backdrop) {
 }
 
 .grade-card.selected[data-grade="oge"] {
-  border-color: #10b981;
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.13), var(--bg-surface) 65%);
-  box-shadow: 0 8px 26px rgba(16, 185, 129, 0.22);
+  border-color: #4dd3a3;
+  background: linear-gradient(180deg, rgba(77, 211, 163, 0.13), var(--bg-surface) 65%);
+  box-shadow: 0 8px 26px rgba(77, 211, 163, 0.22);
 }
 
 .grade-card.selected[data-grade="org10"] {
-  border-color: #f59e0b;
-  background: linear-gradient(180deg, rgba(245, 158, 11, 0.14), var(--bg-surface) 65%);
-  box-shadow: 0 8px 26px rgba(245, 158, 11, 0.22);
+  border-color: #dfae62;
+  background: linear-gradient(180deg, rgba(223, 174, 98, 0.14), var(--bg-surface) 65%);
+  box-shadow: 0 8px 26px rgba(223, 174, 98, 0.22);
 }
 
 .grade-card.selected[data-grade="ege"] {
-  border-color: #6366f1;
-  background: linear-gradient(180deg, rgba(99, 102, 241, 0.16), var(--bg-surface) 65%);
-  box-shadow: 0 8px 26px rgba(99, 102, 241, 0.24);
+  border-color: #7d9de0;
+  background: linear-gradient(180deg, rgba(77, 211, 163, 0.16), var(--bg-surface) 65%);
+  box-shadow: 0 8px 26px rgba(77, 211, 163, 0.24);
 }
 
 .grade-card-top {
@@ -413,13 +413,13 @@ div[data-action]:active:not(.modal-backdrop) {
   font-weight: 700;
 }
 
-.grade-pill.oge { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+.grade-pill.oge { background: rgba(77, 211, 163, 0.18); color: #4dd3a3; }
 [data-theme="light"] .grade-pill.oge { color: #047857; }
 
-.grade-pill.org10 { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+.grade-pill.org10 { background: rgba(223, 174, 98, 0.18); color: #dfae62; }
 [data-theme="light"] .grade-pill.org10 { color: #b45309; }
 
-.grade-pill.ege { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
+.grade-pill.ege { background: rgba(77, 211, 163, 0.2); color: #a5b4fc; }
 [data-theme="light"] .grade-pill.ege { color: #4338ca; }
 
 .grade-count {
@@ -612,7 +612,7 @@ div[data-action]:active:not(.modal-backdrop) {
 .player-badge.active-turn {
   border-color: var(--end-a);
   background: var(--end-a-soft);
-  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
+  box-shadow: 0 0 0 2px rgba(77, 211, 163, 0.16);
 }
 
 .player-dot {
@@ -699,13 +699,13 @@ div[data-action]:active:not(.modal-backdrop) {
 .end-target.end-a-card.armed {
   border-color: var(--end-a);
   background: var(--end-a-soft);
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+  box-shadow: 0 0 0 3px rgba(77, 211, 163, 0.15);
 }
 
 .end-target.end-b-card.armed {
   border-color: var(--end-b);
   background: var(--end-b-soft);
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
+  box-shadow: 0 0 0 3px rgba(223, 174, 98, 0.16);
 }
 
 .end-target.armed:hover,
@@ -777,7 +777,7 @@ div[data-action]:active:not(.modal-backdrop) {
 }
 
 .feedback-banner.success {
-  background: rgba(16, 185, 129, 0.2);
+  background: rgba(77, 211, 163, 0.2);
   color: var(--text-primary);
 }
 
@@ -917,8 +917,8 @@ div[data-action]:active:not(.modal-backdrop) {
 
 .board-empty-prompt.armed {
   border-color: var(--end-a-bright);
-  background: rgba(16, 185, 129, 0.25);
-  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+  background: rgba(77, 211, 163, 0.25);
+  box-shadow: 0 0 0 4px rgba(77, 211, 163, 0.2);
 }
 
 /* ==================== 3D-КОСТЯШКА ДОМИНО (ГОРИЗОНТАЛЬНАЯ И ВЕРТИКАЛЬНАЯ) ==================== */
@@ -1027,7 +1027,7 @@ div[data-action]:active:not(.modal-backdrop) {
 }
 
 .open-ribbon.ribbon-a {
-  background: #059669;
+  background: #37b98c;
   color: #ffffff;
   border: 1.5px solid #ffffff;
 }
@@ -1062,7 +1062,7 @@ div[data-action]:active:not(.modal-backdrop) {
   transform: translateX(-50%);
   padding: 1px 6px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f59e0b, #b45309);
+  background: linear-gradient(135deg, #dfae62, #b45309);
   color: #fff;
   border: 1px solid #231f1b;
   font-size: 0.55rem;
@@ -1085,14 +1085,14 @@ div[data-action]:active:not(.modal-backdrop) {
   top: 4px;
   font-size: 0.58rem;
   font-weight: 800;
-  color: #64748b;
+  color: #6d7683;
   opacity: 0.78;
   pointer-events: none;
 }
 
 .domino-tile.latest-placed {
   box-shadow:
-    0 5px 0 #34d399,
+    0 5px 0 #4dd3a3,
     0 6.5px 0 1px #065f46,
     0 0 24px rgba(52, 211, 153, 0.55);
   animation: popIn 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.1);
@@ -1173,7 +1173,7 @@ div[data-action]:active:not(.modal-backdrop) {
   top: 50%;
   height: 8px;
   transform: translateY(-50%);
-  background: #10b981;
+  background: #4dd3a3;
   border-top: 1.5px solid #064e3b;
   border-bottom: 1.5px solid #064e3b;
   z-index: 1;
@@ -1186,7 +1186,7 @@ div[data-action]:active:not(.modal-backdrop) {
   height: 22px;
   border-radius: 50%;
   background: #ecfdf5;
-  border: 2px solid #059669;
+  border: 2px solid #37b98c;
   color: #047857;
   font-size: 0.66rem;
   font-weight: 900;
@@ -1236,7 +1236,7 @@ div[data-action]:active:not(.modal-backdrop) {
   top: -4px;
   bottom: -4px;
   width: 10px;
-  background: #10b981;
+  background: #4dd3a3;
   border-left: 1.5px solid #064e3b;
   border-right: 1.5px solid #064e3b;
 }
@@ -1279,25 +1279,25 @@ div[data-action]:active:not(.modal-backdrop) {
 
 .ghost-slot.ghost-a {
   border: 2.5px dashed var(--end-a-bright);
-  background: rgba(16, 185, 129, 0.15);
+  background: rgba(77, 211, 163, 0.15);
   color: #ecfdf5;
 }
 
 .ghost-slot.ghost-b {
   border: 2.5px dashed var(--end-b-bright);
-  background: rgba(245, 158, 11, 0.16);
+  background: rgba(223, 174, 98, 0.16);
   color: #fffbeb;
 }
 
 [data-theme="light"] .ghost-slot.ghost-a {
-  border-color: #059669;
-  background: rgba(16, 185, 129, 0.16);
+  border-color: #37b98c;
+  background: rgba(77, 211, 163, 0.16);
   color: #064e3b;
 }
 
 [data-theme="light"] .ghost-slot.ghost-b {
   border-color: #d97706;
-  background: rgba(245, 158, 11, 0.2);
+  background: rgba(223, 174, 98, 0.2);
   color: #78350f;
 }
 
@@ -1369,7 +1369,7 @@ div[data-action]:active:not(.modal-backdrop) {
   top: -4px;
   bottom: -4px;
   width: 8px;
-  background: #10b981;
+  background: #4dd3a3;
   border-left: 1.5px solid #064e3b;
   border-right: 1.5px solid #064e3b;
 }
@@ -1394,7 +1394,7 @@ div[data-action]:active:not(.modal-backdrop) {
   padding: 2px 9px;
   border-radius: 999px;
   background: #ecfdf5;
-  border: 1.5px solid #059669;
+  border: 1.5px solid #37b98c;
   color: #065f46;
   font-size: 0.67rem;
   font-weight: 800;
@@ -1486,18 +1486,18 @@ div[data-action]:active:not(.modal-backdrop) {
 
 .hand-card-wrapper.selected .domino-tile {
   transform: translateY(-6px);
-  border-color: #10b981;
+  border-color: #4dd3a3;
   box-shadow:
-    0 5px 0 #059669,
-    0 0 0 3px rgba(16, 185, 129, 0.4),
+    0 5px 0 #37b98c,
+    0 0 0 3px rgba(77, 211, 163, 0.4),
     var(--shadow-md);
 }
 
 .hand-card-wrapper.hinted .domino-tile {
-  border-color: #f59e0b;
+  border-color: #dfae62;
   box-shadow:
     0 5px 0 #d97706,
-    0 0 0 3px rgba(245, 158, 11, 0.42);
+    0 0 0 3px rgba(223, 174, 98, 0.42);
 }
 
 .quick-place-bar {
@@ -1848,9 +1848,29 @@ div[data-action]:active:not(.modal-backdrop) {
   }
 }
 
+/* ===== Оформление «Тихий портал»: типографика ===== */
+h1, h2, .hero h1, .results-hero h1, .level-card h2, .wordle-panel h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.4px; }
+html, body { background-image: none; }
+@media (prefers-reduced-motion: no-preference) { .primary-btn, .ghost-btn { transition: filter .16s ease, transform .16s ease; } }
+
   </style>
-  <script src="../../supabase-config.js"></script>
-  <script src="../../achievements-data.js"></script>
+<style id="quiet-theme">
+  /* финальный слой оформления: та же палитра, что в портале */
+  html, body { background-image: none !important; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.3px; }
+  .primary-btn, .next-btn, .btn-primary, .answer-btn { box-shadow: none !important; }
+  .brand-mark { box-shadow: none !important; }
+</style>
+  <meta name="theme-color" content="#0f1115" />
+  <link rel="icon" type="image/svg+xml" href="../../icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../../icon-192.png" />
+  <link rel="apple-touch-icon" href="../../icon-192.png" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Школа химии" />
+  <meta property="og:image" content="../../icon-512.png" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta name="twitter:card" content="summary_large_image" />
 </head>
 <body>
   <div id="app"></div>
@@ -3943,6 +3963,154 @@ if (typeof module !== 'undefined' && module.exports) {
 
   </script>
   <script>
+// Достижения портала «Школа химии».
+// Сервер хранит выданные id достижений в профиле ученика. Критерии ниже
+// остаются клиентским fallback для старых локальных данных и офлайн-превью.
+(function (root) {
+  'use strict';
+
+  const ACHIEVEMENTS = [
+    { id: 'first_game', icon: '🌱', title: 'Первый опыт', description: 'Завершить первую игру', hint: 'Завершите любую игру', category: 'Старт' },
+    { id: 'perfect_round', icon: '💎', title: 'Без единой ошибки', description: 'Получить 100% точности в раунде', hint: 'Пройдите любой раунд без ошибок', category: 'Результаты' },
+    { id: 'three_rounds', icon: '🔥', title: 'В рабочем ритме', description: 'Завершить 3 раунда', hint: 'Сыграйте ещё несколько партий', category: 'Старт' },
+    { id: 'five_wins', icon: '🏆', title: 'Пять побед', description: 'Получить 5 успешных результатов', hint: 'Наберите 5 победных результатов', category: 'Результаты' },
+    { id: 'collector_3', icon: '🧰', title: 'Собрал коллекцию', description: 'Попробовать 3 разные игры', hint: 'Сыграйте в три разных тренажёра', category: 'Исследование' },
+    { id: 'collector_7', icon: '🧪', title: 'Большая лаборатория', description: 'Попробовать 7 разных игр', hint: 'Откройте семь разных тренажёров портала', category: 'Исследование' },
+    { id: 'oge_start', icon: '📘', title: 'ОГЭ: старт', description: 'Завершить игру в режиме ОГЭ', hint: 'Сыграйте раунд ОГЭ', category: 'Уровни' },
+    { id: 'ege_start', icon: '📕', title: 'ЕГЭ: старт', description: 'Завершить игру в режиме ЕГЭ', hint: 'Сыграйте раунд ЕГЭ', category: 'Уровни' },
+    { id: 'problem_solver', icon: '📐', title: 'Расчётчик', description: 'Решить 5 расчётных задач', hint: 'Решено задач: 0 из 5', category: 'Прогресс' },
+    { id: 'substance_hunter', icon: '🔬', title: 'Охотник за веществами', description: 'Освоить 20 веществ', hint: 'Освоено веществ: 0 из 20', category: 'Прогресс' },
+    { id: 'organic_lab', icon: '🧬', title: 'Органическая лаборатория', description: 'Завершить органический раунд ЕГЭ', hint: 'Сыграйте ЕГЭ-раунд в любой органической лаборатории', category: 'Органика' },
+    { id: 'truth_master', icon: '⚡', title: 'Ловушки обезврежены', description: 'Набрать не менее 80% в «Правда / Ложь»', hint: 'Завершите раунд с точностью 80% или выше', category: 'Результаты' },
+    { id: 'xp_100', icon: '⭐', title: 'Первые 100 XP', description: 'Набрать 100 XP', hint: 'Опыт: 0 из 100 XP', category: 'Опыт' },
+    { id: 'xp_500', icon: '🌟', title: 'Опытный химик', description: 'Набрать 500 XP', hint: 'Опыт: 0 из 500 XP', category: 'Опыт' },
+    { id: 'ten_rounds', icon: '🗓️', title: 'Десять тренировок', description: 'Завершить 10 игровых раундов', hint: 'Завершите ещё несколько раундов', category: 'Выносливость' },
+    { id: 'ten_wins', icon: '🥇', title: 'Десять побед', description: 'Получить 10 успешных результатов', hint: 'Победные результаты: 0 из 10', category: 'Результаты' },
+    { id: 'collector_4', icon: '🧭', title: 'Четыре направления', description: 'Попробовать 4 разные игры', hint: 'Откройте четыре тренажёра', category: 'Исследование' },
+    { id: 'collector_8', icon: '🏛️', title: 'Вся школьная лаборатория', description: 'Попробовать 8 разных игр', hint: 'Откройте восемь игр каталога', category: 'Исследование' },
+    { id: 'collector_9', icon: '🌍', title: 'Полная коллекция', description: 'Попробовать все 9 активных игр', hint: 'Откройте все игры каталога', category: 'Исследование' },
+    { id: 'org10_start', icon: '🧬', title: 'Органика: старт', description: 'Завершить игру в режиме 10 класса', hint: 'Сыграйте органический раунд 10 класса', category: 'Уровни' },
+    { id: 'isomer_start', icon: '⌘', title: 'Следователь формул', description: 'Завершить раунд «Изомерного детектива»', hint: 'Найдите первый изомер', category: 'Органика' },
+    { id: 'wordle_start', icon: '⌕', title: 'Химический нюх', description: 'Завершить раунд «ХимВордла»', hint: 'Угадайте вещества по уликам', category: 'Игры' },
+    { id: 'synthesis_start', icon: 'X', title: 'Синтетик', description: 'Завершить раунд «Слепого синтеза»', hint: 'Соберите цепочку превращений', category: 'Игры' },
+    { id: 'craft_start', icon: '⚗', title: 'Технолог', description: 'Завершить раунд «Алхимика-технолога»', hint: 'Соберите технологическую цепочку', category: 'Игры' },
+    { id: 'domino_start', icon: '🎲', title: 'Первое домино', description: 'Завершить партию «Химического домино»', hint: 'Сыграйте партию до конца', category: 'Игры' },
+    { id: 'classifier_start', icon: '🧪', title: 'Классификатор включён', description: 'Завершить раунд классификатора веществ', hint: 'Определите классы и подклассы', category: 'Игры' },
+    { id: 'problems_start', icon: '📐', title: 'Расчётный практик', description: 'Решить хотя бы одну расчётную задачу', hint: 'Решите первую задачу без подсказки', category: 'Игры' },
+    { id: 'truth_ege', icon: '⚡', title: 'ЕГЭ без ловушек', description: 'Завершить раунд «Правда / Ложь» в ЕГЭ', hint: 'Пройдите раунд ЕГЭ', category: 'Уровни' },
+    { id: 'organic_three', icon: '🌿', title: 'Три лица органики', description: 'Завершить 3 разные органические игры', hint: 'Попробуйте три органических тренажёра', category: 'Органика' },
+    { id: 'accuracy_90', icon: '🎯', title: 'Точный прицел', description: 'Получить точность не менее 90% в раунде', hint: 'Завершите раунд с точностью 90% или выше', category: 'Результаты' },
+    { id: 'xp_1000', icon: '💫', title: 'Тысяча опыта', description: 'Набрать 1000 XP', hint: 'Опыт: 0 из 1000 XP', category: 'Опыт' },
+    { id: 'problem_solver_10', icon: '🧮', title: 'Десять расчётов', description: 'Решить 10 расчётных задач', hint: 'Решено задач: 0 из 10', category: 'Прогресс' },
+    { id: 'substance_hunter_50', icon: '🧪', title: 'Коллекционер формул', description: 'Освоить 50 веществ', hint: 'Освоено веществ: 0 из 50', category: 'Прогресс' },
+    { id: 'long_runner', icon: '🏃', title: 'Длинная дистанция', description: 'Завершить 20 игровых раундов', hint: 'Раундов завершено: 0 из 20', category: 'Выносливость' },
+    { id: 'perfect_isomer', icon: '💎', title: 'Изомер раскрыт идеально', description: 'Получить 100% в «Изомерном детективе»', hint: 'Пройдите раунд без ошибок', category: 'Органика' },
+    { id: 'life_start', icon: '🌿', title: 'Органика в жизни', description: 'Завершить раунд «Органики в жизни»', hint: 'Пройдите первую экскурсию по органике', category: 'Органика' },
+    { id: 'life_perfect', icon: '🏙️', title: 'Жизнь без ошибок', description: 'Получить 100% в «Органике в жизни»', hint: 'Пройдите раунд без ошибок', category: 'Органика' }
+  ];
+
+  function historyOf(student) {
+    return (student && (student.gameHistory || student.recentResults)) || [];
+  }
+
+  function statsOf(student) {
+    const stats = (student && student.stats) || {};
+    const history = historyOf(student);
+    const mastered = (student && (student.masteredSubstances || stats.masteredSubstances)) || [];
+    const gamesPlayed = Number(student && student.gamesPlayed != null ? student.gamesPlayed : stats.gamesPlayed != null ? stats.gamesPlayed : history.length) || 0;
+    const wins = Number(student && student.wins != null ? student.wins : stats.wins) || 0;
+    const xp = Number(student && student.xp != null ? student.xp : stats.xp) || 0;
+    const storedAchievements = Array.isArray(student && student.achievements)
+      ? student.achievements.filter((id) => typeof id === 'string')
+      : [];
+    const activeSlugs = ['chem-truth-lies', 'chem-problems', 'chem-classifier', 'chemical-domino', 'chem-wordle', 'chem-synthesis', 'chem-craft', 'chem-isomer-detective', 'chem-organic-life'];
+    const gameSlugs = new Set(history.map((item) => item && item.gameSlug).filter((slug) => activeSlugs.includes(slug)));
+    const organicSlugs = new Set(history.filter((item) => item && ['chem-wordle', 'chem-synthesis', 'chem-craft', 'chem-isomer-detective', 'chem-organic-life'].includes(item.gameSlug)).map((item) => item.gameSlug));
+    const problemCount = mastered.filter((id) => String(id).indexOf('prob_') === 0).length;
+    const compoundCount = mastered.filter((id) => String(id).indexOf('prob_') !== 0).length;
+    return { history, gamesPlayed, wins, xp, storedAchievements, gameSlugs, organicSlugs, mastered, problemCount, compoundCount };
+  }
+
+  function isUnlocked(id, student) {
+    const s = statsOf(student);
+    if (s.storedAchievements.includes(id)) return true;
+    if (id === 'first_game') return s.gamesPlayed >= 1;
+    if (id === 'perfect_round') return s.history.some((item) => Number(item && item.accuracy) >= 100);
+    if (id === 'three_rounds') return s.gamesPlayed >= 3;
+    if (id === 'five_wins') return s.wins >= 5;
+    if (id === 'collector_3') return s.gameSlugs.size >= 3;
+    if (id === 'collector_7') return s.gameSlugs.size >= 7;
+    if (id === 'oge_start') return s.history.some((item) => item && item.gradeKey === 'oge');
+    if (id === 'ege_start') return s.history.some((item) => item && item.gradeKey === 'ege');
+    if (id === 'problem_solver') return s.problemCount >= 5;
+    if (id === 'substance_hunter') return s.compoundCount >= 20;
+    if (id === 'organic_lab') return s.history.some((item) => item && item.gradeKey === 'ege' && ['chem-wordle', 'chem-synthesis', 'chem-craft', 'chem-isomer-detective', 'chem-organic-life'].includes(item.gameSlug));
+    if (id === 'truth_master') return s.history.some((item) => item && item.gameSlug === 'chem-truth-lies' && Number(item.accuracy) >= 80);
+    if (id === 'xp_100') return s.xp >= 100;
+    if (id === 'xp_500') return s.xp >= 500;
+    if (id === 'ten_rounds') return s.gamesPlayed >= 10;
+    if (id === 'ten_wins') return s.wins >= 10;
+    if (id === 'collector_4') return s.gameSlugs.size >= 4;
+    if (id === 'collector_8') return s.gameSlugs.size >= 8;
+    if (id === 'org10_start') return s.history.some((item) => item && item.gradeKey === 'org10');
+    if (id === 'isomer_start') return s.gameSlugs.has('chem-isomer-detective');
+    if (id === 'wordle_start') return s.gameSlugs.has('chem-wordle');
+    if (id === 'synthesis_start') return s.gameSlugs.has('chem-synthesis');
+    if (id === 'craft_start') return s.gameSlugs.has('chem-craft');
+    if (id === 'domino_start') return s.gameSlugs.has('chemical-domino');
+    if (id === 'classifier_start') return s.gameSlugs.has('chem-classifier');
+    if (id === 'problems_start') return s.gameSlugs.has('chem-problems') || s.problemCount >= 1;
+    if (id === 'truth_ege') return s.history.some((item) => item && item.gameSlug === 'chem-truth-lies' && item.gradeKey === 'ege');
+    if (id === 'organic_three') return s.organicSlugs.size >= 3;
+    if (id === 'accuracy_90') return s.history.some((item) => Number(item && item.accuracy) >= 90);
+    if (id === 'xp_1000') return s.xp >= 1000;
+    if (id === 'problem_solver_10') return s.problemCount >= 10;
+    if (id === 'substance_hunter_50') return s.compoundCount >= 50;
+    if (id === 'long_runner') return s.gamesPlayed >= 20;
+    if (id === 'perfect_isomer') return s.history.some((item) => item && item.gameSlug === 'chem-isomer-detective' && Number(item.accuracy) >= 100);
+    if (id === 'collector_9') return s.gameSlugs.size >= 9;
+    if (id === 'life_start') return s.gameSlugs.has('chem-organic-life');
+    if (id === 'life_perfect') return s.history.some((item) => item && item.gameSlug === 'chem-organic-life' && Number(item.accuracy) >= 100);
+    return false;
+  }
+
+  function unlocked(student) {
+    return ACHIEVEMENTS.filter((item) => isUnlocked(item.id, student));
+  }
+
+  function notify(items) {
+    if (!items.length || !root.document || !root.document.body) return;
+    try {
+      const toast = root.document.createElement('div');
+      toast.className = 'chem-achievement-toast';
+      toast.style.cssText = 'position:fixed;z-index:2147483000;right:18px;top:18px;max-width:360px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#172554,#0f766e);color:#fff;box-shadow:0 18px 50px rgba(15,23,42,.35);font:700 15px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;';
+      toast.innerHTML = '<div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin-bottom:6px;">🏆 Новая ачивка</div>' + items.map((item) => '<div>' + item.icon + ' ' + String(item.title).replace(/[&<>]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[char])) + '</div>').join('');
+      root.document.body.appendChild(toast);
+      root.setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 5200);
+    } catch (_) {}
+  }
+
+  function newlyUnlocked(beforeStudent, afterStudent) {
+    const before = new Set(unlocked(beforeStudent).map((item) => item.id));
+    const result = unlocked(afterStudent).filter((item) => !before.has(item.id));
+    notify(result);
+    return result;
+  }
+
+  function levelFromXp(xp) {
+    const value = Math.max(0, Number(xp) || 0);
+    const level = Math.floor(value / 100) + 1;
+    const start = (level - 1) * 100;
+    const next = level * 100;
+    return { level, xp: value, start, next, current: value - start, progress: Math.min(100, Math.round(((value - start) / 100) * 100)) };
+  }
+
+  root.CHEM_ACHIEVEMENTS = ACHIEVEMENTS;
+  root.CHEM_ACHIEVEMENT_API = { historyOf, statsOf, isUnlocked, unlocked, newlyUnlocked, levelFromXp };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
 // Интерактивный интерфейс игры «Химическое домино» (обновлённый настольный дизайн с наглядной дорожкой костяшек)
 
 (function () {
@@ -4588,7 +4756,7 @@ if (typeof module !== 'undefined' && module.exports) {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2.5" y="5" width="19" height="14" rx="3"></rect>
               <line x1="12" y1="5" x2="12" y2="19"></line>
-              <circle cx="7.2" cy="12" r="1.5" fill="#059669" stroke="none"></circle>
+              <circle cx="7.2" cy="12" r="1.5" fill="#37b98c" stroke="none"></circle>
               <circle cx="16.8" cy="9.3" r="1.3" fill="#3730a3" stroke="none"></circle>
               <circle cx="16.8" cy="14.7" r="1.3" fill="#3730a3" stroke="none"></circle>
             </svg>
@@ -4656,6 +4824,16 @@ if (typeof module !== 'undefined' && module.exports) {
             Прикладывайте костяшки к открытым краям цепочки на сукне, как в настоящем домино!
           </p>
         </div>
+
+        <section class="prestart-rules" style="margin:18px 0;padding:18px 20px;border:1px solid rgba(77,211,163,.3);border-radius:18px;background:linear-gradient(135deg,rgba(77,211,163,.1),rgba(223,174,98,.07));">
+          <h2 style="font-size:1.08rem;margin:0 0 6px;color:var(--end-a-bright);">📖 Как играть в «Химическое домино»</h2>
+          <p style="margin:0;color:var(--text-secondary);font-size:.86rem;">Перед раздачей выберите класс и настройте партию. На каждой костяшке соединяются тривиальное название вещества и его химическая формула.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin-top:13px;">
+            <div style="padding:11px 12px;border:1px solid var(--border-subtle);border-radius:13px;background:rgba(255,255,255,.035);font-size:.8rem;color:var(--text-secondary);"><b style="display:block;color:var(--text-primary);margin-bottom:4px;">1. Сделайте ход</b>Выберите костяшку и положите её к подходящему открытому краю цепочки.</div>
+            <div style="padding:11px 12px;border:1px solid var(--border-subtle);border-radius:13px;background:rgba(255,255,255,.035);font-size:.8rem;color:var(--text-secondary);"><b style="display:block;color:var(--text-primary);margin-bottom:4px;">2. Если хода нет</b>Возьмите костяшку с базара или пропустите ход по правилам партии.</div>
+            <div style="padding:11px 12px;border:1px solid var(--border-subtle);border-radius:13px;background:rgba(255,255,255,.035);font-size:.8rem;color:var(--text-secondary);"><b style="display:block;color:var(--text-primary);margin-bottom:4px;">3. Победите</b>Первым выложите все костяшки или оставьте меньше всех при «рыбе». Результат даёт XP.</div>
+          </div>
+        </section>
 
         <div class="section-label">
           <span class="step-badge">1</span>
@@ -5124,8 +5302,8 @@ if (typeof module !== 'undefined' && module.exports) {
         ? `
       <div class="board-toolbar">
         <div class="board-legend">
-          <span><i class="legend-dot" style="background:#10b981;"></i>Край А — начало цепочки</span>
-          <span><i class="legend-dot" style="background:#f59e0b;"></i>Край Б — конец цепочки</span>
+          <span><i class="legend-dot" style="background:#4dd3a3;"></i>Край А — начало цепочки</span>
+          <span><i class="legend-dot" style="background:#dfae62;"></i>Край Б — конец цепочки</span>
           <span>🔗 Нажмите на любую костяшку на столе для подсказки</span>
         </div>
         <div class="layout-toggle" role="group" aria-label="Вид раскладки костяшек на столе">
@@ -5563,7 +5741,7 @@ if (typeof module !== 'undefined' && module.exports) {
           <div class="modal-body">
             ${
               UI.portalSyncNote
-                ? `<div style="margin-bottom:12px; padding:10px 14px; border-radius:10px; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.45); color:#6ee7b7; font-weight:700; font-size:0.9rem;">${escapeHTML(UI.portalSyncNote)}</div>`
+                ? `<div style="margin-bottom:12px; padding:10px 14px; border-radius:10px; background:rgba(77,211,163,0.16); border:1px solid rgba(77,211,163,0.45); color:#7ddcb6; font-weight:700; font-size:0.9rem;">${escapeHTML(UI.portalSyncNote)}</div>`
                 : ''
             }
             <p style="margin-top:0; color:var(--text-secondary);">

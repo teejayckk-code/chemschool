@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="description" content="Органика в жизни · Сценарии из жизни. Отдельные уровни ОГЭ и ЕГЭ, большая база заданий и сохранение результата в личном кабинете." />
+  <title>Органика в жизни · Сценарии из жизни</title>
+  <style>
+@charset "UTF-8";
+:root {
+  --bg: #0f1115;
+  --panel: #161a20;
+  --panel-2: #1b2027;
+  --line: rgba(255, 255, 255, .13);
+  --line-strong: rgba(255, 255, 255, .28);
+  --text: #e9edf2;
+  --muted: #a3abb7;
+  --dim: #6d7683;
+  --mint: #4dd3a3;
+  --teal: #6fb6d9;
+  --violet: #a79bf0;
+  --amber: #dfae62;
+  --coral: #df8a8a;
+  --shadow: 0 25px 70px rgba(0,0,0,.3);
+  --radius: 22px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { min-height: 100%; background: var(--bg); }
+body {
+  min-height: 100vh; color: var(--text); background:
+    radial-gradient(800px 500px at 0% 0%, rgba(111,182,217,.09), transparent 65%),
+    radial-gradient(700px 520px at 100% 100%, rgba(77,211,163,.06), transparent 65%), var(--bg);
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  line-height: 1.5; overflow-x: hidden;
+}
+body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.22;
+  background-image:linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+  background-size:44px 44px; mask-image:linear-gradient(to bottom, black, transparent 84%); }
+button, input { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible, input:focus-visible { outline:3px solid rgba(77,211,163,.55); outline-offset:3px; }
+[hidden] { display:none !important; }
+.app-shell { width:min(1140px, calc(100% - 34px)); margin:0 auto; padding-bottom:50px; }
+.topbar { min-height:78px; display:flex; align-items:center; justify-content:space-between; gap:16px; border-bottom:1px solid var(--line); }
+.brand { display:flex; align-items:center; gap:12px; min-width:0; }
+.brand-mark { width:40px; height:40px; border-radius:13px; display:grid; place-items:center; background:var(--mint); color:#07231b; font-size:21px; font-weight:950; transform:rotate(-6deg); box-shadow:0 0 0 5px rgba(77,211,163,.08); }
+.brand-text { display:flex; flex-direction:column; line-height:1.15; }
+.brand-text b { font-size:13px; letter-spacing:.12em; text-transform:uppercase; }
+.brand-text span { color:var(--muted); font-size:11px; margin-top:4px; letter-spacing:.04em; }
+.top-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.ghost-btn, .icon-btn { appearance:none; border:1px solid var(--line); color:var(--text); background:rgba(22,26,32,.76); border-radius:12px; padding:9px 13px; cursor:pointer; font-size:13px; font-weight:750; transition:.18s ease; }
+.icon-btn { width:40px; height:40px; padding:0; display:grid; place-items:center; }
+.ghost-btn:hover, .icon-btn:hover { border-color:var(--line-strong); background:var(--panel-2); }
+.sync-pill { display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border:1px solid var(--line); border-radius:999px; color:var(--muted); font-size:12px; font-weight:700; }
+.sync-dot { width:6px; height:6px; border-radius:50%; background:var(--dim); }
+.sync-pill.online { color:#b9ecdf; border-color:rgba(111,182,217,.28); }
+.sync-pill.online .sync-dot { background:var(--teal); box-shadow:0 0 0 4px rgba(111,182,217,.1); }
+main { padding-top:34px; }
+.eyebrow { display:inline-flex; align-items:center; gap:8px; color:var(--mint); text-transform:uppercase; font-size:11px; font-weight:850; letter-spacing:.17em; }
+.eyebrow::before { content:""; width:24px; height:2px; background:currentColor; border-radius:4px; }
+.hero { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:26px; align-items:end; margin:14px 0 26px; }
+.hero h1 { max-width:790px; font-size:clamp(35px, 5.8vw, 64px); line-height:1; letter-spacing:-.055em; font-weight:900; }
+.hero h1 em { color:var(--mint); font-style:normal; }
+.hero p { margin-top:15px; max-width:700px; color:var(--muted); font-size:15px; }
+.hero-stamp { width:120px; height:120px; border:1px solid var(--line-strong); border-radius:50%; display:grid; place-items:center; text-align:center; color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.13em; line-height:1.6; transform:rotate(7deg); position:relative; }
+.hero-stamp::after { content:"ОГЭ\A ЕГЭ"; white-space:pre; position:absolute; color:var(--text); font-size:22px; font-weight:900; line-height:1.02; letter-spacing:-.04em; text-align:center; }
+.hero-stamp span { opacity:0; }
+.mode-row { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:13px 15px; border:1px solid var(--line); background:rgba(22,26,32,.76); border-radius:16px; margin-bottom:18px; }
+.mode-label { display:flex; gap:10px; align-items:center; font-size:13px; font-weight:750; }
+.mode-label small { display:block; color:var(--muted); font-size:11px; font-weight:500; margin-top:2px; }
+.segmented { display:inline-flex; gap:4px; padding:4px; background:#0f1115; border:1px solid var(--line); border-radius:12px; }
+.segment { border:0; background:transparent; color:var(--muted); border-radius:9px; padding:8px 13px; cursor:pointer; font-size:12px; font-weight:800; }
+.segment.active { background:var(--panel-2); color:var(--text); box-shadow:inset 0 0 0 1px var(--line); }
+.levels { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.level-card { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:var(--radius); background:linear-gradient(145deg, rgba(27,32,39,.97), rgba(18,22,28,.97)); padding:24px; min-height:330px; display:flex; flex-direction:column; box-shadow:var(--shadow); }
+.level-card::before { content:""; position:absolute; width:260px; height:260px; border-radius:50%; right:-120px; top:-135px; background:var(--level-color); opacity:.1; }
+.level-card.oge { --level-color:var(--teal); }
+.level-card.ege { --level-color:var(--violet); }
+.level-number { color:var(--level-color); font-size:11px; font-weight:850; letter-spacing:.16em; text-transform:uppercase; }
+.level-card h2 { font-size:34px; letter-spacing:-.04em; line-height:1; margin-top:14px; }
+.level-card h2 span { color:var(--level-color); }
+.level-card p { color:var(--muted); font-size:13px; margin-top:12px; max-width:460px; }
+.topic-cloud { display:flex; flex-wrap:wrap; gap:6px; margin-top:16px; }
+.topic-cloud span { color:#d6dbe2; background:rgba(255,255,255,.035); border:1px solid var(--line); padding:5px 8px; border-radius:7px; font-size:10px; }
+.level-stats { display:flex; gap:22px; margin:auto 0 18px; padding-top:22px; }
+.level-stat b { display:block; font-size:22px; line-height:1; }
+.level-stat span { display:block; color:var(--dim); font-size:10px; margin-top:6px; text-transform:uppercase; letter-spacing:.08em; }
+.primary-btn, .review-btn, .next-btn { appearance:none; border:0; border-radius:14px; min-height:49px; padding:12px 18px; cursor:pointer; font-size:13px; font-weight:850; display:inline-flex; justify-content:center; align-items:center; gap:9px; transition:.16s ease; }
+.primary-btn { color:#07231b; background:var(--mint); box-shadow:0 10px 24px rgba(77,211,163,.1); }
+.primary-btn:hover, .next-btn:hover { filter:brightness(1.06); transform:translateY(-1px); }
+.next-btn { color:#0b1f18; background:var(--teal); }
+.ghost-btn:disabled, .primary-btn:disabled, .next-btn:disabled { opacity:.45; cursor:default; transform:none; }
+.loading { min-height:360px; display:grid; place-items:center; text-align:center; color:var(--muted); font-size:14px; }
+.loading b { display:block; color:var(--text); font-size:20px; margin-bottom:7px; }
+.game-wrap { max-width:920px; margin:0 auto; }
+.round-top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:13px; }
+.exam-tag { display:inline-flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; font-weight:850; color:var(--teal); }
+.exam-tag.ege { color:var(--violet); }
+.round-metrics { display:flex; gap:14px; }
+.metric { text-align:right; }
+.metric b { display:block; font-size:20px; line-height:1; }
+.metric span { display:block; color:var(--dim); font-size:10px; margin-top:4px; text-transform:uppercase; letter-spacing:.08em; }
+.progress-line { height:5px; background:rgba(255,255,255,.07); border-radius:9px; overflow:hidden; margin-bottom:17px; }
+.progress-line > div { height:100%; background:linear-gradient(90deg,var(--teal),var(--mint)); border-radius:inherit; transition:width .25s ease; }
+.statement-card, .task-card, .lab-card, .results-card { border:1px solid var(--line); background:linear-gradient(145deg,rgba(27,32,39,.96),rgba(18,22,28,.96)); border-radius:var(--radius); box-shadow:var(--shadow); }
+.statement-card { overflow:hidden; }
+.statement-main { padding:26px 28px 24px; }
+.card-meta { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
+.topic-label { color:var(--teal); font-size:11px; font-weight:850; text-transform:uppercase; letter-spacing:.12em; }
+.question-count { color:var(--muted); font-size:12px; margin-top:5px; }
+.statement-text { max-width:790px; font-size:clamp(25px,4vw,43px); line-height:1.08; letter-spacing:-.04em; font-weight:850; margin:30px 0 17px; }
+.statement-hint { color:var(--muted); font-size:13px; }
+.answer-zone { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 28px 24px; }
+.answer-btn { min-height:70px; border:1px solid var(--line); border-radius:15px; background:rgba(255,255,255,.035); color:var(--text); cursor:pointer; font-size:15px; font-weight:850; transition:.16s ease; }
+.answer-btn:hover { border-color:var(--line-strong); transform:translateY(-1px); }
+.answer-btn.selected { border-color:var(--mint); background:rgba(77,211,163,.13); }
+.answer-btn.dimmed { opacity:.38; }
+.answer-btn.correct { border-color:var(--teal); background:rgba(111,182,217,.12); }
+.answer-btn.wrong { border-color:var(--coral); background:rgba(223,138,138,.11); }
+.key { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:8px; background:rgba(255,255,255,.08); color:var(--muted); font-size:12px; margin-right:7px; }
+.feedback { margin:0 28px 26px; padding:16px 17px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.035); }
+.feedback.good { border-color:rgba(111,182,217,.35); background:rgba(111,182,217,.08); }
+.feedback.bad { border-color:rgba(223,138,138,.34); background:rgba(223,138,138,.07); }
+.feedback-head { display:flex; justify-content:space-between; gap:10px; font-weight:850; }
+.feedback-head b.good-text { color:var(--teal); } .feedback-head b.bad-text { color:var(--coral); }
+.feedback p { color:#d5dae1; font-size:13px; margin-top:7px; }
+.feedback small { display:block; color:var(--muted); font-size:11px; margin-top:9px; }
+.quit-round { display:block; margin:16px auto 0; appearance:none; border:0; background:transparent; color:var(--dim); cursor:pointer; font-size:11px; }
+.quit-round:hover { color:var(--muted); }
+.results-card { padding:28px; }
+.results-hero { display:grid; grid-template-columns:150px 1fr; align-items:center; gap:24px; }
+.score-ring { width:144px; height:144px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--mint) calc(var(--score-pct)*1%), rgba(255,255,255,.08) 0); position:relative; }
+.score-ring::after { content:""; position:absolute; inset:9px; border-radius:50%; background:var(--panel); }
+.score-ring > div { position:relative; z-index:1; text-align:center; } .score-ring b { display:block; font-size:29px; line-height:1; } .score-ring span { display:block; color:var(--muted); font-size:10px; margin-top:5px; text-transform:uppercase; }
+.result-copy h1 { font-size:clamp(28px,4vw,48px); line-height:1; letter-spacing:-.05em; margin-top:11px; }
+.result-copy p { color:var(--muted); font-size:14px; margin-top:12px; max-width:620px; }
+.result-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin:26px 0 20px; }
+.result-stat { padding:13px; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.025); }
+.result-stat b { display:block; font-size:20px; } .result-stat span { color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.07em; }
+.result-actions { display:flex; gap:9px; flex-wrap:wrap; }
+.missed-box { border-top:1px solid var(--line); margin-top:24px; padding-top:20px; } .missed-box h3 { font-size:15px; }
+.missed-list { display:grid; gap:7px; margin-top:12px; } .missed-item { display:flex; gap:9px; padding:10px 11px; border:1px solid var(--line); border-radius:10px; color:#d2d7de; font-size:12px; } .missed-item > span { color:var(--coral); font-weight:900; }
+.all-clear { color:var(--teal); font-size:13px; margin-top:10px; }
+.sync-message { color:var(--teal); min-height:20px; font-size:12px; margin-top:13px; } .sync-message.local { color:var(--muted); }
+/* Shared controls for Wordle, synthesis and craft. */
+.wordle-panel { padding:25px 28px; }
+.clue-row { display:grid; gap:8px; margin:17px 0 20px; }
+.clue { border:1px solid var(--line); border-radius:12px; padding:12px 13px; color:#dfe3e8; background:rgba(255,255,255,.025); font-size:13px; }
+.clue.locked { color:var(--dim); border-style:dashed; }
+.clue b { color:var(--teal); margin-right:7px; font-size:11px; }
+.guess-form { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px; }
+.guess-form input { min-height:49px; border:1px solid var(--line-strong); border-radius:13px; background:#12161c; color:var(--text); padding:12px 14px; font-size:14px; }
+.guess-form input::placeholder { color:var(--dim); }
+.reveal-answer { margin-top:12px; color:var(--muted); font-size:12px; }
+.answer-reveal { margin-top:17px; padding:15px; border:1px solid rgba(111,182,217,.3); border-radius:13px; background:rgba(111,182,217,.07); }
+.answer-reveal h3 { color:var(--teal); font-size:18px; } .answer-reveal p { color:#dfe3e8; font-size:13px; margin-top:5px; }
+.task-card { padding:26px; }
+.task-title { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+.task-title h2 { font-size:clamp(24px,3.4vw,36px); letter-spacing:-.04em; line-height:1.05; }
+.task-topic { color:var(--teal); font-size:11px; text-transform:uppercase; letter-spacing:.12em; font-weight:850; }
+.equation { margin:22px 0 24px; padding:17px; border:1px solid var(--line); border-radius:14px; background:#12161c; color:var(--mint); font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:clamp(16px,2.4vw,25px); text-align:center; overflow:auto; }
+.slot-list { display:grid; gap:15px; }
+.slot-box { border:1px solid var(--line); border-radius:15px; padding:15px; background:rgba(255,255,255,.025); }
+.slot-box h3 { font-size:14px; margin-bottom:4px; } .slot-box p { color:var(--muted); font-size:12px; margin-bottom:11px; }
+.choice-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+.choice { appearance:none; border:1px solid var(--line); border-radius:11px; min-height:44px; padding:9px 10px; background:rgba(255,255,255,.035); color:var(--text); cursor:pointer; text-align:left; font-size:12px; font-weight:750; transition:.16s ease; }
+.choice:hover { border-color:var(--line-strong); background:var(--panel-2); } .choice.selected { border-color:var(--mint); background:rgba(77,211,163,.12); color:#e8f5ee; } .choice.correct { border-color:var(--teal); background:rgba(111,182,217,.12); } .choice.wrong { border-color:var(--coral); background:rgba(223,138,138,.1); }
+.task-actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:20px; }
+.task-feedback { margin-top:18px; padding:15px; border-radius:13px; border:1px solid var(--line); background:rgba(255,255,255,.035); } .task-feedback.good { border-color:rgba(111,182,217,.35); } .task-feedback.bad { border-color:rgba(223,138,138,.35); } .task-feedback h3 { font-size:15px; } .task-feedback p { color:#d4d9e0; font-size:13px; margin-top:6px; }
+.lab-card { padding:25px 28px; }
+.lab-head { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; }
+.lab-head h2 { font-size:clamp(24px,3.5vw,39px); letter-spacing:-.045em; line-height:1.02; }
+.target-pill { display:inline-flex; align-items:center; gap:7px; border:1px solid rgba(77,211,163,.3); background:rgba(77,211,163,.08); color:var(--mint); border-radius:999px; padding:8px 11px; font-size:12px; font-weight:850; }
+.lab-intro { color:var(--muted); font-size:14px; margin-top:11px; max-width:740px; }
+.lab-progress { display:flex; gap:7px; flex-wrap:wrap; margin:21px 0 17px; }
+.lab-step-dot { width:31px; height:8px; border-radius:999px; background:rgba(255,255,255,.1); } .lab-step-dot.done { background:var(--teal); } .lab-step-dot.current { background:var(--mint); }
+.current-material { padding:16px; border:1px solid var(--line); border-radius:14px; background:#12161c; margin-bottom:17px; } .current-material small { display:block; color:var(--dim); font-size:10px; text-transform:uppercase; letter-spacing:.12em; } .current-material b { display:block; color:var(--mint); font-size:26px; margin-top:4px; }
+.lab-prompt { color:#dfe3e8; font-size:14px; margin-bottom:12px; } .craft-choice .choice-title { display:block; font-size:13px; } .craft-choice .choice-meta { display:block; color:var(--muted); font-size:10px; margin-top:4px; font-weight:500; }
+@media (max-width:760px) {
+  .app-shell { width:min(100% - 22px, 1140px); } .topbar { align-items:flex-start; padding:14px 0; } .top-actions { gap:6px; }
+  .hero { grid-template-columns:1fr; } .hero-stamp { display:none; } .levels { grid-template-columns:1fr; } .level-card { min-height:300px; }
+  .statement-main, .wordle-panel, .task-card, .lab-card, .results-card { padding:21px 18px; } .answer-zone { padding:0 18px 20px; grid-template-columns:1fr; } .feedback { margin:0 18px 20px; }
+  .statement-text { margin:24px 0 14px; font-size:29px; } .results-hero { grid-template-columns:1fr; } .score-ring { width:120px; height:120px; } .result-stats { grid-template-columns:repeat(2,1fr); }
+  .guess-form { grid-template-columns:1fr; } .task-title { flex-direction:column; } .equation { font-size:15px; text-align:left; } .choice-grid { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:450px) { .choice-grid { grid-template-columns:1fr; } .round-top { align-items:flex-start; } .metric b { font-size:17px; } .brand-text b { font-size:11px; } }
+
+/* Clear rules shown before every round */
+.rules-box { margin:18px 0 20px; padding:18px 20px; border:1px solid rgba(111,182,217,.26); border-radius:16px; background:linear-gradient(135deg,rgba(111,182,217,.09),rgba(77,211,163,.045)); }
+.rules-box h3 { margin:0; color:var(--mint); font-size:16px; }
+.rules-box p { margin:7px 0 0; color:#d5dae1; font-size:13px; max-width:780px; }
+.rules-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:14px; }
+.rules-step { padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.035); color:#dee2e7; font-size:12px; }
+.rules-step b { display:block; color:var(--teal); margin-bottom:4px; }
+.rules-note { margin-top:12px !important; color:var(--muted) !important; font-size:12px !important; }
+@media (max-width:760px) { .rules-grid { grid-template-columns:1fr; } }
+
+/* New organic games */
+.life-scenario { display:flex; gap:11px; align-items:flex-start; margin:18px 0 4px; padding:14px 15px; border:1px solid rgba(77,211,163,.28); border-radius:13px; background:rgba(77,211,163,.06); }
+.life-scenario span { font-size:19px; line-height:1.3; }
+.life-scenario p { color:#e2e6eb; font-size:14px; }
+.iso-pair { display:flex; align-items:center; justify-content:center; gap:18px; font-size:clamp(17px,2.4vw,24px); font-weight:850; }
+.iso-pair b { color:var(--violet); }
+.iso-choice-grid { margin-top:22px; }
+.iso-choice .choice-title { display:block; font-size:14px; line-height:1.35; }
+.traffic-card { overflow:hidden; }
+
+
+/* ---------- выбор вещества из списка (ХимВордл) ---------- */
+.guess-form { align-items: end; }
+.guess-label { grid-column: 1 / -1; display: block; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: -2px; }
+.guess-select {
+  width: 100%; min-height: 49px; padding: 12px 40px 12px 14px; font-size: 14px; font-family: inherit;
+  color: var(--text); background-color: #12161c; border: 1px solid var(--line-strong); border-radius: 12px;
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23a3abb7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+}
+.guess-select:hover { border-color: var(--line-strong); }
+.guess-select:focus { outline: none; border-color: var(--mint); }
+.guess-select:disabled { opacity: .55; cursor: default; }
+.guess-select option { background: #161a20; color: var(--text); }
+@media (max-width: 700px) { .guess-form { grid-template-columns: 1fr; } .guess-select { font-size: 16px; } }
+
+/* ===== Оформление «Тихий портал»: типографика ===== */
+h1, h2, .hero h1, .results-hero h1, .level-card h2, .wordle-panel h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.4px; }
+html, body { background-image: none; }
+@media (prefers-reduced-motion: no-preference) { .primary-btn, .ghost-btn { transition: filter .16s ease, transform .16s ease; } }
+
+/* поиск вещества в ХимВордле */
+.guess-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-bottom: 10px; }
+.guess-search {
+  width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--panel-2); color: var(--text); font: inherit; font-size: .92rem;
+}
+.guess-search::placeholder { color: var(--dim); }
+.guess-search:focus { outline: none; border-color: var(--mint); }
+.guess-search:disabled { opacity: .55; }
+.guess-count { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 700px) { .guess-search-row { grid-template-columns: 1fr; } .guess-search { font-size: 16px; } .guess-count { justify-self: end; } }
+
+  </style>
+<style id="quiet-theme">
+  /* финальный слой оформления: та же палитра, что в портале */
+  html, body { background-image: none !important; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: -.3px; }
+  .primary-btn, .next-btn, .btn-primary, .answer-btn { box-shadow: none !important; }
+  .brand-mark { box-shadow: none !important; }
+</style>
+  <link rel="icon" type="image/svg+xml" href="../../icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../../icon-192.png" />
+  <link rel="apple-touch-icon" href="../../icon-192.png" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Школа химии" />
+  <meta property="og:image" content="../../icon-512.png" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+  <div id="new-game-app"></div>
+  <script src="../../supabase-config.js"></script>
+  <script src="../../achievements-data.js"></script>
+  <script src="../../chem-organic-life-data.js"></script>
+  <script>
+(function () {
+  'use strict';
+
+  const ALL = Array.isArray(window.CHEM_ORGANIC_LIFE_DATA) ? window.CHEM_ORGANIC_LIFE_DATA : [];
+  const ROUND_SIZE = 8;
+  const memory = {};
+
+  function safeGet(key, fallback) {
+    try { const value = localStorage.getItem(key); return value === null ? fallback : value; }
+    catch (_) { return Object.prototype.hasOwnProperty.call(memory, key) ? memory[key] : fallback; }
+  }
+  function safeSet(key, value) {
+    try { localStorage.setItem(key, value); } catch (_) { memory[key] = value; }
+  }
+  function param(key) { try { return new URLSearchParams(location.search).get(key) || ''; } catch (_) { return ''; } }
+  function esc(value) { return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+  function shuffle(list) { const out = list.slice(); for (let i = out.length - 1; i > 0; i -= 1) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; } return out; }
+  function pool(level) { return ALL.filter((item) => item.level === level); }
+  function isPortal() { return String(location.pathname || '').indexOf('/games/') !== -1 || param('portal') === '1'; }
+  function cfg() { const c = window.SUPABASE_CONFIG; return c && c.url && c.key ? { url: String(c.url).replace(/\/+$/, ''), key: String(c.key) } : null; }
+  function headers(key) { const h = { 'Content-Type': 'application/json', apikey: key }; if (key.indexOf('eyJ') === 0) h.Authorization = 'Bearer ' + key; return h; }
+  function localApi(suffix) { return isPortal() ? '../../api/' + suffix : './api/' + suffix; }
+  function eventId() { return 'chem-organic-life_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10); }
+  function exam(level) { return level === 'ege' ? 'ЕГЭ' : '10 класс'; }
+  function modeTitle(mode) { return mode === 'class' ? 'Определи класс' : mode === 'substance' ? 'Найди вещество' : 'Выбери свойство'; }
+
+  const State = {
+    screen: 'levels', level: null, queue: [], index: 0, answered: false, lastResult: null,
+    answersLog: [], score: 0, roundId: eventId(), token: param('token') || safeGet('chem_portal_token', ''),
+    playerName: param('player') || 'Гость', loadingSync: false, cloudConnected: false,
+    syncMessage: '', note: '', studentSnapshot: null, best: { org10: 0, ege: 0 }, rounds: { org10: 0, ege: 0 }
+  };
+
+  function prefix() { return 'chem_life_' + String(State.playerName || 'Гость').trim().toLowerCase().replace(/\s+/g, '_'); }
+  function loadLocal() {
+    try {
+      const data = JSON.parse(safeGet(prefix() + '_progress', '{}'));
+      ['org10', 'ege'].forEach((level) => {
+        if (data.best && Number.isFinite(Number(data.best[level]))) State.best[level] = Number(data.best[level]);
+        if (data.rounds && Number.isFinite(Number(data.rounds[level]))) State.rounds[level] = Number(data.rounds[level]);
+      });
+    } catch (_) {}
+  }
+  function saveLocal() { safeSet(prefix() + '_progress', JSON.stringify({ best: State.best, rounds: State.rounds })); }
+  function achievementText(before, after) {
+    const api = window.CHEM_ACHIEVEMENT_API;
+    if (!api) return '';
+    const items = api.newlyUnlocked(before, after);
+    return items.length ? ' 🏆 Новая ачивка: ' + items.map((item) => item.icon + ' ' + item.title).join(', ') + '!' : '';
+  }
+  function applyCloud(student) {
+    if (!student) return;
+    State.studentSnapshot = student;
+    State.cloudConnected = true;
+    if (student.firstName) State.playerName = student.firstName;
+    (student.gameHistory || student.recentResults || []).forEach((game) => {
+      if (!game || game.gameSlug !== 'chem-organic-life') return;
+      const level = game.gradeKey === 'ege' ? 'ege' : game.gradeKey === 'org10' ? 'org10' : '';
+      if (level) State.best[level] = Math.max(State.best[level], Number(game.accuracy) || 0);
+    });
+    saveLocal();
+  }
+  async function loadCloud() {
+    loadLocal();
+    const auto = param('level');
+    if (!State.token || typeof fetch !== 'function') { render(); if (auto === 'org10' || auto === 'ege') startRound(auto); return; }
+    State.loadingSync = true; render();
+    try {
+      const supa = cfg(); let data;
+      if (supa) {
+        const response = await fetch(supa.url + '/rest/v1/rpc/portal_bootstrap', { method: 'POST', headers: headers(supa.key), body: JSON.stringify({ p_token: State.token }) });
+        data = await response.json();
+      } else {
+        const response = await fetch(localApi('bootstrap'), { headers: { Authorization: 'Bearer ' + State.token } });
+        data = await response.json();
+      }
+      if (data && data.ok) applyCloud(data.student);
+    } catch (_) {}
+    State.loadingSync = false; render();
+    if (auto === 'org10' || auto === 'ege') startRound(auto);
+  }
+  function startRound(level) {
+    const source = shuffle(pool(level));
+    if (!source.length) return;
+    State.level = level;
+    State.queue = source.slice(0, Math.min(ROUND_SIZE, source.length));
+    State.index = 0; State.answered = false; State.lastResult = null; State.answersLog = [];
+    State.score = 0; State.roundId = eventId(); State.note = ''; State.syncMessage = ''; State.screen = 'round';
+    saveLocal(); render();
+  }
+  function current() { return State.queue[State.index] || null; }
+  function answer(choice) {
+    if (State.answered) return;
+    const item = current(); if (!item) return;
+    const correct = choice === item.answer;
+    State.answered = true; State.lastResult = { correct, choice };
+    State.answersLog.push({ id: item.id, correct });
+    if (correct) { State.score += 100; State.note = 'Верно. Химия вокруг нас работает именно так.'; }
+    else State.note = 'Ответ разобран. Свяжите сценарий с классом вещества ещё раз.';
+    saveLocal(); render();
+  }
+  function next() {
+    if (!State.answered) return;
+    if (State.index >= State.queue.length - 1) { finish(); return; }
+    State.index += 1; State.answered = false; State.lastResult = null; State.note = ''; render();
+  }
+  function finish() {
+    const correctAnswers = State.answersLog.filter((answer) => answer.correct).length;
+    const accuracy = State.answersLog.length ? Math.round(correctAnswers / State.answersLog.length * 100) : 0;
+    State.best[State.level] = Math.max(State.best[State.level], accuracy); State.rounds[State.level] += 1;
+    State.screen = 'results'; State.syncMessage = State.token ? 'Сохраняем результат в личном кабинете…' : 'Раунд сохранён на этом устройстве. Войдите, чтобы копить XP.';
+    saveLocal(); render(); report(accuracy, correctAnswers);
+  }
+  function report(accuracy, correctAnswers) {
+    if (!State.token || typeof fetch !== 'function') return;
+    const payload = { gameSlug: 'chem-organic-life', gameTitle: 'Органика в жизни · ' + exam(State.level), gradeKey: State.level, won: accuracy >= 60, finishReason: 'round-complete', movesPlayed: State.answersLog.length, correctAnswers, accuracy, clientEventId: State.roundId, substanceIds: [] };
+    const saved = (data) => {
+      if (data && data.ok) {
+        const unlocked = data.student ? achievementText(State.studentSnapshot, data.student) : '';
+        State.cloudConnected = true; if (data.student) applyCloud(data.student);
+        State.syncMessage = '✓ Результат сохранён в личном кабинете' + (data.earnedXp ? ' · +' + data.earnedXp + ' XP' : '') + '.' + unlocked;
+      } else State.syncMessage = 'Результат сохранён локально. Облачная синхронизация временно недоступна.';
+      render();
+    };
+    const failed = () => { State.syncMessage = 'Результат сохранён локально. Облачная синхронизация временно недоступна.'; render(); };
+    const supa = cfg();
+    if (supa) fetch(supa.url + '/rest/v1/rpc/portal_record_game_result', { method: 'POST', headers: headers(supa.key), body: JSON.stringify({ p_token: State.token, p_game_slug: payload.gameSlug, p_game_title: payload.gameTitle, p_grade_key: payload.gradeKey, p_won: payload.won, p_finish_reason: payload.finishReason, p_moves_played: payload.movesPlayed, p_correct_answers: payload.correctAnswers, p_accuracy: payload.accuracy, p_substance_ids: [], p_client_event_id: payload.clientEventId }) }).then((r) => r.json()).then(saved).catch(failed);
+    else fetch(localApi('games/result'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + State.token }, body: JSON.stringify(payload) }).then((r) => r.json()).then(saved).catch(failed);
+  }
+  function header() {
+    return '<header class="topbar"><div class="brand"><div class="brand-mark">🌿</div><div class="brand-text"><b>Органика в жизни</b><span>Органическая лаборатория</span></div></div><div class="top-actions"><span class="sync-pill ' + (State.cloudConnected ? 'online' : '') + '"><i class="sync-dot"></i>' + (State.cloudConnected ? 'Кабинет подключён' : 'Локальный прогресс') + '</span>' + (isPortal() ? '<button class="ghost-btn" data-action="return-portal">← В кабинет</button>' : '') + '</div></header>';
+  }
+  function rulesBox() {
+    return '<section class="rules-box"><h3>📖 Как играть в «Органику в жизни»</h3><p>Перед началом выберите блок 10 класса или ЕГЭ. В каждом сценарии — обычная ситуация из жизни: топливо, лекарства, косметика, пластмассы или еда.</p><div class="rules-grid"><div class="rules-step"><b>1. Прочитайте сценарий</b>Обратите внимание, где встречается вещество и что оно делает.</div><div class="rules-step"><b>2. Выберите ответ</b>Определите класс вещества, найдите вещество по применению или выберите верное свойство.</div><div class="rules-step"><b>3. Прочитайте разбор</b>Объяснение открывается только после ответа и связывает сценарий с теорией.</div></div><p class="rules-note">Раунд содержит до 8 сценариев. Правильные ответы дают XP, а результат сохраняется в кабинете.</p></section>';
+  }
+  function levelCard(level, number, title, subtitle, topics) {
+    const count = pool(level).length;
+    return '<section class="level-card ' + level + '"><div class="level-number">Блок ' + number + ' · ' + count + ' сценариев</div><h2>' + title + ' <span>/ ' + exam(level) + '</span></h2><p>' + subtitle + '</p><div class="topic-cloud">' + topics.map((item) => '<span>' + esc(item) + '</span>').join('') + '</div><div class="level-stats"><div class="level-stat"><b>' + (State.best[level] || '—') + (State.best[level] ? '%' : '') + '</b><span>Рекорд</span></div><div class="level-stat"><b>' + State.rounds[level] + '</b><span>Раундов</span></div></div><button class="primary-btn" data-action="start-level" data-level="' + level + '">Начать экскурсию →</button></section>';
+  }
+  function levels() {
+    return '<main><div class="hero"><div><div class="eyebrow">топливо · лекарства · пластмассы</div><h1>Химия <em>вокруг нас.</em></h1><p>Сценарии из повседневной жизни: определите класс вещества, найдите вещество по применению или выберите верное свойство. Объяснение открывается только после ответа.</p></div><div class="hero-stamp"><span>Жизнь</span></div></div>' + rulesBox() + '<div class="mode-row"><div class="mode-label"><span>🌿</span><div>Органика в жизни<small>Класс вещества · поиск по применению · свойства</small></div></div><span class="sync-pill">XP за правильные ответы</span></div><div class="levels">' + levelCard('org10', '01', 'Органика', 'Топливо, лекарства, косметика, пластмассы, жиры и углеводы из повседневной жизни.', ['топливо', 'лекарства', 'косметика', 'пластмассы']) + levelCard('ege', '02', 'ЕГЭ', 'Ароматические растворители, полимеры, консерванты, белки и промышленные применения органики.', ['промышленность', 'полимеры', 'белки', 'арены']) + '</div></main>';
+  }
+  function round() {
+    const item = current(); if (!item) return '';
+    const result = State.lastResult;
+    const options = item.choices.map((choice) => {
+      let cls = 'choice iso-choice';
+      if (result && choice.id === item.answer) cls += ' correct';
+      if (result && choice.id === result.choice && !result.correct) cls += ' wrong';
+      return '<button class="' + cls + '" data-action="answer" data-choice="' + esc(choice.id) + '" ' + (State.answered ? 'disabled' : '') + '><span class="choice-title">' + esc(choice.label) + '</span></button>';
+    }).join('');
+    const scenario = item.scenario ? '<div class="life-scenario"><span>🏙</span><p>' + esc(item.scenario) + '</p></div>' : '';
+    const feedback = State.answered ? '<div class="task-feedback ' + (result.correct ? 'good' : 'bad') + '"><h3>' + (result.correct ? '✓ Верно — химия вокруг нас' : 'Разбор сценария') + '</h3><p>' + esc(item.explanation) + '</p></div>' : '';
+    const progress = ((State.index + (State.answered ? 1 : 0)) / State.queue.length) * 100;
+    return '<main class="game-wrap"><div class="round-top"><span class="exam-tag ' + State.level + '">' + exam(State.level) + ' · сценарий ' + (State.index + 1) + ' из ' + State.queue.length + '</span><div class="round-metrics"><div class="metric"><b>' + State.answersLog.filter((answer) => answer.correct).length + '</b><span>Верных</span></div><div class="metric"><b>' + State.score + '</b><span>Очки</span></div></div></div><div class="progress-line"><div style="width:' + progress + '%"></div></div><section class="task-card"><div class="task-title"><div><div class="task-topic">' + esc(modeTitle(item.mode)) + ' · ' + esc(item.topic) + '</div><h2>' + esc(item.prompt) + '</h2></div><span class="target-pill">Смотри на сценарий</span></div>' + scenario + '<div class="choice-grid iso-choice-grid">' + options + '</div>' + (State.note ? '<div class="reveal-answer">' + esc(State.note) + '</div>' : '') + feedback + '<div class="task-actions">' + (State.answered ? '<button class="next-btn" data-action="next">' + (State.index === State.queue.length - 1 ? 'К результатам' : 'Следующий сценарий') + ' →</button>' : '') + '</div></section><button class="quit-round" data-action="levels">Завершить без сохранения результата</button></main>';
+  }
+  function results() {
+    const correct = State.answersLog.filter((answer) => answer.correct).length;
+    const accuracy = State.answersLog.length ? Math.round(correct / State.answersLog.length * 100) : 0;
+    return '<main class="game-wrap"><section class="results-card"><div class="results-hero"><div class="score-ring" style="--score-pct:' + accuracy + '"><div><b>' + accuracy + '%</b><span>точность</span></div></div><div class="result-copy"><div class="eyebrow">' + exam(State.level) + ' · экскурсия завершена</div><h1>' + (accuracy >= 80 ? 'Химия вокруг вас раскрыта.' : accuracy >= 60 ? 'Хорошая экскурсия.' : 'Вернитесь к сценариям.') + '</h1><p>Правильных сценариев: ' + correct + ' из ' + State.answersLog.length + '. За каждое правильное решение начисляется XP.</p></div></div><div class="result-stats"><div class="result-stat"><b>' + correct + '/' + State.answersLog.length + '</b><span>Верных</span></div><div class="result-stat"><b>' + State.score + '</b><span>Очков</span></div><div class="result-stat"><b>' + State.rounds[State.level] + '</b><span>Раундов</span></div><div class="result-stat"><b>' + (State.best[State.level] || accuracy) + '%</b><span>Рекорд</span></div></div><div class="sync-message ' + (State.cloudConnected ? '' : 'local') + '">' + esc(State.syncMessage) + '</div><div class="result-actions"><button class="primary-btn" data-action="repeat">Ещё экскурсия →</button><button class="ghost-btn" data-action="levels">Выбрать блок</button></div></section></main>';
+  }
+  function render() { const root = document.getElementById('new-game-app'); if (!root) return; const body = State.loadingSync ? '<main class="loading"><div><b>Подключаем кабинет…</b>Загружаем прогресс.</div></main>' : State.screen === 'round' ? round() : State.screen === 'results' ? results() : levels(); root.innerHTML = '<div class="app-shell">' + header() + body + '</div>'; }
+  function portal() { location.href = isPortal() ? '../../index.html' : './index.html'; }
+  document.addEventListener('click', (event) => { const el = event.target.closest && event.target.closest('[data-action]'); if (!el || el.disabled) return; const action = el.getAttribute('data-action'); if (action === 'start-level') startRound(el.dataset.level); else if (action === 'answer') answer(el.dataset.choice); else if (action === 'next') next(); else if (action === 'repeat') startRound(State.level); else if (action === 'levels') { State.screen = 'levels'; render(); } else if (action === 'return-portal') portal(); });
+  loadCloud();
+})();
+
+  </script>
+</body>
+</html>
