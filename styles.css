@@ -1383,3 +1383,45 @@ html[data-theme="light"] .qp-ach.done { border-color: rgba(15, 107, 98, .3); }
   .kpi-grid { grid-template-columns: 1fr !important; }
 }
 .qp-strip .s i svg { width: 12px; height: 12px; }
+
+/* БЛОК 4: доступ по подписке и промокоды */
+.qp-access {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 14px 16px; margin: 14px 0 0; border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg); background: var(--bg-card);
+}
+.qp-access-on { border-style: solid; border-color: var(--accent-emerald); background: var(--accent-emerald-soft); }
+.qp-access-main { display: grid; gap: 3px; min-width: 0; }
+.qp-access-main b { font-size: .92rem; }
+.qp-access-main small { color: var(--text-muted); font-size: .78rem; }
+.qp-access-badge {
+  display: inline-flex; align-items: center; gap: 6px; align-self: start;
+  font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-emerald); font-weight: 700;
+}
+.qp-access-badge.muted { color: var(--text-muted); }
+.qp-access-badge svg { width: 14px; height: 14px; }
+.badge-premium { background: var(--accent-emerald-soft); color: var(--accent-emerald); border-color: transparent; }
+
+.promo-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0 16px; }
+.promo-form .form-group { margin: 0; }
+.promo-form .label { display: block; font-size: .78rem; color: var(--text-muted); margin-bottom: 5px; }
+.promo-list { display: grid; gap: 10px; margin-top: 14px; }
+.promo-item {
+  display: grid; grid-template-columns: minmax(120px, auto) minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  padding: 12px 14px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--bg-card);
+}
+.promo-item.off { opacity: .55; }
+.promo-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1rem; letter-spacing: .06em; color: var(--accent-emerald); }
+.promo-meta { font-size: .82rem; color: var(--text-secondary); }
+.promo-meta small { display: block; color: var(--text-muted); font-size: .76rem; margin-top: 2px; }
+.promo-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 700px) {
+  .promo-item { grid-template-columns: 1fr; }
+  .promo-actions { justify-content: flex-start; }
+  .qp-access { flex-direction: column; align-items: stretch; }
+}
+
+/* иконки внутри заголовков */
+h1 svg, h2 svg, h3 svg { width: 18px; height: 18px; flex: none; }
+.modal-head h2, .modal-head h3 { display: flex; align-items: center; gap: 8px; }
+.modal-head svg { width: 20px; height: 20px; color: var(--accent-emerald); }

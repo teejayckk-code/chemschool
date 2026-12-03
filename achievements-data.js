@@ -23,7 +23,7 @@
     { id: 'ten_wins', icon: '🥇', title: 'Десять побед', description: 'Получить 10 успешных результатов', hint: 'Победные результаты: 0 из 10', category: 'Результаты' },
     { id: 'collector_4', icon: '🧭', title: 'Четыре направления', description: 'Попробовать 4 разные игры', hint: 'Откройте четыре тренажёра', category: 'Исследование' },
     { id: 'collector_8', icon: '🏛️', title: 'Вся школьная лаборатория', description: 'Попробовать 8 разных игр', hint: 'Откройте восемь игр каталога', category: 'Исследование' },
-    { id: 'collector_9', icon: '🌍', title: 'Полная коллекция', description: 'Попробовать все 9 активных игр', hint: 'Откройте все игры каталога', category: 'Исследование' },
+    { id: 'collector_9', icon: '🌍', title: 'Полная коллекция', description: 'Попробовать 9 разных игр', hint: 'Откройте девять тренажёров каталога', category: 'Исследование' },
     { id: 'org10_start', icon: '🧬', title: 'Органика: старт', description: 'Завершить игру в режиме 10 класса', hint: 'Сыграйте органический раунд 10 класса', category: 'Уровни' },
     { id: 'isomer_start', icon: '⌘', title: 'Следователь формул', description: 'Завершить раунд «Изомерного детектива»', hint: 'Найдите первый изомер', category: 'Органика' },
     { id: 'wordle_start', icon: '⌕', title: 'Химический нюх', description: 'Завершить раунд «ХимВордла»', hint: 'Угадайте вещества по уликам', category: 'Игры' },
@@ -41,7 +41,36 @@
     { id: 'long_runner', icon: '🏃', title: 'Длинная дистанция', description: 'Завершить 20 игровых раундов', hint: 'Раундов завершено: 0 из 20', category: 'Выносливость' },
     { id: 'perfect_isomer', icon: '💎', title: 'Изомер раскрыт идеально', description: 'Получить 100% в «Изомерном детективе»', hint: 'Пройдите раунд без ошибок', category: 'Органика' },
     { id: 'life_start', icon: '🌿', title: 'Органика в жизни', description: 'Завершить раунд «Органики в жизни»', hint: 'Пройдите первую экскурсию по органике', category: 'Органика' },
-    { id: 'life_perfect', icon: '🏙️', title: 'Жизнь без ошибок', description: 'Получить 100% в «Органике в жизни»', hint: 'Пройдите раунд без ошибок', category: 'Органика' }
+    { id: 'life_perfect', icon: '🏙️', title: 'Жизнь без ошибок', description: 'Получить 100% в «Органике в жизни»', hint: 'Пройдите раунд без ошибок', category: 'Органика' },
+    { id: 'memo_start', icon: '🧩', title: 'Мемо-старт', description: 'Завершить раунд «ХимМемо»', hint: 'Соберите пары формул и названий', category: 'Память' },
+    { id: 'memo_perfect', icon: '🧠', title: 'Все пары найдены', description: '100 % в «ХимМемо»', hint: 'Пройдите раунд без единой ошибки', category: 'Результаты' },
+    { id: 'memo_ege', icon: '🤯', title: 'Мемо-база ЕГЭ', description: 'Раунд ЕГЭ в «ХимМемо»', hint: 'Сыграйте раунд в режиме ЕГЭ', category: 'Уровни' },
+    { id: 'err_start', icon: '🔍', title: 'Корректор', description: 'Завершить раунд «Найди ошибку»', hint: 'Найдите первую ошибку в решении', category: 'Игры' },
+    { id: 'err_perfect', icon: '✅', title: 'Ни одной пропущенной', description: '100 % в «Найди ошибку»', hint: 'Пройдите раунд без единой ошибки', category: 'Результаты' },
+    { id: 'err_ege', icon: '📕', title: 'Ревизия ЕГЭ', description: 'ЕГЭ-раунд «Найди ошибку»', hint: 'Сыграйте раунд в режиме ЕГЭ', category: 'Уровни' },
+    { id: 'ovr_start', icon: '⚖️', title: 'Балансировщик', description: 'Завершить раунд «ОВР-баланс»', hint: 'Составьте первый электронный баланс', category: 'Игры' },
+    { id: 'ovr_perfect', icon: '🧮', title: 'Идеальный баланс', description: '100 % в «ОВР-балансе»', hint: 'Пройдите раунд без единой ошибки', category: 'Результаты' },
+    { id: 'ovr_ege', icon: '🧪', title: 'ОВР ЕГЭ', description: 'ЕГЭ-раунд «ОВР-баланс»', hint: 'Сыграйте раунд в режиме ЕГЭ', category: 'Уровни' },
+    { id: 'lab_start', icon: '🧫', title: 'Лаборант', description: 'Завершить раунд «Пробирки»', hint: 'Проведите первый качественный анализ', category: 'Игры' },
+    { id: 'lab_perfect', icon: '💧', title: 'Чистый анализ', description: '100 % в «Пробирке»', hint: 'Пройдите раунд без единой ошибки', category: 'Результаты' },
+    { id: 'lab_ege', icon: '🎨', title: 'Цветная аналитика', description: 'ЕГЭ-раунд «Пробирки»', hint: 'Сыграйте раунд в режиме ЕГЭ', category: 'Уровни' },
+    { id: 'sol_start', icon: '⚗️', title: 'Мерный цилиндр', description: 'Завершить раунд «Растворов»', hint: 'Приготовьте первый раствор по расчёту', category: 'Игры' },
+    { id: 'sol_perfect', icon: '🎯', title: 'Точная навеска', description: '100 % в «Растворах»', hint: 'Пройдите раунд без единой ошибки', category: 'Результаты' },
+    { id: 'sol_ege', icon: '🧴', title: 'Концентрация', description: 'ЕГЭ-раунд «Растворов»', hint: 'Сыграйте раунд в режиме ЕГЭ', category: 'Уровни' },
+    { id: 'el_start', icon: '⌁', title: 'Электрод', description: 'Завершить раунд «Электролизёра»', hint: 'Предскажите первый электролиз', category: 'Игры' },
+    { id: 'el_perfect', icon: '🔋', title: 'Оба электрода', description: '100 % в «Электролизёре»', hint: 'Пройдите раунд без единой ошибки', category: 'Результаты' },
+    { id: 'el_ege', icon: '⚡', title: 'Электролиз ЕГЭ', description: 'ЕГЭ-раунд «Электролизёра»', hint: 'Сыграйте раунд в режиме ЕГЭ', category: 'Уровни' },
+    { id: 'path_start', icon: '▸', title: 'Первая цепочка', description: 'Завершить раунд «Пути превращений»', hint: 'Пройдите первую цепочку до конца', category: 'Игры' },
+    { id: 'path_perfect', icon: '🔗', title: 'Цепочка без разрывов', description: '100 % в «Пути превращений»', hint: 'Пройдите раунд без единой ошибки', category: 'Результаты' },
+    { id: 'path_ege', icon: '🧭', title: 'Длинный маршрут', description: 'ЕГЭ-раунд «Пути превращений»', hint: 'Сыграйте раунд в режиме ЕГЭ', category: 'Уровни' },
+    { id: 'elem_start', icon: '◈', title: 'Юный Менделеев', description: 'Завершить раунд «Угадай элемент»', hint: 'Определите первый элемент по подсказкам', category: 'Игры' },
+    { id: 'elem_perfect', icon: '🎓', title: 'Элемент найден', description: '100 % в «Угадай элемент»', hint: 'Пройдите раунд без единой ошибки', category: 'Результаты' },
+    { id: 'elem_ege', icon: '🧬', title: 'Периодический закон', description: 'ЕГЭ-раунд «Угадай элемент»', hint: 'Сыграйте раунд в режиме ЕГЭ', category: 'Уровни' },
+    { id: 'collector_12', icon: '🧭', title: 'Двенадцать направлений', description: 'Попробовать 12 разных игр', hint: 'Откройте двенадцать тренажёров каталога', category: 'Исследование' },
+    { id: 'collector_17', icon: '🏆', title: 'Весь каталог', description: 'Попробовать 17 разных игр', hint: 'Откройте почти весь каталог', category: 'Исследование' },
+    { id: 'hm_start', icon: '≈', title: 'Гомолог найден', description: 'Завершить раунд «Гомологи или нет»', hint: 'Сравните первые десять пар формул', category: 'Игры' },
+    { id: 'hm_perfect', icon: '🧪', title: 'Ряд без разрывов', description: '100 % в «Гомологи или нет»', hint: 'Пройдите раунд без единой ошибки', category: 'Результаты' },
+    { id: 'hm_ege', icon: '🔬', title: 'Спирты и кислоты', description: 'Раунд с кислородсодержащими в «Гомологи или нет»', hint: 'Сыграйте блок «Кислородсодержащие»', category: 'Уровни' }
   ];
 
   function historyOf(student) {
@@ -58,7 +87,8 @@
     const storedAchievements = Array.isArray(student && student.achievements)
       ? student.achievements.filter((id) => typeof id === 'string')
       : [];
-    const activeSlugs = ['chem-truth-lies', 'chem-problems', 'chem-classifier', 'chemical-domino', 'chem-wordle', 'chem-synthesis', 'chem-craft', 'chem-isomer-detective', 'chem-organic-life'];
+    const activeSlugs = ['chem-truth-lies', 'chem-problems', 'chem-classifier', 'chemical-domino', 'chem-wordle', 'chem-synthesis', 'chem-craft', 'chem-isomer-detective', 'chem-organic-life',
+      'chem-memo', 'chem-error-hunt', 'chem-redox', 'chem-lab-tube', 'chem-solutions', 'chem-electrolysis', 'chem-path', 'chem-guess-element'];
     const gameSlugs = new Set(history.map((item) => item && item.gameSlug).filter((slug) => activeSlugs.includes(slug)));
     const organicSlugs = new Set(history.filter((item) => item && ['chem-wordle', 'chem-synthesis', 'chem-craft', 'chem-isomer-detective', 'chem-organic-life'].includes(item.gameSlug)).map((item) => item.gameSlug));
     const problemCount = mastered.filter((id) => String(id).indexOf('prob_') === 0).length;
@@ -66,9 +96,46 @@
     return { history, gamesPlayed, wins, xp, storedAchievements, gameSlugs, organicSlugs, mastered, problemCount, compoundCount };
   }
 
+  // Условия для новых тренажёров на общем движке: старт, идеальный раунд, раунд ЕГЭ.
+  const GAME_BADGE_RULES = {
+    memo_start: { slug: 'chem-memo' },
+    memo_perfect: { slug: 'chem-memo', minAccuracy: 100 },
+    memo_ege: { slug: 'chem-memo', level: 'ege' },
+    err_start: { slug: 'chem-error-hunt' },
+    err_perfect: { slug: 'chem-error-hunt', minAccuracy: 100 },
+    err_ege: { slug: 'chem-error-hunt', level: 'ege' },
+    ovr_start: { slug: 'chem-redox' },
+    ovr_perfect: { slug: 'chem-redox', minAccuracy: 100 },
+    ovr_ege: { slug: 'chem-redox', level: 'ege' },
+    lab_start: { slug: 'chem-lab-tube' },
+    lab_perfect: { slug: 'chem-lab-tube', minAccuracy: 100 },
+    lab_ege: { slug: 'chem-lab-tube', level: 'ege' },
+    sol_start: { slug: 'chem-solutions' },
+    sol_perfect: { slug: 'chem-solutions', minAccuracy: 100 },
+    sol_ege: { slug: 'chem-solutions', level: 'ege' },
+    el_start: { slug: 'chem-electrolysis' },
+    el_perfect: { slug: 'chem-electrolysis', minAccuracy: 100 },
+    el_ege: { slug: 'chem-electrolysis', level: 'ege' },
+    path_start: { slug: 'chem-path' },
+    path_perfect: { slug: 'chem-path', minAccuracy: 100 },
+    path_ege: { slug: 'chem-path', level: 'ege' },
+    elem_start: { slug: 'chem-guess-element' },
+    elem_perfect: { slug: 'chem-guess-element', minAccuracy: 100 },
+    elem_ege: { slug: 'chem-guess-element', level: 'ege' },
+    hm_start: { slug: 'chem-homologs' },
+    hm_perfect: { slug: 'chem-homologs', minAccuracy: 100 },
+    hm_ege: { slug: 'chem-homologs', level: 'oxy' }
+  };
+
   function isUnlocked(id, student) {
     const s = statsOf(student);
     if (s.storedAchievements.includes(id)) return true;
+    const badgeRule = GAME_BADGE_RULES[id];
+    if (badgeRule) {
+      return s.history.some((item) => item && item.gameSlug === badgeRule.slug
+        && (!badgeRule.level || item.gradeKey === badgeRule.level)
+        && (badgeRule.minAccuracy == null || Number(item.accuracy) >= badgeRule.minAccuracy));
+    }
     if (id === 'first_game') return s.gamesPlayed >= 1;
     if (id === 'perfect_round') return s.history.some((item) => Number(item && item.accuracy) >= 100);
     if (id === 'three_rounds') return s.gamesPlayed >= 3;
@@ -104,6 +171,8 @@
     if (id === 'long_runner') return s.gamesPlayed >= 20;
     if (id === 'perfect_isomer') return s.history.some((item) => item && item.gameSlug === 'chem-isomer-detective' && Number(item.accuracy) >= 100);
     if (id === 'collector_9') return s.gameSlugs.size >= 9;
+    if (id === 'collector_12') return s.gameSlugs.size >= 12;
+    if (id === 'collector_17') return s.gameSlugs.size >= 17;
     if (id === 'life_start') return s.gameSlugs.has('chem-organic-life');
     if (id === 'life_perfect') return s.history.some((item) => item && item.gameSlug === 'chem-organic-life' && Number(item.accuracy) >= 100);
     return false;

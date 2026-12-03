@@ -3,6 +3,12 @@
 
 // portal.js собирается из src/portal/*.js скриптом build_portal.py — не правьте этот файл вручную.
 
+  // ==================== ФЛАГИ ФУНКЦИЙ ====================
+  // Платный доступ и промокоды отключены на время обкатки сайта: все тренажёры
+  // открыты всем ученикам. Чтобы вернуть функцию, поставьте true и пересоберите
+  // portal.js (подробности — ПРОМОКОДЫ_ИНСТРУКЦИЯ.md).
+  const ACCESS_FEATURE = false;
+
   // ==================== ДАННЫЕ И СПРАВОЧНИКИ ====================
   const SUBSTANCES_LIST = Array.isArray(window.SUBSTANCES) ? window.SUBSTANCES : [];
   const SUBSTANCES_IDS_SET = new Set(SUBSTANCES_LIST.map((s) => s.id));
@@ -57,7 +63,16 @@
     const sources = [
       { re: /^chem_wordle_.*_progress$/, slug: 'chem-wordle', title: 'ХимВордл', get list() { return window.CHEM_WORDLE_DATA || []; } },
       { re: /^chem_synthesis_.*_progress$/, slug: 'chem-synthesis', title: 'Слепой синтез', get list() { return window.CHEM_SYNTHESIS_DATA || []; } },
-      { re: /^chem_craft_.*_progress$/, slug: 'chem-craft', title: 'Алхимик-технолог', get list() { return window.CHEM_CRAFT_DATA || []; } }
+      { re: /^chem_craft_.*_progress$/, slug: 'chem-craft', title: 'Алхимик-технолог', get list() { return window.CHEM_CRAFT_DATA || []; } },
+      { re: /^chem_memo_.*_progress$/, slug: 'chem-memo', title: 'ХимМемо', useLabels: true },
+      { re: /^chem_error_hunt_.*_progress$/, slug: 'chem-error-hunt', title: 'Найди ошибку', useLabels: true },
+      { re: /^chem_redox_.*_progress$/, slug: 'chem-redox', title: 'ОВР-баланс', useLabels: true },
+      { re: /^chem_lab_tube_.*_progress$/, slug: 'chem-lab-tube', title: 'Пробирка', useLabels: true },
+      { re: /^chem_solutions_.*_progress$/, slug: 'chem-solutions', title: 'Растворы', useLabels: true },
+      { re: /^chem_electrolysis_.*_progress$/, slug: 'chem-electrolysis', title: 'Электролизёр', useLabels: true },
+      { re: /^chem_path_.*_progress$/, slug: 'chem-path', title: 'Путь превращений', useLabels: true },
+      { re: /^chem_guess_element_.*_progress$/, slug: 'chem-guess-element', title: 'Угадай элемент', useLabels: true },
+      { re: /^chem_homologs_.*_progress$/, slug: 'chem-homologs', title: 'Гомологи или нет', useLabels: true }
     ];
     sources.forEach((src) => {
       const ids = new Set();
@@ -74,6 +89,27 @@
         } catch (_) {}
       }
       if (!ids.size) return;
+      if (src.useLabels) {
+        const labels = new Set();
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const key = localStorage.key(i);
+          if (!key || !src.re.test(key)) continue;
+          try {
+            const raw = JSON.parse(localStorage.getItem(key) || '{}');
+            const map = raw && raw.labels;
+            if (!map || typeof map !== 'object') continue;
+            Object.keys(map).forEach((level) => {
+              const levelMap = map[level];
+              if (!levelMap || typeof levelMap !== 'object') return;
+              ids.forEach((id) => {
+                if (levelMap[id]) labels.add(String(levelMap[id]));
+              });
+            });
+          } catch (_) {}
+        }
+        if (labels.size) result.push({ slug: src.slug, title: src.title, items: Array.from(labels) });
+        return;
+      }
       const items = Array.from(ids).map((id) => {
         const found = src.list.find((item) => item && item.id === id);
         return found ? (found.name || found.title || found.formula || found.prompt || id) : null;
@@ -266,31 +302,94 @@
       description: 'Сценарии из повседневной жизни: топливо, лекарства, косметика, пищевые добавки и пластмассы. Определяйте класс вещества, находите вещество по применению и выбирайте верное свойство.'
     },
     {
-      slug: 'redox-trainer',
-      title: 'Метод электронного баланса и ОВР',
-      icon: '⚡',
-      status: 'upcoming',
-      badges: ['9 ОГЭ (№20)', '11 ЕГЭ (№29)'],
+      slug: 'chem-memo',
+      title: 'ХимМемо: Пары формул и названий',
+      icon: '▦',
+      status: 'active',
+      url: './games/chem-memo/index.html',
+      badges: ['ОГЭ · 43 пары', 'ЕГЭ · 126 пар', 'Память', 'Без таймера'],
       description:
-        'Интерактивный тренажёр по определению степеней окисления, выбору окислителя и восстановителя и расстановке коэффициентов. Готовится к публикации.'
+        'Мемо-тренажёр по номенклатуре: откройте формулу и её тривиальное название. Каждая ошибка уходит в «Мои ошибки», чтобы вещество запомнилось со второго раза.'
     },
     {
-      slug: 'qualitative-lab',
-      title: 'Качественные реакции: Лабораторный детектив',
-      icon: '🧪',
-      status: 'upcoming',
-      badges: ['8–9 ОГЭ', '10–11 ЕГЭ'],
+      slug: 'chem-error-hunt',
+      title: 'Найди ошибку: Проверь решение',
+      icon: '≠',
+      status: 'active',
+      url: './games/chem-error-hunt/index.html',
+      badges: ['ОГЭ · 9 решений', 'ЕГЭ · 10 решений', 'Разбор', 'Внимательность'],
       description:
-        'Виртуальные пробирки: распознайте вещества по цвету осадка, выделению газа и запаху. Слот зарезервирован под следующую игру курса.'
+        'Готовое решение из четырёх строк, и ровно в одной — ошибка: единицы, коэффициенты, формула или вывод. Клик по строке и подробное объяснение правила.'
     },
     {
-      slug: 'reaction-chains',
-      title: 'Цепочки превращений: Неорганика и Органика',
-      icon: '🔗',
-      status: 'upcoming',
-      badges: ['10 класс', '11 ЕГЭ (№31–32)'],
+      slug: 'chem-redox',
+      title: 'ОВР-баланс: Окислитель и восстановитель',
+      icon: '⇄',
+      status: 'active',
+      url: './games/chem-redox/index.html',
+      badges: ['ОГЭ · 8 уравнений', 'ЕГЭ · 10 уравнений', 'Электронный баланс', 'Коэффициенты'],
       description:
-        'Пошаговая сборка реагентов и условий для неорганических и органических цепочек превращений. Слот зарезервирован.'
+        'Два шага на каждое уравнение: определить роли веществ и найти коэффициент. Тренирует №20 ОГЭ и №29 ЕГЭ без зубрёжки.'
+    },
+    {
+      slug: 'chem-lab-tube',
+      title: 'Пробирка: Качественные реакции',
+      icon: '⚗',
+      status: 'active',
+      url: './games/chem-lab-tube/index.html',
+      badges: ['ОГЭ · 8 опытов', 'ЕГЭ · 12 опытов', 'Осадки · газ · запах', 'Аналитика'],
+      description:
+        'Четыре безымянных раствора и один реактив: определяйте вещества по осадку, газу и окраске пламени, а в ЕГЭ — ещё и по органическим качественным реакциям.'
+    },
+    {
+      slug: 'chem-solutions',
+      title: 'Растворы: Приготовь по расчёту',
+      icon: '◐',
+      status: 'active',
+      url: './games/chem-solutions/index.html',
+      badges: ['ОГЭ · 8 задач', 'ЕГЭ · 10 задач', 'ω и C = n/V', 'Расчётный ввод'],
+      description:
+        'Лаборатория растворов: массовая доля, молярная концентрация, плотность, кристаллогидраты. Ответ вводится числом, после проверки — полная цепочка расчёта.'
+    },
+    {
+      slug: 'chem-electrolysis',
+      title: 'Электролизёр: Катод и анод',
+      icon: '⌁',
+      status: 'active',
+      url: './games/chem-electrolysis/index.html',
+      badges: ['ОГЭ · 8 установок', 'ЕГЭ · 8 установок', 'Растворы и расплавы', 'Продукты'],
+      description:
+        'Предсказывайте продукты электролиза: металл или водород на катоде, кислород или галоген на аноде. Правила для растворов, расплавов и производства алюминия.'
+    },
+    {
+      slug: 'chem-path',
+      title: 'Путь превращений: Цепочки реакций',
+      icon: '▸',
+      status: 'active',
+      url: './games/chem-path/index.html',
+      badges: ['ОГЭ · 6 цепочек', 'ЕГЭ · 6 цепочек', 'Три шага', 'Реагенты'],
+      description:
+        'Цепочки A → B → C → D по шагам: выбирайте реагент и вспоминайте свойства классов. Прямая тренировка заданий с превращениями.'
+    },
+    {
+      slug: 'chem-guess-element',
+      title: 'Угадай элемент: Подсказки атома',
+      icon: '◈',
+      status: 'active',
+      url: './games/chem-guess-element/index.html',
+      badges: ['ОГЭ · 14 элементов', 'ЕГЭ · 16 элементов', 'Строение атома', 'Логика'],
+      description:
+        'Три улики — период, строение атома и химическое свойство — и один правильный элемент. Связывает теорию строения атома со свойствами веществ.'
+    },
+    {
+      slug: 'chem-homologs',
+      title: 'Гомологи или нет: Сравни формулы',
+      icon: '≈',
+      status: 'active',
+      url: './games/chem-homologs/index.html',
+      badges: ['10 класс · 20 пар', 'Кислородсодержащие · 20 пар', 'Органика', 'Да / Нет'],
+      description:
+        'На экране две формулы с названиями — нужно решить, гомологи это или нет. Один клик, сразу разбор: разница CH₂, изомеры или разные классы. Углеводороды и кислородсодержащие соединения.'
     }
   ];
   // ==================== БЕЗОПАСНОЕ ХРАНИЛИЩЕ ====================
@@ -304,7 +403,16 @@
     'chem-synthesis': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13"/><path d="M14 4l3 3-3 3"/><path d="M20 17H7"/><path d="M10 14l-3 3 3 3"/></svg>',
     'chem-craft': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3h4"/><path d="M12 3v5"/><path d="M8.5 8h7l3.2 8.2A2.6 2.6 0 0 1 16.2 20H7.8a2.6 2.6 0 0 1-2.5-3.8z"/><path d="M6.8 15.5h10.4"/></svg>',
     'chem-isomer-detective': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19 7.2v9.6L12 20.8 5 16.8V7.2z"/><path d="M12 7.6 15.4 9.6v4L12 15.6 8.6 13.6v-4z"/></svg>',
-    'chem-organic-life': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4.5c0 8-5 12-11 12H5.5c0-7.5 5-12 11-12z"/><path d="M4 20c3-6 7-9 12-11"/></svg>'
+    'chem-organic-life': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4.5c0 8-5 12-11 12H5.5c0-7.5 5-12 11-12z"/><path d="M4 20c3-6 7-9 12-11"/></svg>',
+    'chem-memo': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="13" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/></svg>',
+    'chem-homologs': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M10 8h4"/><path d="M5 17h14"/><path d="M5 20h14"/></svg>',
+    'chem-error-hunt': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14"/><path d="M5 12h9"/><path d="M5 18h7"/><path d="M16 15l5 5"/><path d="M21 15l-5 5"/></svg>',
+    'chem-redox': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/></svg>',
+    'chem-lab-tube': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v13a2 2 0 0 0 4 0V3"/><path d="M10 12h4"/></svg>',
+    'chem-solutions': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10"/><path d="M8 3v15a3 3 0 0 0 3 3h2a3 3 0 0 0 3-3V3"/><path d="M8 13h8"/></svg>',
+    'chem-electrolysis': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v6a4 4 0 0 0 8 0V3"/><path d="M4 21h16"/><path d="M12 13v8"/><path d="M6.5 6.5h3"/><path d="M14.5 6.5h3"/></svg>',
+    'chem-path': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="18" r="2"/><path d="M7 6h6a4 4 0 0 1 4 4v0"/><path d="M7 18h6a4 4 0 0 0 4-4v0"/></svg>',
+    'chem-guess-element': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M12 8v4"/><circle cx="12" cy="16" r="1"/></svg>',
   };
   function gameIcon(slug) {
     return GAME_ICONS[slug] || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="7"/></svg>';
@@ -411,13 +519,20 @@
     dirFilterStatus: 'all', // 'all' | 'mastered' | 'unseen'
     dirSearch: '',
 
-    teacherTab: 'students', // 'students' | 'materials' | 'settings'
+    teacherTab: 'students', // 'students' | 'access' | 'materials' | 'settings'
     teacherStudentSearch: '',
     teacherAlert: null,
     pendingUpload: null, // { name, size, base64 }
 
+    // Доступ по подписке (Premium) и промокоды
+    teacherPromos: [],
+    promoForm: { code: '', months: 3, maxUses: 25, note: '' },
+    promoAlert: null, // { kind, text } — сообщение в кабинете ученика
+    accessAlert: null, // { kind, text } — сообщение в панели преподавателя
+    accessMonths: 3, // выбранный срок при ручной выдаче доступа
+
     // Модальные окна
-    modal: null // { type: 'material'|'student-detail'|'reset-password'|'confirm-delete-student', data: ... }
+    modal: null // { type: 'material'|'student-detail'|'reset-password'|'confirm-delete-student'|'promo'|'grant-access', data: ... }
   };
 
   function applyTheme() {
@@ -459,6 +574,22 @@
     if (n < 1024) return n + ' Б';
     if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' КБ';
     return (n / (1024 * 1024)).toFixed(1) + ' МБ';
+  }
+
+  function formatAccessUntil(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    return d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  function accessBadge(student) {
+    if (!ACCESS_FEATURE) return '';
+    if (student && student.accessActive) {
+      return `<span class="badge badge-premium">Доступ до ${escapeHTML(formatAccessUntil(student.accessUntil))}</span>`;
+    }
+    return '<span class="badge">Бесплатный</span>';
   }
 
   function getStudentRank(xp) {
@@ -632,11 +763,46 @@
       return supabaseRpc(sb, 'portal_teacher_overview', { p_token: State.token || '' });
     }
     if (path === '/api/teacher/student-action') {
+      if (!ACCESS_FEATURE && (b.action === 'grant-access' || b.action === 'revoke-access')) {
+        return Promise.reject(new Error('Платный доступ временно отключён — все игры открыты.'));
+      }
+      if (b.action === 'grant-access' || b.action === 'revoke-access') {
+        return supabaseRpc(sb, 'portal_teacher_grant_access', {
+          p_token: State.token || '',
+          p_student_id: b.studentId,
+          p_action: b.action === 'revoke-access' ? 'revoke' : 'grant',
+          p_months: Math.max(1, Math.round(Number(b.months) || 1))
+        });
+      }
       return supabaseRpc(sb, 'portal_teacher_student_action', {
         p_token: State.token || '',
         p_action: b.action,
         p_student_id: b.studentId,
         p_new_password: b.newPassword || ''
+      });
+    }
+    if (!ACCESS_FEATURE && (path === '/api/promo/redeem' || path === '/api/teacher/promos')) {
+      return Promise.reject(new Error('Платный доступ временно отключён — все игры открыты.'));
+    }
+    if (path === '/api/promo/redeem') {
+      return supabaseRpc(sb, 'portal_redeem_promo', {
+        p_token: State.token || '',
+        p_code: String(b.code || '')
+      });
+    }
+    if (path === '/api/teacher/promos') {
+      const action = String(b.action || 'list');
+      if (action === 'list') {
+        return supabaseRpc(sb, 'portal_teacher_promos', { p_token: State.token || '' });
+      }
+      return supabaseRpc(sb, 'portal_teacher_promo_action', {
+        p_token: State.token || '',
+        p_action: action,
+        p_promo_id: b.promoId || '',
+        p_code: b.code || '',
+        p_months: Math.max(1, Math.round(Number(b.months) || 1)),
+        p_max_uses: Math.max(1, Math.round(Number(b.maxUses) || 1)),
+        p_note: b.note || ''
       });
     }
     if (path === '/api/teacher/materials') {
@@ -785,6 +951,7 @@
       if (State.role === 'teacher') {
         const ov = await apiRequest('/api/teacher/overview', 'GET');
         State.teacherOverview = ov;
+        await loadTeacherPromos(true);
       }
     } catch (_) {
       State.offlineDemoMode = true;
@@ -978,8 +1145,8 @@
 
             <div class="hero-features">
               <div class="hero-feat">
-                <div class="hero-feat-title">${ICONS.game}<span>9 игр и тренажёров</span></div>
-                <div class="hero-feat-desc">«Правда / Ложь», расчётные задачи, классификатор, домино, «ХимВордл», «Слепой синтез», «Алхимик-технолог» и «Изомерный детектив» — с автосохранением XP.</div>
+                <div class="hero-feat-title">${ICONS.game}<span>18 игр и тренажёров</span></div>
+                <div class="hero-feat-desc">«ХимМемо», «Найди ошибку», «ОВР-баланс», «Пробирка», «Растворы», «Электролизёр», «Путь превращений», «Угадай элемент» и ещё девять тренажёров — с автосохранением XP и достижениями.</div>
               </div>
               <div class="hero-feat">
                 <div class="hero-feat-title">${ICONS.ruler}<span>Задачи без повторов</span></div>
@@ -1020,6 +1187,9 @@
     `;
   }
   // ==================== ЛИЧНЫЙ КАБИНЕТ УЧЕНИКА ====================
+  // Новые тренажёры на общем движке quiz-core.js: у них только уровни ОГЭ и ЕГЭ.
+  const NEW_QUIZ_SLUGS = ['chem-memo', 'chem-error-hunt', 'chem-redox', 'chem-lab-tube', 'chem-solutions', 'chem-electrolysis', 'chem-path', 'chem-guess-element', 'chem-homologs'];
+
   function renderStudentCabinet() {
     const st = State.student;
     const gMeta = GRADE_META[st.gradeKey] || GRADE_META.oge;
@@ -1087,12 +1257,23 @@
       'chem-synthesis': 'launch-synthesis',
       'chem-craft': 'launch-craft',
       'chem-isomer-detective': 'launch-isomer',
-      'chem-organic-life': 'launch-life'
+      'chem-organic-life': 'launch-life',
+      'chem-memo': 'launch-quiz-game',
+      'chem-error-hunt': 'launch-quiz-game',
+      'chem-redox': 'launch-quiz-game',
+      'chem-lab-tube': 'launch-quiz-game',
+      'chem-solutions': 'launch-quiz-game',
+      'chem-electrolysis': 'launch-quiz-game',
+      'chem-path': 'launch-quiz-game',
+      'chem-guess-element': 'launch-quiz-game',
+      'chem-homologs': 'launch-quiz-game'
     };
     const levelFor = (slug) => {
       if (slug === 'chem-truth-lies') return st.gradeKey === 'ege' ? 'ege' : 'oge';
       if (slug === 'chemical-domino') return st.gradeKey;
+      if (slug === 'chem-homologs') return 'org10';
       if (slug === 'chem-isomer-detective' || slug === 'chem-organic-life') return st.gradeKey === 'ege' ? 'ege' : 'org10';
+      if (NEW_QUIZ_SLUGS.indexOf(slug) !== -1) return st.gradeKey === 'oge' ? 'oge' : 'ege';
       return st.gradeKey === 'ege' ? 'ege' : 'oge';
     };
     const activeGames = GAMES_CATALOG.filter((game) => game.status === 'active');
@@ -1105,7 +1286,16 @@
       'chem-synthesis': ['oge', 'ege'],
       'chem-craft': ['oge', 'ege'],
       'chem-isomer-detective': ['org10', 'ege'],
-      'chem-organic-life': ['org10', 'ege']
+      'chem-organic-life': ['org10', 'ege'],
+      'chem-memo': ['oge', 'ege'],
+      'chem-error-hunt': ['oge', 'ege'],
+      'chem-redox': ['oge', 'ege'],
+      'chem-lab-tube': ['oge', 'ege'],
+      'chem-solutions': ['oge', 'ege'],
+      'chem-electrolysis': ['oge', 'ege'],
+      'chem-path': ['oge', 'ege'],
+      'chem-guess-element': ['oge', 'ege'],
+      'chem-homologs': ['org10', 'oxy']
     };
     const countFor = (key) => activeGames.filter((game) => (LEVEL_MAP[game.slug] || []).includes(key)).length;
     const gameState = (game) => {
@@ -1116,7 +1306,7 @@
     const gameRow = (game, opts) => {
       const o = opts || {};
       const sub = o.sub || game.badges.slice(0, 2).join(' · ');
-      return `<button type="button" class="qp-row${o.done ? ' done' : ''}" data-action="${actionBySlug[game.slug]}" data-level="${escapeHTML(levelFor(game.slug))}">
+      return `<button type="button" class="qp-row${o.done ? ' done' : ''}" data-action="${actionBySlug[game.slug]}" data-slug="${game.slug}" data-level="${escapeHTML(levelFor(game.slug))}">
         <span class="i">${gameIcon(game.slug)}</span>
         <span class="t">${escapeHTML(game.title)}<small>${escapeHTML(sub)}</small></span>
         <span class="tag">${escapeHTML(game.badges[0] || '')}</span>
@@ -1170,6 +1360,24 @@
           <div class="qp-go"><button type="button" class="btn btn-primary" data-action="${contAction}" data-level="${escapeHTML(contLevel)}">${contIsProblems ? 'Решать →' : 'Продолжить →'}</button></div>
         </section>`;
 
+      const accessUntilText = ACCESS_FEATURE && st.accessActive ? formatAccessUntil(st.accessUntil) : '';
+      const accessCard = !ACCESS_FEATURE ? '' : st.accessActive
+        ? `<section class="qp-access qp-access-on">
+            <div class="qp-access-main">
+              <span class="qp-access-badge">${ICONS.medal} Полный доступ</span>
+              <b>Открыты все тренажёры и «Мои ошибки»</b>
+              <small>Действует до ${escapeHTML(accessUntilText)}${st.accessSource === 'promo' ? ' · активирован промокод' : ''}</small>
+            </div>
+          </section>`
+        : `<section class="qp-access">
+            <div class="qp-access-main">
+              <span class="qp-access-badge muted">${ICONS.key} Бесплатный доступ</span>
+              <b>Есть промокод от преподавателя?</b>
+              <small>Введите код — и откроется полный доступ к тренажёрам на весь срок.</small>
+            </div>
+            <button type="button" class="btn" data-action="open-promo">Ввести промокод</button>
+          </section>`;
+
       bodyHTML = `
         <section class="qp-hi">
           <div class="kicker">${escapeHTML(gMeta.short)} · уровень ${levelMeta.level} · ${escapeHTML(rank.title)}</div>
@@ -1178,6 +1386,8 @@
         </section>
 
         ${isNewbie ? startCard : continueCard}
+
+        ${accessCard}
 
         <section class="qp-levels">
           <button type="button" class="qp-lv ${st.gradeKey === 'oge' ? 'current' : ''}" data-action="change-student-grade" data-grade="oge">
@@ -1215,12 +1425,22 @@
         'chem-synthesis': 'launch-synthesis',
         'chem-craft': 'launch-craft',
         'chem-isomer-detective': 'launch-isomer',
-        'chem-organic-life': 'launch-life'
+        'chem-organic-life': 'launch-life',
+        'chem-memo': 'launch-quiz-game',
+        'chem-error-hunt': 'launch-quiz-game',
+        'chem-redox': 'launch-quiz-game',
+        'chem-lab-tube': 'launch-quiz-game',
+        'chem-solutions': 'launch-quiz-game',
+        'chem-electrolysis': 'launch-quiz-game',
+        'chem-path': 'launch-quiz-game',
+        'chem-guess-element': 'launch-quiz-game',
+        'chem-homologs': 'launch-quiz-game'
       };
       const levelFor = (slug) => {
         if (slug === 'chem-truth-lies') return st.gradeKey === 'ege' ? 'ege' : 'oge';
         if (slug === 'chemical-domino') return st.gradeKey;
-        if (slug === 'chem-isomer-detective' || slug === 'chem-organic-life') return st.gradeKey === 'ege' ? 'ege' : 'org10';
+        if (slug === 'chem-homologs') return 'org10';
+      if (slug === 'chem-isomer-detective' || slug === 'chem-organic-life') return st.gradeKey === 'ege' ? 'ege' : 'org10';
         return st.gradeKey === 'ege' ? 'ege' : 'oge';
       };
       bodyHTML = `
@@ -1553,6 +1773,9 @@
         <button type="button" class="nav-tab ${State.teacherTab === 'students' ? 'active' : ''}" data-action="switch-teacher-tab" data-tab="students">
           ${ICONS.users}<span>Ученики и результаты (${students.length})</span>
         </button>
+        ${ACCESS_FEATURE ? `<button type="button" class="nav-tab ${State.teacherTab === 'access' ? 'active' : ''}" data-action="switch-teacher-tab" data-tab="access">
+          ${ICONS.key}<span>Доступ и промокоды (${(State.teacherPromos || []).length})</span>
+        </button>` : ''}
         <button type="button" class="nav-tab ${State.teacherTab === 'materials' ? 'active' : ''}" data-action="switch-teacher-tab" data-tab="materials">
           ${ICONS.inbox}<span>Справочные материалы и загрузка (${materials.length})</span>
         </button>
@@ -1623,7 +1846,7 @@
                       return `
                         <div class="qp-student">
                           <div class="qp-student-main">
-                            <div class="qp-student-name">${escapeHTML(st.firstName)} ${escapeHTML(st.lastName)} <span class="badge ${gm.badgeClass}">${escapeHTML(gm.short)}</span></div>
+                            <div class="qp-student-name">${escapeHTML(st.firstName)} ${escapeHTML(st.lastName)} <span class="badge ${gm.badgeClass}">${escapeHTML(gm.short)}</span>${ACCESS_FEATURE && st.accessActive ? ` <span class="badge badge-premium">до ${escapeHTML(formatAccessUntil(st.accessUntil))}</span>` : ''}</div>
                             <div class="qp-student-sub">${st.stats.xp || 0} XP · ${stRounds} результатов · визит ${escapeHTML(formatDateShort(st.lastSeenAt))}</div>
                           </div>
                           <div class="qp-student-kpis">
@@ -1635,6 +1858,7 @@
                           </div>
                           <div class="qp-student-actions">
                             <button type="button" class="btn btn-sm" data-action="view-student-detail" data-id="${escapeHTML(st.id)}">Игры</button>
+                            ${ACCESS_FEATURE ? `<button type="button" class="btn btn-sm" data-action="open-grant-access" data-id="${escapeHTML(st.id)}">Доступ</button>` : ''}
                             <button type="button" class="btn btn-sm" data-action="open-reset-pass" data-id="${escapeHTML(st.id)}">Пароль</button>
                             <button type="button" class="btn btn-sm btn-danger" data-action="open-delete-student" data-id="${escapeHTML(st.id)}">Удалить</button>
                           </div>
@@ -1644,6 +1868,63 @@
                     .join('')}
                 </div>`
           }
+        </div>
+      `;
+    } else if (ACCESS_FEATURE && State.teacherTab === 'access') {
+      const promos = State.teacherPromos || [];
+      const form = State.promoForm || { code: '', months: 3, maxUses: 25, note: '' };
+      bodyHTML = `
+        ${alertHTML}
+        ${State.accessAlert ? `<div class="alert-box ${State.accessAlert.kind === 'error' ? 'alert-error' : 'alert-success'}">${escapeHTML(State.accessAlert.text)}</div>` : ''}
+        <div class="qp-cat-head">
+          <div>
+            <div class="student-home-kicker">Продажи и доступ</div>
+            <h1>Доступ и промокоды</h1>
+            <p>Промокод открывает ученику полный доступ на выбранный срок. Один код можно выдать классу или отправить родителю.</p>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <h2 class="section-title">${ICONS.plus}<span>Новый промокод</span></h2>
+          <div class="promo-form">
+            <label class="form-group">
+              <span class="label">Код (пусто — сгенерируем сами)</span>
+              <input class="form-input" id="promo-code-input" type="text" value="${escapeHTML(form.code)}" placeholder="CHEM-9КЛАСС" />
+            </label>
+            <label class="form-group">
+              <span class="label">Срок доступа</span>
+              <select class="form-input" id="promo-months-input">
+                ${[1, 3, 6, 9, 12].map((m) => `<option value="${m}" ${Number(form.months) === m ? 'selected' : ''}>${m} мес.</option>`).join('')}
+              </select>
+            </label>
+            <label class="form-group">
+              <span class="label">Сколько активаций</span>
+              <input class="form-input" id="promo-uses-input" type="number" min="1" max="200" value="${Number(form.maxUses) || 1}" />
+            </label>
+            <label class="form-group">
+              <span class="label">Заметка (для кого)</span>
+              <input class="form-input" id="promo-note-input" type="text" value="${escapeHTML(form.note)}" placeholder="Класс 11-А, сентябрь" />
+            </label>
+          </div>
+          <button type="button" class="btn btn-primary" data-action="create-promo">${ICONS.plus}<span>Создать промокод</span></button>
+        </div>
+
+        <div class="section-card" style="margin-top:16px;">
+          <h2 class="section-title">${ICONS.key}<span>Промокоды (${promos.length})</span></h2>
+          ${promos.length ? `<div class="promo-list">
+            ${promos.map((promo) => `<div class="promo-item ${promo.active ? '' : 'off'}">
+              <div class="promo-code">${escapeHTML(promo.code)}</div>
+              <div class="promo-meta">
+                <b>${promo.months} мес.</b> · активаций ${promo.usesCount || 0} из ${promo.maxUses}${promo.note ? ' · ' + escapeHTML(promo.note) : ''}
+                ${promo.usedBy && promo.usedBy.length ? `<small>${promo.usedBy.map((n) => escapeHTML(n)).join(', ')}</small>` : ''}
+              </div>
+              <div class="promo-actions">
+                <button type="button" class="btn btn-sm" data-action="copy-promo" data-code="${escapeHTML(promo.code)}">Копировать</button>
+                <button type="button" class="btn btn-sm" data-action="toggle-promo" data-id="${escapeHTML(promo.id)}">${promo.active ? 'Отключить' : 'Включить'}</button>
+                <button type="button" class="btn btn-sm btn-danger" data-action="delete-promo" data-id="${escapeHTML(promo.id)}">Удалить</button>
+              </div>
+            </div>`).join('')}
+          </div>` : '<div class="empty-state">Промокодов пока нет. Создайте первый — например, на 3 месяца для своего класса.</div>'}
         </div>
       `;
     } else if (State.teacherTab === 'materials') {
@@ -1973,6 +2254,63 @@
       `;
     }
 
+    if (!ACCESS_FEATURE && (type === 'promo' || type === 'grant-access')) return '';
+    if (type === 'promo') {
+      return `
+        <div class="modal-backdrop" data-action="backdrop-close">
+          <div class="modal-window" style="max-width:460px;">
+            <div class="modal-head">
+              <h2 style="margin:0; font-size:1.15rem;">${ICONS.key}<span>Ввести промокод</span></h2>
+              <button type="button" class="btn btn-icon" data-action="close-modal" aria-label="Закрыть">${ICONS.close}</button>
+            </div>
+            <div class="modal-body">
+              <p style="margin-top:0; color:var(--text-secondary); font-size:.88rem;">Код выдаёт преподаватель. После активации откроется полный доступ к тренажёрам на срок, указанный в коде.</p>
+              ${State.promoAlert ? `<div class="alert-box ${State.promoAlert.kind === 'error' ? 'alert-error' : 'alert-success'}">${escapeHTML(State.promoAlert.text)}</div>` : ''}
+              <div class="form-group">
+                <label class="form-label" for="promo-input">Промокод</label>
+                <input class="form-input" id="promo-input" type="text" placeholder="CHEM-XXXXXX" autocomplete="off" style="text-transform:uppercase;" />
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button type="button" class="btn" data-action="close-modal">Отмена</button>
+              <button type="button" class="btn btn-primary" data-action="submit-promo">Активировать</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (type === 'grant-access') {
+      const st = data;
+      return `
+        <div class="modal-backdrop" data-action="backdrop-close">
+          <div class="modal-window" style="max-width:480px;">
+            <div class="modal-head">
+              <div>
+                <h2 style="margin:0; font-size:1.15rem;">${ICONS.key}<span>Доступ ученика</span></h2>
+                <p style="margin:6px 0 0; font-size:.85rem; color:var(--text-secondary);">${escapeHTML(st.firstName)} ${escapeHTML(st.lastName)}</p>
+              </div>
+              <button type="button" class="btn btn-icon" data-action="close-modal" aria-label="Закрыть">${ICONS.close}</button>
+            </div>
+            <div class="modal-body">
+              <p style="margin-top:0;">${accessBadge(st)}</p>
+              ${State.accessAlert ? `<div class="alert-box ${State.accessAlert.kind === 'error' ? 'alert-error' : 'alert-success'}">${escapeHTML(State.accessAlert.text)}</div>` : ''}
+              <div class="form-group">
+                <label class="form-label" for="access-months">На какой срок выдать доступ</label>
+                <select class="form-input" id="access-months">
+                  ${[1, 3, 6, 9, 12].map((m) => `<option value="${m}" ${Number(State.accessMonths) === m ? 'selected' : ''}>${m} мес.</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button type="button" class="btn btn-danger" data-action="revoke-access" data-id="${escapeHTML(st.id)}">Снять доступ</button>
+              <button type="button" class="btn btn-primary" data-action="grant-access" data-id="${escapeHTML(st.id)}">Выдать доступ</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     return '';
   }
   // ==================== ГЛАВНЫЙ РЕНДЕР ====================
@@ -2027,6 +2365,104 @@
     }
   }
   // ==================== ОБРАБОТЧИКИ ДЕЙСТВИЙ ====================
+
+  // ==================== ДОСТУП И ПРОМОКОДЫ (отключено, см. ACCESS_FEATURE) ====================
+  async function loadTeacherPromos(silent) {
+    if (!ACCESS_FEATURE) return;
+    try {
+      const res = await apiRequest('/api/teacher/promos', 'GET');
+      State.teacherPromos = (res && res.promos) || [];
+    } catch (err) {
+      if (!silent) State.accessAlert = { kind: 'error', text: err.message };
+    }
+  }
+
+  async function handleSubmitPromo() {
+    const input = document.getElementById('promo-input');
+    const code = (input ? input.value : '').trim();
+    if (!code) {
+      State.promoAlert = { kind: 'error', text: 'Введите промокод.' };
+      render();
+      return;
+    }
+    try {
+      const res = await apiRequest('/api/promo/redeem', 'POST', { code });
+      if (res && res.student) State.student = res.student;
+      State.promoAlert = null;
+      State.modal = null;
+      render();
+    } catch (err) {
+      State.modal = { type: 'promo', data: null };
+      State.promoAlert = { kind: 'error', text: err.message };
+      render();
+    }
+  }
+
+  async function handleCreatePromo() {
+    const code = ((document.getElementById('promo-code-input') || {}).value || '').trim();
+    const months = Number(((document.getElementById('promo-months-input') || {}).value) || 3);
+    const maxUses = Number(((document.getElementById('promo-uses-input') || {}).value) || 1);
+    const note = ((document.getElementById('promo-note-input') || {}).value || '').trim();
+    try {
+      const res = await apiRequest('/api/teacher/promos', 'POST', { action: 'create', code, months, maxUses, note });
+      State.promoForm = { code: '', months: 3, maxUses: 25, note: '' };
+      await loadTeacherPromos(true);
+      State.accessAlert = {
+        kind: 'success',
+        text: 'Промокод создан: ' + ((res && res.promo && res.promo.code) || code) + ' — можно передавать ученикам.'
+      };
+      render();
+    } catch (err) {
+      State.accessAlert = { kind: 'error', text: err.message };
+      render();
+    }
+  }
+
+  async function handlePromoAction(action, promoId) {
+    try {
+      await apiRequest('/api/teacher/promos', 'POST', { action, promoId });
+      await loadTeacherPromos(true);
+      State.accessAlert = {
+        kind: 'success',
+        text: action === 'delete' ? 'Промокод удалён.' : action === 'toggle' ? 'Статус промокода изменён.' : 'Готово.'
+      };
+      render();
+    } catch (err) {
+      State.accessAlert = { kind: 'error', text: err.message };
+      render();
+    }
+  }
+
+  function handleCopyPromo(code) {
+    const text = String(code || '');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text);
+    } catch (_) {}
+    State.accessAlert = { kind: 'success', text: 'Скопировано: ' + text };
+    render();
+  }
+
+  async function handleStudentAccess(studentId, action, months) {
+    try {
+      await apiRequest('/api/teacher/student-action', 'POST', { action, studentId, months });
+      const ov = await apiRequest('/api/teacher/overview', 'GET');
+      State.teacherOverview = ov;
+      const updated = ((ov && ov.students) || []).find((x) => x.id === studentId);
+      State.accessAlert = {
+        kind: 'success',
+        text:
+          action === 'revoke-access'
+            ? 'Доступ ученика закрыт.'
+            : 'Доступ выдан до ' + formatAccessUntil(updated && updated.accessUntil) + '.'
+      };
+      State.modal = updated ? { type: 'grant-access', data: updated } : null;
+      render();
+    } catch (err) {
+      State.accessAlert = { kind: 'error', text: err.message };
+      render();
+    }
+  }
+
   async function handleRegister() {
     const fnEl = document.getElementById('reg-first-name');
     const lnEl = document.getElementById('reg-last-name');
@@ -2209,7 +2645,16 @@
       'chem-synthesis': './games/chem-synthesis/index.html',
       'chem-craft': './games/chem-craft/index.html',
       'chem-isomer-detective': './games/chem-isomer-detective/index.html',
-      'chem-organic-life': './games/chem-organic-life/index.html'
+      'chem-organic-life': './games/chem-organic-life/index.html',
+      'chem-memo': './games/chem-memo/index.html',
+      'chem-error-hunt': './games/chem-error-hunt/index.html',
+      'chem-redox': './games/chem-redox/index.html',
+      'chem-lab-tube': './games/chem-lab-tube/index.html',
+      'chem-solutions': './games/chem-solutions/index.html',
+      'chem-electrolysis': './games/chem-electrolysis/index.html',
+      'chem-path': './games/chem-path/index.html',
+      'chem-guess-element': './games/chem-guess-element/index.html',
+      'chem-homologs': './games/chem-homologs/index.html'
     };
     if (paths[slug]) window.location.href = paths[slug] + qs;
   }
@@ -2303,6 +2748,13 @@
     const action = el.getAttribute('data-action');
     if (!action) return;
 
+    // Работают только те действия, которые включены флагом ACCESS_FEATURE.
+    const ACCESS_ACTIONS = new Set([
+      'open-promo', 'submit-promo', 'create-promo', 'copy-promo', 'toggle-promo', 'delete-promo',
+      'open-grant-access', 'grant-access', 'revoke-access'
+    ]);
+    if (!ACCESS_FEATURE && ACCESS_ACTIONS.has(action)) return;
+
     switch (action) {
       case 'toggle-theme':
         State.theme = State.theme === 'light' ? 'dark' : 'light';
@@ -2393,6 +2845,10 @@
         launchAdvancedGame('chem-organic-life', el.getAttribute('data-level') || 'org10');
         break;
 
+      case 'launch-quiz-game':
+        launchAdvancedGame(el.getAttribute('data-slug') || '', el.getAttribute('data-level') || '');
+        break;
+
 
       case 'set-mat-grade':
         State.matFilterGrade = el.getAttribute('data-grade') || 'mine';
@@ -2432,10 +2888,63 @@
         }
         break;
 
-      case 'switch-teacher-tab':
+      case 'switch-teacher-tab': {
         State.teacherTab = el.getAttribute('data-tab') || 'students';
         State.teacherAlert = null;
+        State.accessAlert = null;
+        if (State.teacherTab === 'access' && !(State.teacherPromos || []).length) {
+          loadTeacherPromos().then(() => render());
+        }
         render();
+        break;
+      }
+
+      case 'open-promo':
+        State.promoAlert = null;
+        State.modal = { type: 'promo', data: null };
+        render();
+        break;
+
+      case 'submit-promo':
+        handleSubmitPromo();
+        break;
+
+      case 'create-promo':
+        handleCreatePromo();
+        break;
+
+      case 'toggle-promo':
+        handlePromoAction('toggle', el.getAttribute('data-id'));
+        break;
+
+      case 'delete-promo':
+        handlePromoAction('delete', el.getAttribute('data-id'));
+        break;
+
+      case 'copy-promo':
+        handleCopyPromo(el.getAttribute('data-code'));
+        break;
+
+      case 'open-grant-access': {
+        const id = el.getAttribute('data-id');
+        const st = ((State.teacherOverview && State.teacherOverview.students) || []).find((x) => x.id === id);
+        if (st) {
+          State.accessAlert = null;
+          State.modal = { type: 'grant-access', data: st };
+          render();
+        }
+        break;
+      }
+
+      case 'grant-access': {
+        const months = Number(((document.getElementById('access-months') || {}).value) || State.accessMonths || 3);
+        State.accessMonths = months;
+        handleStudentAccess(el.getAttribute('data-id'), 'grant-access', months);
+        break;
+      }
+
+      case 'revoke-access':
+        handleStudentAccess(el.getAttribute('data-id'), 'revoke-access');
         break;
 
       case 'refresh-teacher':
